@@ -49,5 +49,5 @@ Python and SciQLop come later, when you need them.
 
 !!! note "Where is the server?"
     Your team or your lab runs a cocat server, or you use the one SciQLop runs at
-    `https://sciqlop.lpp.polytechnique.fr/cocat-dev`. Ask whoever invited you if you're not
+    `https://sciqlop.lpp.polytechnique.fr/cocat`. Ask whoever invited you if you're not
     sure. The rest of this documentation works the same on any server.

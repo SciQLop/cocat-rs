@@ -131,6 +131,10 @@ The session cookie is not tied to a path, so a visitor signed in under one prefi
 signed in under the other. Provider sign-in redirects use the new prefix: register it with
 each provider first.
 
+The public server at `https://sciqlop.lpp.polytechnique.fr` runs this way: its prefix is
+`cocat` and its alias is `cocat-dev`. The Python client uses `/cocat` by default; clients
+set up with `/cocat-dev` keep working.
+
 ### Protecting sign-up from bots
 
 Sign-in, sign-up, password reset and resend are rate-limited per client (README,

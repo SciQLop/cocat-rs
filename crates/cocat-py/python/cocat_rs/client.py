@@ -30,7 +30,7 @@ import platformdirs
 from . import Project, _native
 from ._native import Catalogue, Forbidden, ProjectInfo, Unauthorized
 
-DEFAULT_SERVER = "https://sciqlop.lpp.polytechnique.fr/cocat-dev"
+DEFAULT_SERVER = "https://sciqlop.lpp.polytechnique.fr/cocat"
 KEYRING_SERVICE = "cocat_rs"
 OPEN_TIMEOUT = 30.0
 

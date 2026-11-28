@@ -617,7 +617,8 @@ project.history()                   # every version, newest first
 - No browser at all: `cc.login("you@example.org", "password")`. Nothing is stored; it lasts
   until Python stops.
 - `cc.logout()` signs out on the server and forgets the sign-in.
-- The server is the public one, `cc.DEFAULT_SERVER`. For another one, use
+- The server is the public one, `cc.DEFAULT_SERVER`
+  (`https://sciqlop.lpp.polytechnique.fr/cocat`). For another one, use
   `cc.login("https://...")` or set the `COCAT_SERVER` environment variable.
 - When you are not signed in, or the sign-in was revoked from the account page, a call raises
   `cc.NotSignedIn`: "Not signed in to <server>: run cocat_rs.login()".

@@ -183,6 +183,10 @@ def test_the_server_is_the_argument_else_the_environment_else_the_default(monkey
     assert cc.Client("https://arg.example.org").server == "https://arg.example.org"
 
 
+def test_the_default_server_is_the_production_one():
+    assert cc.DEFAULT_SERVER == "https://sciqlop.lpp.polytechnique.fr/cocat"
+
+
 def test_without_a_keyring_the_token_lives_for_the_session(server, browser, monkeypatch):
     def no_keyring(*arguments):
         raise keyring.errors.NoKeyringError("no backend")
