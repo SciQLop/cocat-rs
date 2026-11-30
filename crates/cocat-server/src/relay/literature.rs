@@ -152,7 +152,7 @@ macro_rules! lpp_mms_run {
     };
 }
 
-static LISTS: [List; 148] = [
+static LISTS: [List; 150] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -649,6 +649,28 @@ static LISTS: [List; 148] = [
             "https://zenodo.org/api/records/23394008/files/Refined_magnetopause_crossings_from_THEMIS_and_Cluster.txt/content",
         ]),
         read: refined_crossings,
+        part: "",
+    },
+    List {
+        key: "auroral-beads-ledvina",
+        folder: "Literature/Earth",
+        name: "Auroral bead events in THEMIS all-sky images, 2007-2016 (Ledvina et al. 2026)",
+        about: "216 auroral bead events: at least three quasi-periodic luminosity structures forming along an initially brightening auroral arc, found by eye in the keograms of 17 THEMIS all-sky imager stations, with three neighbouring beads tracked frame by frame at 3 s. Each event runs from the bead onset to the last tracked frame (when the beads form vortices or the arc starts to expand poleward). Attributes, as Data Set S1 of the paper names them: the station; the event type, from the optical classification (Akasofu 1964): substorm (161), pseudobreakup (32) or poleward boundary intensification, PBI (23); whether an auroral streamer reached the arc before onset (present, absent, indeterminate); the propagation direction (eastward 101, westward 65, bidirectional 50); the onset magnetic latitude (AACGM, deg) and MLT (h); SML at onset and its drop to the lowest SML of the next 30 min (nT, from SuperMAG); the IMF Bz minimum over the 60 min before onset (nT) and its source (OMNI, Wind); the duration (s); the growth rates (average of the three beads, brightest and fastest bead, 1/s); the speeds (per bead and of the centroid, km/s); the wavelength and its change (km); and the period (s). For bidirectional events the centroid speed, wavelength and period are not given. The paper is submitted to JGR Space Physics; its DOI will be added to the dataset. Converted once from `data_set_s1.csv` of the authors' Zenodo archive.",
+        credit: "Ledvina, Gabrielse, Chen, Derr, Hampton, Nishimura, Davidson, Spanswick and Donovan (2026), Auroral bead events, tracked bead measurements and analysis code for \"A Statistical Comparison of Auroral Beads Associated with Substorm Onsets and Non-Substorm Events\" (v1.0.0), Zenodo, https://doi.org/10.5281/zenodo.23003126, licence CC-BY-4.0 (data; code MIT); paper submitted to JGR Space Physics. THEMIS all-sky imager data; SML from SuperMAG (Gjerloev 2012, https://doi.org/10.1029/2012JA017683), acknowledge the SuperMAG collaborators, https://supermag.jhuapl.edu/info/?page=acknowledgement.",
+        url: "https://doi.org/10.5281/zenodo.23003126",
+        files: Files::Kept(include_str!("data/ledvina_2026_auroral_beads.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "large-gic-events-mantsala-zhao",
+        folder: "Literature/Earth",
+        name: "Large geomagnetically induced current events at Mäntsälä, 1999-2017 (Zhao et al. 2026)",
+        about: "81 large geomagnetically induced current (GIC) disturbance events measured every 10 s at the Mäntsälä compressor station of the Finnish natural gas pipeline (60.6°N, 25.2°E), selected from the data of 1999 to 2020 (the last one is in 2017). A disturbance event is a continuous period with |GIC| above 3 A, events less than 30 min apart being merged; a large one peaks above 10 A. Each event runs from its start to its end, to 10 s. Attributes: the paper's event number; the peak |GIC| (A); the interplanetary source, ICME, SIR, SIR-ICME (both) or HSS; and the geomagnetic storm it belongs to, with the storm's SymH minimum (nT) and the paper's storm number. 67 of the events fall in 39 intense storms (SymH at or below -100 nT), the other 14 in one weak and 13 moderate storms. Converted once from Table 1 of the paper (titled Table S1 in the file), where \"h\" marks an end on the next day and \"-i\" a storm the same as the row before; both are written out here.",
+        credit: "Zhao, Wei, Zuo, Wang, Zou, Yang, Yan, Wang and Chen (2026), Statistical investigation of large geomagnetically induced current disturbance events: relationships with geomagnetic storms and interplanetary sources, Front. Astron. Space Sci. 13, 1795941, https://doi.org/10.3389/fspas.2026.1795941, licence CC-BY-4.0 (Table 1). GIC data of the Mäntsälä compressor station (Pulkkinen et al. 2001; Viljanen et al. 2006).",
+        url: "https://doi.org/10.3389/fspas.2026.1795941",
+        files: Files::Kept(include_str!("data/zhao_2026_large_gic_events.csv")),
+        read: kept_table,
         part: "",
     },
     List {
@@ -5317,6 +5339,62 @@ mod tests {
         assert_eq!(first.attributes["r_sc_re"], json!(13.974));
         assert_eq!(crossings[3].attributes["probe"], json!("Cluster 3"));
         assert_ne!(crossings[2].id, crossings[3].id, "two probes, same minute");
+    }
+
+    #[test]
+    fn the_auroral_beads_are_data_set_s1() {
+        let beads = kept_table(include_str!("data/ledvina_2026_auroral_beads.csv"), "").unwrap();
+        assert_eq!(beads.len(), 216);
+        let count = |column: &str, value: &str| {
+            beads
+                .iter()
+                .filter(|bead| bead.attributes[column] == json!(value))
+                .count()
+        };
+        assert_eq!(
+            [
+                count("event_type", "substorm"),
+                count("event_type", "pseudobreakup"),
+                count("event_type", "PBI")
+            ],
+            [161, 32, 23]
+        );
+        assert_eq!(count("propagation_direction", "bidirectional"), 50);
+        let first = starting_at(&beads, "2007-03-11T05:00:03Z");
+        assert_eq!(first.stop, at("2007-03-11T05:01:18Z"));
+        assert_eq!(first.attributes["station"], json!("SNKQ"));
+        assert_eq!(first.attributes["duration_s"], json!(75.0));
+        let bidirectional = beads
+            .iter()
+            .find(|bead| bead.attributes["propagation_direction"] == json!("bidirectional"))
+            .unwrap();
+        assert!(
+            !bidirectional.attributes.contains_key("wavelength_km"),
+            "NaN is no value"
+        );
+    }
+
+    #[test]
+    fn the_large_gic_events_are_table_1() {
+        let events = kept_table(include_str!("data/zhao_2026_large_gic_events.csv"), "").unwrap();
+        assert_eq!(events.len(), 81);
+        let intense = events
+            .iter()
+            .filter(|event| event.attributes["symh_min_nt"].as_f64() <= Some(-100.0))
+            .count();
+        assert_eq!(intense, 67, "67 of the 81 in intense storms");
+        let april = events
+            .iter()
+            .filter(|event| event.start.rfc3339().unwrap().starts_with("2000-04-06"))
+            .collect::<Vec<_>>();
+        assert_eq!(april.len(), 3, "the paper's case study");
+        assert!(
+            april
+                .iter()
+                .all(|event| event.attributes["symh_min_nt"] == json!(-320.0))
+        );
+        let third = starting_at(&events, "1999-09-22T20:47:30Z");
+        assert_eq!(third.stop, at("1999-09-23T00:29:30Z"), "h: the next day");
     }
 
     #[test]
