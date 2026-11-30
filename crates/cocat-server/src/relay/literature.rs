@@ -152,7 +152,7 @@ macro_rules! lpp_mms_run {
     };
 }
 
-static LISTS: [List; 137] = [
+static LISTS: [List; 142] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -518,6 +518,63 @@ static LISTS: [List; 137] = [
         url: "http://wso.stanford.edu/Tilts.html",
         files: Files::Remote(&["http://wso.stanford.edu/Tilts.html"]),
         read: wso_tilts,
+        part: "",
+    },
+    List {
+        key: "geotail-bbfs-devanandan",
+        folder: "Literature/Earth",
+        name: "Bursty bulk flows seen by Geotail, 1994-2022 (Devanandan et al. 2026)",
+        about: "The 2,186 earthward bursty bulk flows (BBFs) of the Geotail plasma sheet that Devanandan et al. (2026) used to compare storm-time and quiet-time BBFs, in 12 s MGF and LEP data. A BBF is an interval where the X component of the ion velocity perpendicular to the field stays above 100 km/s, reaching 250 km/s at least once, with ion beta above 0.5 and ion density below 5 cm^-3, within 15 Earth radii of the Sun-Earth line in Y and 15 to 31 Earth radii down the tail in X (GSM aberrated by the Earth's orbital motion). The list keeps only the BBFs fit for the paper's superposed epoch analysis: no other BBF in the 5 min before the zero epoch, and beta above 0.5 for 5 min on each side of it. Each event runs from the interval's start to its end as the file gives them; 48 intervals start and end at the same time, kept as printed. `zero_epoch_time` is the epoch of the superposed analysis: the last point below 150 km/s before the velocity exceeds 250 km/s; it can fall after the interval's start. The paper sorts the BBFs into storm main phase (86), recovery phase (230) and non-storm time (1,870) with the storm list of Raptis et al.; the file does not carry that split. Read on each run from the dataset on Zenodo.",
+        credit: "Devanandan, Keesee, Raptis, Ohtani, Merkin and Gkioulidou (2026), Statistical Characteristics of Stormtime Bursty Bulk Flows, GRL 53, e2025GL119632, https://doi.org/10.1029/2025GL119632 (licence CC-BY-4.0); dataset Devanandan and Raptis (2025), List of BBFs from Geotail data (1994-2022), Zenodo, https://doi.org/10.5281/zenodo.17902904, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.17902904",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/17902904/files/BBF_intervals_geotail_revised.csv/content",
+        ]),
+        read: geotail_bbfs,
+        part: "",
+    },
+    List {
+        key: "themis-bbfs-feng",
+        folder: "Literature/Earth",
+        name: "Bursty bulk flows seen by THEMIS, 2007-2023 (Feng et al. 2025)",
+        about: "3,207 bursty bulk flows (BBFs) of the THEMIS plasma sheet, found with the usual criteria and checked by eye, an update of the list of Feng and Yang (2023): -20 <= X <= -6 Earth radii, |Y| <= 10 Earth radii (GSM), plasma beta above 0.5, Bz above 0 nT, and the X component of the ion velocity perpendicular to the field at or above 200 km/s. Feng et al. (2025) use them to train a machine-learning prediction of BBF properties. Every event lasts exactly 12 minutes: it is the list's window around the BBF, not the BBF's own duration, which the paper measures separately (from the first to the last time the perpendicular ion velocity exceeds 50 km/s) and does not list. Windows of the same probe can overlap. Attributes: the list's sequence number and the THEMIS probe (A to E). Converted once from Supplementary Table 1 (Data Sheet 2) of the paper.",
+        credit: "Feng, Yang, Bortnik, Wang and Liu (2025), Predicting characteristics of bursty bulk flows in Earth's plasma sheet using machine learning techniques, Frontiers in Astronomy and Space Sciences 12, 1582607, https://doi.org/10.3389/fspas.2025.1582607, licence CC-BY-4.0 (Supplementary Table 1).",
+        url: "https://doi.org/10.3389/fspas.2025.1582607",
+        files: Files::Kept(include_str!("data/feng_2025_themis_bbfs.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-duskside-oxygen-zeng",
+        folder: "Literature/Earth",
+        name: "Energetic O+ at the duskside magnetopause during intense substorms, MMS 2015-2016 (Zeng et al. 2020)",
+        about: "57 crossings of the duskside magnetopause boundary layer by MMS in its phase 1, during intense substorms (AE above 500 nT over the crossing), with the energetic oxygen ions (1-40 keV) measured by HPCA on MMS4. The crossings were found in the MMS quicklook plots, then the boundary layer was picked on detailed plots. Each event runs from the start to the end of the boundary layer crossing, to the minute. Attributes are means over the crossing: the O+ density (1-40 keV) and the H+ density (1 eV-40 keV), n_o_cm3 and n_h_cm3 (cm^-3); the O+ and H+ fluxes near 1, 10, 20 and 35 keV (cm^-2 s^-1 sr^-1 eV^-1); the MMS4 position in GSM (Earth radii); from OMNI, the IMF Bx, By, Bz (nT, GSM), the solar wind dynamic pressure psw_npa (nPa) and the AE index (nT); and the substorm phase, expansion (26 events) or recovery (31), found from the AU, AL and AE indices. Converted once from Table S1 of the paper's supplement.",
+        credit: "Zeng, Duan, Wang, Dai, Fuselier, Burch, Torbert, Giles and Russell (2020), Magnetospheric Multiscale observations of energetic oxygen ions at the duskside magnetopause during intense substorms, Ann. Geophys. 38, 123-135, https://doi.org/10.5194/angeo-38-123-2020, licence CC-BY-4.0 (Table S1 of the supplement).",
+        url: "https://doi.org/10.5194/angeo-38-123-2020",
+        files: Files::Kept(include_str!("data/zeng_2020_mms_duskside_oxygen.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "themis-fast-flows-li",
+        folder: "Literature/Earth",
+        name: "Earthward fast flows seen by THEMIS A, D and E, 2008-2018 (Li et al. 2021)",
+        about: "The 9,570 earthward fast flows of Li et al. (2021), in the nightside magnetotail (radial distance above 6 Earth radii, 19 to 5 h MLT, outside eclipses). A fast flow has at least one sample of the perpendicular ion velocity in the XY plane above 150 km/s; it starts and ends at the first and last time the earthward perpendicular velocity exceeds 120 km/s, and bursts less than 5 min apart are one flow. Each event runs from the flow's start for its duration. The list holds every flow, not only the 5,151 of the central plasma sheet (beta above 0.5 and Bz/Bxy above 0.5) the paper's statistics use, and it does not say which flows the paper ties to a substorm onset. Attributes, as the files name them, in seconds, nT, km/s and mV/m: duration_s (the flow's duration); dt_bz_s (the Bz ramp: from the steepest rise of the 1-min smoothed Bz to its peak); dt_bz_flow_s (from the flow's start to that steepest rise, 25 s on average); vi_max_km_s (peak velocity); bz_before_nt and bz_max_nt (Bz before the flow and at its peak); bz_int_nt_s (the integrated Bz increase); beta_avg; temp_avg (mean temperature; the files give no unit); mpb_avg_nt2 (mean MPB index, nT^2); ey_int_mv_m_s and ey_int_ng_mv_m_s (the time integral of the positive and of the negative Ey = -(V x B)y over the flow: times one Earth radius, ey_int_mv_m_s is the earthward magnetic flux transport per Earth radius); and the probe position in GSM (Earth radii). Checked against the paper's case study of 17 March 2010 (THEMIS A, 04:12 UT: 4 min, 673 nT s = 11 nT min, 4.6 MWb per Earth radius). Converted once from the yearly files of the authors' figshare deposit, the version the paper counts; the deposit's later `refined_20210224` folder drops 439 flows without saying why and cuts the Z position off.",
+        credit: "Li, Chu, Bortnik, Weygand, Wang, Liu, McPherron and Kellerman (2021), Characteristics of Substorm-Onset-Related and Nonsubstorm Earthward Fast Flows and Associated Magnetic Flux Transport: THEMIS Observations, JGR Space Physics 126, e2020JA028313, https://doi.org/10.1029/2020JA028313; dataset Li and Chu (2021), figshare, https://doi.org/10.6084/m9.figshare.14109557.v1, licence CC-BY-4.0.",
+        url: "https://doi.org/10.6084/m9.figshare.14109557.v1",
+        files: Files::Kept(include_str!("data/li_2021_themis_fast_flows.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mpb-substorm-onsets-li",
+        folder: "Literature/Earth",
+        name: "Substorm onsets from the midlatitude positive bay index, 1991-2019 (Li et al. 2021)",
+        about: "57,635 substorms found in the midlatitude positive bay (MPB) index: the moving variance of the H and D perturbations at 20 to 53 midlatitude INTERMAGNET stations (20 to 52 degrees magnetic latitude), after Chu, McPherron, Hsu and Angelopoulos (2015). A substorm is a peak of the index above 25 nT^2, at least 30 min after the previous one (the deposit's readme adds a prominence of 15 nT^2 and a width of 10 min). Each event runs from the onset, where the index's second derivative peaks (its elbow), to the end, the first local minimum after the index falls below 25 nT^2. Attributes: the peak time and the peak value of the index, mpb_peak_nt2 (nT^2). Li et al. (2021) use the list to tie THEMIS fast flows to substorm onsets. The MPB index itself, also in the deposit, is a time series rather than a list of events, so it is not here. Converted once from `onset_v1.txt` of the authors' figshare deposit.",
+        credit: "Li, Chu, Bortnik, Weygand, Wang, Liu, McPherron and Kellerman (2021), Characteristics of Substorm-Onset-Related and Nonsubstorm Earthward Fast Flows and Associated Magnetic Flux Transport: THEMIS Observations, JGR Space Physics 126, e2020JA028313, https://doi.org/10.1029/2020JA028313; dataset Li and Chu (2021), figshare, https://doi.org/10.6084/m9.figshare.14109557.v1, licence CC-BY-4.0; method of Chu, McPherron, Hsu and Angelopoulos (2015), JGR Space Physics 120, 2808-2818, https://doi.org/10.1002/2015JA021104.",
+        url: "https://doi.org/10.6084/m9.figshare.14109557.v1",
+        files: Files::Kept(include_str!("data/li_2021_mpb_substorm_onsets.csv")),
+        read: kept_table,
         part: "",
     },
     List {
@@ -2241,6 +2298,21 @@ fn wso_tilts(text: &str, _part: &str) -> Result<Vec<Item>, String> {
 /// A table kept in this crate: a header, `start` and `stop` in RFC 3339, then the attributes.
 fn kept_table(text: &str, _part: &str) -> Result<Vec<Item>, String> {
     timed_csv(text, "start", "stop")
+}
+
+/// Devanandan and Raptis's Geotail BBF intervals: UT `start_time` and `end_time`, and the
+/// superposed epoch's zero, kept as a time.
+fn geotail_bbfs(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    let mut bbfs = timed_csv(text, "start_time", "end_time")?;
+    for bbf in &mut bbfs {
+        if let Some(Value::String(cell)) = bbf.attributes.get("zero_epoch_time") {
+            let zero = Timestamp::parse(cell)
+                .and_then(time_value)
+                .ok_or_else(|| format!("bad zero_epoch_time {cell:?}"))?;
+            bbf.attributes.insert("zero_epoch_time".into(), zero);
+        }
+    }
+    Ok(bbfs)
 }
 
 /// A frozen CSV with a header, its `start` and `stop` columns in RFC 3339 (a stop in year 1 is
@@ -4719,6 +4791,90 @@ mod tests {
             .filter(|list| matches!(list.files, Files::Kept(text) if counts.iter().any(|(kept, _)| *kept == text)))
             .count();
         assert_eq!(lists_of_batch, counts.len(), "every table has its list");
+    }
+
+    fn starting_at<'a>(items: &'a [Item], start: &str) -> &'a Item {
+        items
+            .iter()
+            .find(|item| item.start == at(start))
+            .unwrap_or_else(|| panic!("no event at {start}"))
+    }
+
+    #[test]
+    fn a_geotail_bbf_keeps_its_zero_epoch_and_its_zero_length() {
+        let bbfs = geotail_bbfs(
+            include_str!("../../tests/fixtures/relay/geotail_bbfs.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(bbfs.len(), 4);
+        assert_eq!(bbfs[0].start, at("1994-02-16T06:20:39.028Z"));
+        assert_eq!(bbfs[0].stop, at("1994-02-16T06:23:38.835Z"));
+        let single = &bbfs[2];
+        assert_eq!(single.start, single.stop, "kept as printed");
+        assert_eq!(
+            single.attributes["zero_epoch_time"],
+            json!("1995-02-18T15:04:26.515Z")
+        );
+        assert!(
+            at(bbfs[3].attributes["zero_epoch_time"].as_str().unwrap()) > bbfs[3].start,
+            "the zero epoch can follow the start"
+        );
+        assert!(geotail_bbfs("start_time,end_time,zero_epoch_time\nx,y,z\n", "").is_err());
+    }
+
+    #[test]
+    fn the_kept_tables_of_the_november_30_requests_match_their_papers() {
+        let read = |text| kept_table(text, "").unwrap();
+
+        let feng = read(include_str!("data/feng_2025_themis_bbfs.csv"));
+        assert_eq!(feng.len(), 3207);
+        let example = starting_at(&feng, "2008-03-07T05:49:59Z");
+        assert_eq!(
+            example.stop,
+            at("2008-03-07T06:01:59Z"),
+            "the supplement's example"
+        );
+        assert_eq!(example.attributes["probe"], json!("E"));
+        assert_eq!(example.attributes["sequence"], json!(437.0));
+
+        let zeng = read(include_str!("data/zeng_2020_mms_duskside_oxygen.csv"));
+        assert_eq!(zeng.len(), 57);
+        let expansion = zeng
+            .iter()
+            .filter(|item| item.attributes["phase"] == json!("expansion"))
+            .count();
+        assert_eq!(expansion, 26);
+        let case = starting_at(&zeng, "2015-10-03T15:30:00Z");
+        assert_eq!(case.stop, at("2015-10-03T15:35:00Z"));
+        assert_eq!(
+            case.attributes["x_gsm_re"],
+            json!(5.831),
+            "the paper's MMS4 position"
+        );
+        assert_eq!(case.attributes["h_flux_1kev"], json!(29640.56));
+        assert_eq!(case.attributes["phase"], json!("recovery"));
+
+        let flows = read(include_str!("data/li_2021_themis_fast_flows.csv"));
+        assert_eq!(flows.len(), 9570);
+        let first = starting_at(&flows, "2010-03-17T04:12:38Z");
+        assert_eq!(first.stop, at("2010-03-17T04:16:37Z"), "4 min in the paper");
+        assert_eq!(first.attributes["probe"], json!("A"));
+        assert_eq!(first.attributes["bz_int_nt_s"], json!(673.0));
+        assert_eq!(first.attributes["ey_int_mv_m_s"], json!(729.0));
+        let second = starting_at(&flows, "2010-03-17T04:58:05Z");
+        assert_eq!(
+            second.stop,
+            at("2010-03-17T05:10:39Z"),
+            "12.6 min in the paper"
+        );
+
+        let onsets = read(include_str!("data/li_2021_mpb_substorm_onsets.csv"));
+        assert_eq!(onsets.len(), 57635);
+        let onset = starting_at(&onsets, "2010-03-17T05:03:11Z");
+        assert_eq!(onset.stop, at("2010-03-17T05:44:48Z"));
+        assert_eq!(onset.attributes["peak_time"], json!("2010-03-17T05:21:00Z"));
+        assert_eq!(onset.attributes["mpb_peak_nt2"], json!(302.69));
     }
 
     #[test]
