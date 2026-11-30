@@ -164,6 +164,62 @@ pub fn pending(all: &[Submission]) -> usize {
         .count()
 }
 
+/// The status choices of the submission lists: the status it keeps (empty for all) and its
+/// label. An accepted request reads "Added", hence "Accepted or added".
+pub const STATUS_FILTERS: [(&str, &str); 5] = [
+    ("", "All"),
+    ("pending", "Waiting for review"),
+    ("accepted", "Accepted or added"),
+    ("declined", "Declined"),
+    ("withdrawn", "Withdrawn"),
+];
+
+/// What a submission list keeps: a status, text in the title or a note, and a requester;
+/// each empty keeps everything.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Filter {
+    pub status: String,
+    pub text: String,
+    pub author: String,
+}
+
+impl Filter {
+    fn keeps(&self, submission: &Submission) -> bool {
+        let text = self.text.trim().to_lowercase();
+        let says =
+            |field: Option<&str>| field.is_some_and(|said| said.to_lowercase().contains(&text));
+        (self.status.is_empty() || submission.status == self.status)
+            && (self.author.is_empty() || submission.author == self.author)
+            && (text.is_empty()
+                || says(Some(&submission.title))
+                || says(submission.note.as_deref())
+                || says(submission.description.as_deref())
+                || says(submission.review_note.as_deref()))
+    }
+}
+
+/// The submissions `filter` keeps, the newest first.
+pub fn shown(all: &[Submission], filter: &Filter) -> Vec<Submission> {
+    let mut kept: Vec<_> = all
+        .iter()
+        .filter(|submission| filter.keeps(submission))
+        .cloned()
+        .collect();
+    kept.sort_by_key(|submission| std::cmp::Reverse(submission.id));
+    kept
+}
+
+/// Everyone who sent one of `all`, each once, sorted.
+pub fn authors(all: &[Submission]) -> Vec<String> {
+    let mut authors: Vec<_> = all
+        .iter()
+        .map(|submission| submission.author.clone())
+        .collect();
+    authors.sort();
+    authors.dedup();
+    authors
+}
+
 /// What "Submit to Public catalogues" sends; a blank field is left to the server's default.
 pub fn submit_body(room: &str, catalogue: &str, fields: &SubmitFields) -> Value {
     json!({
@@ -530,5 +586,91 @@ mod tests {
             "the only one they can write to"
         );
         assert_eq!(copy_target(&[], "public.shocks"), None);
+    }
+
+    fn sent(id: i64, author: &str, status: &str, title: &str, said: Option<&str>) -> Submission {
+        Submission {
+            id,
+            author: author.into(),
+            title: title.into(),
+            review_note: said.map(Into::into),
+            ..submission("request", status)
+        }
+    }
+
+    fn ids(shown: &[Submission]) -> Vec<i64> {
+        shown.iter().map(|submission| submission.id).collect()
+    }
+
+    #[test]
+    fn the_list_shows_the_newest_first_and_narrows_by_status_text_and_requester() {
+        let all = [
+            sent(
+                1,
+                "ada@example.org",
+                "accepted",
+                "Turner bubbles",
+                Some("Added as Turner"),
+            ),
+            sent(3, "bob@example.org", "pending", "Geotail BBFs", None),
+            sent(
+                2,
+                "ada@example.org",
+                "declined",
+                "SuperMAG substorms",
+                Some("Cannot be redistributed"),
+            ),
+        ];
+        let everything = Filter::default();
+        assert_eq!(ids(&shown(&all, &everything)), [3, 2, 1]);
+
+        let declined = Filter {
+            status: "declined".into(),
+            ..Filter::default()
+        };
+        assert_eq!(ids(&shown(&all, &declined)), [2]);
+
+        let text = |text: &str| Filter {
+            text: text.into(),
+            ..Filter::default()
+        };
+        assert_eq!(
+            ids(&shown(&all, &text("bbf"))),
+            [3],
+            "in the title, any case"
+        );
+        assert_eq!(
+            ids(&shown(&all, &text("redistributed"))),
+            [2],
+            "in the curator's note"
+        );
+        assert_eq!(
+            ids(&shown(&all, &text("  "))),
+            [3, 2, 1],
+            "blank is no filter"
+        );
+
+        let ada = Filter {
+            author: "ada@example.org".into(),
+            ..Filter::default()
+        };
+        assert_eq!(ids(&shown(&all, &ada)), [2, 1]);
+        assert_eq!(authors(&all), ["ada@example.org", "bob@example.org"]);
+    }
+
+    #[test]
+    fn a_status_filter_names_what_the_list_shows() {
+        let labels: Vec<_> = STATUS_FILTERS.iter().map(|(_, label)| *label).collect();
+        assert_eq!(
+            labels,
+            [
+                "All",
+                "Waiting for review",
+                "Accepted or added",
+                "Declined",
+                "Withdrawn"
+            ]
+        );
+        assert_eq!(STATUS_FILTERS[0].0, "", "All filters nothing");
     }
 }

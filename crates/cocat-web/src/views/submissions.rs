@@ -10,14 +10,15 @@ use leptos::task::spawn_local;
 use serde::Deserialize;
 
 use crate::api;
-use crate::history::{catalogue_line, diff_counts, diff_rows};
+use crate::history::{browse_href, catalogue_line, diff_counts, diff_rows};
 use crate::projects::Project;
 use crate::public::PublicCatalogue;
 use crate::route::Route;
 use crate::state::Room;
 use crate::submissions::{
-    Detail, Proposal, RequestFields, Submission, SubmitFields, copy_body, copy_href, copy_target,
-    folders, linkable, pending, request_body, review_body, submit_body, update_body,
+    Detail, Filter, Proposal, RequestFields, STATUS_FILTERS, Submission, SubmitFields, authors,
+    copy_body, copy_href, copy_target, folders, linkable, pending, request_body, review_body,
+    shown, submit_body, update_body,
 };
 use crate::views::actions::Form;
 use crate::views::controls::{Error, Hint, confirm, error_line};
@@ -394,23 +395,27 @@ pub fn waiting_submissions(api: String) -> RwSignal<Option<usize>> {
     waiting
 }
 
-/// The curators' queue: the submissions waiting for review.
+/// Everyone's submissions for the curators: the queue first (Waiting for review), and every
+/// past decision one filter away.
 #[component]
 pub fn SubmissionsPage() -> impl IntoView {
     let api = expect_context::<Projects>().api();
     let listed = RwSignal::new(None::<Result<Vec<Submission>, String>>);
     spawn_local(async move {
         let all = api::read::<Vec<Submission>>(&api, &["public", "submissions"]).await;
-        let waiting = all.map(|all| all.into_iter().filter(Submission::is_pending).collect());
-        listed.try_set(Some(waiting.map_err(|error| error.to_string())));
+        listed.try_set(Some(all.map_err(|error| error.to_string())));
     });
+    let queue = Filter {
+        status: "pending".into(),
+        ..Filter::default()
+    };
     view! {
-        <SubmissionList title="Submissions" listed mine=false empty="Nothing waits for review."
-            hint="What people offer for the public catalogues. Open one to see what it changes, then accept or decline it."/>
+        <SubmissionList title="Submissions" listed mine=false initial=queue empty="Nobody has submitted anything yet."
+            hint="What people offer for the public catalogues, waiting ones first; pick All to see every past decision. Open one to see what it changes, then accept or decline it."/>
     }
 }
 
-/// The visitor's own submissions, with their status and the curator's note.
+/// The visitor's own submissions, all of them, with their status and the curator's note.
 #[component]
 pub fn MySubmissionsPage() -> impl IntoView {
     let api = expect_context::<Projects>().api();
@@ -420,34 +425,55 @@ pub fn MySubmissionsPage() -> impl IntoView {
         listed.try_set(Some(mine.map_err(|error| error.to_string())));
     });
     view! {
-        <SubmissionList title="My submissions" listed mine=true empty="You have not submitted anything yet."
-            hint="What you offered for the public catalogues, and what the curators said."/>
+        <SubmissionList title="My submissions" listed mine=true initial=Filter::default()
+            empty="You have not submitted anything yet."
+            hint="Everything you offered or asked for in the public catalogues, and what the curators said."/>
     }
 }
 
+// simplify: filtered in the browser, as the whole list comes in one answer (tens of
+// submissions today); move the filters to the server's query once it holds thousands.
 #[component]
 fn SubmissionList(
     title: &'static str,
     listed: RwSignal<Option<Result<Vec<Submission>, String>>>,
-    /// The visitor's own: their address goes without saying.
+    /// The visitor's own: their address goes without saying, and there is no one to pick.
     mine: bool,
+    /// What the filters start at.
+    initial: Filter,
     empty: &'static str,
     hint: &'static str,
 ) -> impl IntoView {
     let page = page();
     let back = Route::Public(None).href(&page);
+    let filter = RwSignal::new(initial);
     let rows = move || {
         listed.get().map(|listed| match listed {
             Err(error) => view! { <p class="field-error" role="alert">{error}</p> }.into_any(),
-            Ok(listed) if listed.is_empty() => view! { <p class="quiet">{empty}</p> }.into_any(),
+            Ok(listed) if listed.is_empty() => {
+                view! { <p class="quiet submission-list-empty">{empty}</p> }.into_any()
+            }
             Ok(listed) => {
                 let page = page.clone();
-                view! {
-                    <ul class="plain-list submission-list">
-                        {listed.into_iter().map(|submission| submission_row(submission, &page, mine)).collect_view()}
-                    </ul>
-                }
-                .into_any()
+                let all = listed.clone();
+                let kept = move || {
+                    let kept = shown(&listed, &filter.get());
+                    let count = format!("{} of {}", kept.len(), listed.len());
+                    let rows: Vec<_> = kept
+                        .iter()
+                        .map(|submission| submission_row(submission.clone(), &page, mine))
+                        .collect();
+                    view! {
+                        <p class="quiet submission-count">{count}</p>
+                        {kept.is_empty().then(|| view! {
+                            <p class="quiet submission-list-empty">"Nothing matches these filters."</p>
+                        })}
+                        <ul class="plain-list submission-list">
+                            {rows}
+                        </ul>
+                    }
+                };
+                view! { <Filters filter all mine/> {kept} }.into_any()
             }
         })
     };
@@ -463,18 +489,78 @@ fn SubmissionList(
     }
 }
 
-fn submission_row(submission: Submission, page: &str, mine: bool) -> impl IntoView {
+/// Status, search and, for curators, requester: each change narrows the list at once.
+#[component]
+fn Filters(filter: RwSignal<Filter>, all: Vec<Submission>, mine: bool) -> impl IntoView {
+    let status = filter.get_untracked().status;
+    let statuses = STATUS_FILTERS
+        .iter()
+        .map(|(value, label)| {
+            view! { <option value=*value selected=status == *value>{*label}</option> }
+        })
+        .collect_view();
+    let requesters = (!mine).then(|| {
+        let options = authors(&all)
+            .into_iter()
+            .map(|author| view! { <option value=author.clone()>{author.clone()}</option> })
+            .collect_view();
+        view! {
+            <label>"Requester"
+                <select on:change=move |event| filter.update(|filter| filter.author = event_target_value(&event))>
+                    <option value="">"Everyone"</option>
+                    {options}
+                </select>
+            </label>
+        }
+    });
+    view! {
+        <div class="submission-filters">
+            <label>"Status"
+                <select on:change=move |event| filter.update(|filter| filter.status = event_target_value(&event))>
+                    {statuses}
+                </select>
+            </label>
+            <label>"Search"
+                <input type="search" placeholder="Title or note"
+                    on:input=move |event| filter.update(|filter| filter.text = event_target_value(&event))/>
+            </label>
+            {requesters}
+        </div>
+    }
+}
+
+fn submission_row(submission: Submission, page: &str, mine: bool) -> impl IntoView + use<> {
     let href = Route::Submission(submission.id).href(page);
     let status = status_class(&submission);
+    let decided = submission
+        .decided
+        .as_deref()
+        .and_then(|decided| decided.get(..10))
+        .map(|day| format!(" · decided {day}"))
+        .unwrap_or_default();
     let meta = match mine {
-        true => format!("{} · {}", submission.kind_text(), submission.day()),
+        true => format!(
+            "{} · sent {}{decided}",
+            submission.kind_text(),
+            submission.day()
+        ),
         false => format!(
-            "{} · {} · {}",
+            "{} · {} · sent {}{decided}",
             submission.kind_text(),
             submission.author,
             submission.day()
         ),
     };
+    let open = submission.public().map(|public| {
+        view! { <a class="open-public" href=browse_href(public)>"Open the catalogue"</a> }
+    });
+    // A request's description is where the list is; another kind's is the catalogue's own,
+    // too long for a row: its page shows it.
+    let source = submission
+        .is_request()
+        .then(|| submission.description.clone())
+        .flatten()
+        .map(|source| view! { <span class="description submission-source">{format!("Source: {source}")}</span> });
     view! {
         <li>
             <a class="public-row submission-row" href=href>
@@ -483,11 +569,13 @@ fn submission_row(submission: Submission, page: &str, mine: bool) -> impl IntoVi
                     <span class=format!("chip {status}")>{submission.status_text()}</span>
                 </span>
                 <span class="meta">{meta}</span>
+                {source}
                 {submission.note.clone().map(|note| view! { <span class="description">{note}</span> })}
                 {submission.review_note.clone().map(|said| view! {
                     <span class="description review-said">{format!("Curator's note: {said}")}</span>
                 })}
             </a>
+            {open}
         </li>
     }
 }

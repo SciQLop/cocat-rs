@@ -80,11 +80,32 @@ fn HomeBody(home: Home, loaded: Loaded) -> impl IntoView {
     });
     view! {
         {waiting}
+        <SubmissionLinks/>
         <section class="home-section" aria-labelledby="changed">
             <h2 id="changed">"What changed"</h2>
             {changed}
         </section>
         {others}
+    }
+}
+
+/// The way to every submission, past ones included: the visitor's own, and everyone's for a
+/// curator. Home itself shows only what waits and what was decided in the last 30 days.
+#[component]
+fn SubmissionLinks() -> impl IntoView {
+    let curator = RwSignal::new(false);
+    let api = expect_context::<Projects>().api();
+    spawn_local(async move {
+        curator.try_set(api::is_curator(&api).await.unwrap_or(false));
+    });
+    let page = page();
+    let mine = Route::MySubmissions.href(&page);
+    let everyone = Route::Submissions.href(&page);
+    view! {
+        <p class="home-links">
+            <a href=mine>"All my submissions"</a>
+            {move || curator.get().then(|| view! { " · " <a href=everyone.clone()>"All submissions"</a> })}
+        </p>
     }
 }
 

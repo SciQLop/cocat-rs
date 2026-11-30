@@ -1358,6 +1358,17 @@ select.role-picker[class*="role-"] {
 .chip.status-withdrawn { color: var(--muted); }
 .chip[class*="status-"] { flex: none; white-space: nowrap; }
 .review-said { color: var(--ink); }
+.submission-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; margin: 4px 0 2px; }
+.submission-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.submission-filters :is(select, input) {
+  height: 34px; min-width: 180px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); font: inherit;
+}
+.submission-filters :is(select, input):focus-visible { outline: 0; box-shadow: var(--focus); }
+.submission-count { margin: 0; font-size: 13px; }
+.submission-source { overflow-wrap: anywhere; color: var(--muted); }
+.submission-list .open-public { display: inline-block; margin: 2px 0 0 14px; font-size: 13px; }
+.home-links { margin: 0; font-size: 14px; }
 .groups-page.submission-page { max-width: 1040px; }
 .submission-page .groups-head h1 { flex: 1 1 240px; }
 .submission-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

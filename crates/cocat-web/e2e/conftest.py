@@ -24,6 +24,7 @@ DIST = ROOT / "crates" / "cocat-web" / "dist"
 PASSWORD = "plum orbit lantern cello"
 READER = "reader@example.org"
 CURATOR = "curator@example.org"
+OTHER = "other@example.org"
 # The text a catalogue's author could write to attack the page that shows it.
 HOSTILE = '<img src=x onerror="window.pwned = 1">'
 
@@ -87,6 +88,7 @@ def server(tmp_path_factory):
     (directory / "rooms").mkdir()
     cli(database, "create-user", "--email", READER, "--password", PASSWORD)
     cli(database, "create-user", "--email", CURATOR, "--password", PASSWORD)
+    cli(database, "create-user", "--email", OTHER, "--password", PASSWORD)
     cli(database, "set-curator", "--email", CURATOR)
     port = free_port()
     environment = {**os.environ, "COCAT_WEB_DIR": str(DIST)}
@@ -114,7 +116,7 @@ def server(tmp_path_factory):
         }
         reader = login(url, READER)
         wait_for_snapshot(url, reader, ids.values())
-        yield {"url": url, "cookie": reader, "ids": ids}
+        yield {"url": url, "cookie": reader, "curator": curator, "other": login(url, OTHER), "ids": ids}
     finally:
         process.terminate()
         process.wait(timeout=15)
