@@ -112,10 +112,17 @@ jobs:
     permissions:
       id-token: write
     steps:
+      # Only the packages: the image job's build record (*.dockerbuild) is an artifact of the
+      # same run, and the publish action refuses any file in dist that is not a package.
       - uses: actions/download-artifact@v8
         with:
           path: dist
+          pattern: wheels-*
           merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          name: sdist
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
 
   image:
