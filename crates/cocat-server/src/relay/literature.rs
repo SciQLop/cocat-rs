@@ -152,7 +152,7 @@ macro_rules! lpp_mms_run {
     };
 }
 
-static LISTS: [List; 142] = [
+static LISTS: [List; 148] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -575,6 +575,80 @@ static LISTS: [List; 142] = [
         url: "https://doi.org/10.6084/m9.figshare.14109557.v1",
         files: Files::Kept(include_str!("data/li_2021_mpb_substorm_onsets.csv")),
         read: kept_table,
+        part: "",
+    },
+    List {
+        key: "pdbm-cme-icme-pairs",
+        folder: "Literature/Heliosphere",
+        name: "Earth-directed CMEs and their ICMEs, with drag-based model fits, 1997-2018 (PDBM database, Mugatwala et al. 2024)",
+        about: "213 CME-ICME pairs: an Earth-directed CME seen by SOHO/LASCO and the ICME it became at L1, chosen to fit the hypotheses of the drag-based model (an isolated CME in a steady solar wind beyond 20 solar radii), with the model's inversion. Each event runs from the CME's first appearance in the LASCO C2/C3 coronagraphs (`LASCO_Start`) to the ICME's plasma arrival at L1 (`Arrival_Date`): the propagation. Every ICME is one of the Richardson and Cane ICME list (arrival time and speed, plasma duration, Bz, Dst), and every CME one of the SOHO/LASCO CDAW catalogue (`LASCO_Date`, which for 29 CMEs is 10 min to 1.5 h before `LASCO_Start`; speed, position angle, width, halo class, mass). Of the 213 pairs, 131 take the CME Richardson and Cane associate with the ICME, 76 add one where their list names none, and 6 take another. Attributes, as the database names them: `Start_Date` (the CME at 20 solar radii) and the transit time to L1 (h); the de-projected speed v_r (km/s) and its statistical estimate v_r_stat; the most likely source on the disk, Theta_source and Phi_source (arcsec), its uncertainty and plane-of-sky angle; the relative width (rad) and acceleration (m/s^2); the solar wind type; and the drag-based model results: the solar wind speed and drag parameter from the exact inversion (Analyitic_w, km/s; Analyitic_gamma, 1/km) and from the probabilistic model's statistical fits, the simulated transit time and arrival speed, and the fit quality (`Fitting`, `Fitting(AR)`; 18 pairs have no solution). -9999 in the file means no value and is left out. Read on each run from version 3.1 of the database on Zenodo.",
+        credit: "Mugatwala, Chierichini, Francisco, Napoletano, Foldes, Giovannelli, De Gasperis, Camporeale, Erdélyi and Del Moro (2024), A catalogue of observed geo-effective CME/ICME characteristics, J. Space Weather Space Clim. 14, 6, https://doi.org/10.1051/swsc/2024004 (licence CC-BY-4.0); dataset PDBM-project-for-ICMEs v3.1, Zenodo, https://doi.org/10.5281/zenodo.8063404, licence stated only as \"other-open\" (no named licence); probabilistic drag-based model of Napoletano et al. (2018), J. Space Weather Space Clim. 8, A11, https://doi.org/10.1051/swsc/2018003. The ICMEs come from Richardson and Cane (http://www.srl.caltech.edu/ACE/ASC/DATA/level3/icmetable2.htm), the CMEs from the SOHO/LASCO CME catalog at CDAW (https://cdaw.gsfc.nasa.gov/CME_list/).",
+        url: "https://doi.org/10.5281/zenodo.8063404",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/8063404/files/CME_database_V3.1.csv/content",
+        ]),
+        read: pdbm_cmes,
+        part: "",
+    },
+    List {
+        key: "isolated-substorms-nair",
+        folder: "Literature/Earth",
+        name: "Isolated substorms with their growth phase, 2010-2023 (Nair and Holappa 2026)",
+        about: "2,374 isolated substorms found after the method of Milan et al. (2021), from OMNI solar wind data, the AL and AU indices and the polar cap size from AMPERE field-aligned currents (not SuperMAG). The growth phase starts with a southward turning of the IMF that drives the solar wind coupling function above its threshold, with no ongoing activity in AL or AU, and the polar cap grows; it ends at the onset, when AL rises against AU. Each event runs from the growth phase start to the onset, to the minute; `growth_min` is the growth phase duration. This is the authors' full list: the 1,345 substorms of the paper are a subset it does not mark (growth phase of at least 60 min, which 1,839 of these have, and an AL peak within 30 min of the onset). One onset is listed twice. Read on each run from the dataset on Zenodo.",
+        credit: "Nair, Holappa, Vanhamäki and Milan (2026), Evolution of Open Magnetic Flux During Substorms: The Effects of Dipole Tilt Angle, GRL 53, e2025GL121029, https://doi.org/10.1029/2025GL121029 (licence CC-BY-4.0); dataset Nair and Holappa (2026), Substorm list 2010-2023, Zenodo, https://doi.org/10.5281/zenodo.18922921, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.18922921",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/18922921/files/substorm_list.csv/content",
+        ]),
+        read: nair_substorms,
+        part: "",
+    },
+    List {
+        key: "sophie-ept80-substorm-phases",
+        folder: "Literature/Earth",
+        name: "Substorm phases from SuperMAG SML/SMU, SOPHIE EPT 80, 1990-2022 (Forsyth et al.)",
+        about: "235,120 substorm phases found by SOPHIE (Substorm Onsets and Phases from Indices of the Electrojet, Forsyth et al. 2015) in the SuperMAG SML and SMU auroral electrojet indices, with an expansion percentile threshold (EPT) of 80: growth (energy input), expansion and recovery phases, from 1990 to 2022. Each event is one phase, from its start to the next phase's start (the last one is a moment). Attributes: `phase`; `smu_flag`, true when SMU changes like SML during an expansion, which may mean a convection enhancement rather than a substorm; the MLT (h) and magnetic latitude (deg) of the SuperMAG station giving SML at the phase's start; and SML's change over the phase and value at its end (nT). The file repeats two rows of 2022-07-07 (00:15 and 00:36, with no station and an overflowed SML, `*******`); they are read once, and an overflowed value is left out. Licence CC BY-NC-SA 4.0: no commercial use, and adaptations must keep the same licence. Made for Lazzeri et al. (submitted to JGR); read on each run from the authors' deposit at the UCL Research Data Repository.",
+        credit: "Forsyth, Lazzeri and Samsonov (2024), Substorm Onsets and Phases (SOPHIE), 1990-2022, EPT 80, UCL Research Data Repository, https://doi.org/10.5522/04/25671921.v1, licence CC-BY-NC-SA-4.0; method of Forsyth, Rae, Coxon, Freeman, Jackman, Gjerloev and Fazakerley (2015), A new technique for determining Substorm Onsets and Phases from Indices of the Electrojet (SOPHIE), JGR Space Physics 120, https://doi.org/10.1002/2015JA021343. Data source: SuperMAG (Gjerloev 2012, https://doi.org/10.1029/2012JA017683; SML/SMU indices, Newell and Gjerloev 2011, https://doi.org/10.1029/2011JA016779); acknowledge the SuperMAG collaborators, https://supermag.jhuapl.edu/info/?page=acknowledgement.",
+        url: "https://doi.org/10.5522/04/25671921.v1",
+        files: Files::Remote(&["https://ndownloader.figshare.com/files/45803754"]),
+        read: sophie,
+        part: "",
+    },
+    List {
+        key: "sophie-m-substorm-phases",
+        folder: "Literature/Earth",
+        name: "Substorm phases from SuperMAG SML/SMU, SOPHIE-M, 2010-2021 (Bower et al. 2025)",
+        about: "47,159 phases of the SOPHIE-M list: the SOPHIE substorm list of Forsyth et al. (2015) at an expansion percentile threshold of 90, from the SuperMAG SML and SMU indices, reworked by Bower et al. (2025) into quiet, growth, expansion, recovery and multiple intensification phases, from 2010 to 2021. It is more selective than the SOPHIE EPT 80 list beside it: 10,881 expansions against 31,053 there for the same years, 7,298 of them starting within 5 min of one there. Each event is one phase, from its start to the next phase's start; a quiet phase is a moment, as growth starts the same minute (the last phase is a moment too). Attributes: `phase` and `smu_flag` (true when SMU changes like SML during the expansion, from the SOPHIE EPT 90 list). The file's legend says phase 2 is the recovery and 3 the expansion; its data say the opposite (phases run growth, 2, 3; phase 2 lasts 13 min at the median, as SOPHIE's expansions, and starts with them), so here 2 is the expansion and 3 the recovery. Read on each run from the authors' deposit at the University of Leicester.",
+        credit: "Bower, Imber and Milan (2025), SOPHIE-M substorm list, University of Leicester, https://doi.org/10.25392/leicester.data.28143227.v1, licence CC-BY-4.0; method of Bower, Milan, Imber, Schillings, Fleetham, Beggan and Gjerloev (2025), Asymmetry in the Ring Current During Geomagnetic Disturbances, JGR Space Physics 130, e2024JA033492, https://doi.org/10.1029/2024JA033492; SOPHIE of Forsyth et al. (2015), https://doi.org/10.1002/2015JA021343. Data source: SuperMAG (Gjerloev 2012, https://doi.org/10.1029/2012JA017683; SML/SMU indices, Newell and Gjerloev 2011, https://doi.org/10.1029/2011JA016779); acknowledge the SuperMAG collaborators, https://supermag.jhuapl.edu/info/?page=acknowledgement.",
+        url: "https://doi.org/10.25392/leicester.data.28143227.v1",
+        files: Files::Remote(&["https://ndownloader.figshare.com/files/51500090"]),
+        read: sophie_m,
+        part: "",
+    },
+    List {
+        key: "bbf-swarm-radar-conjunctions-george-preprint",
+        folder: "Literature/Earth",
+        name: "Triple conjunctions of magnetotail BBFs, Swarm and a radar, 2017-2023 (George et al. 2026, preprint)",
+        about: "From a preprint, not yet peer reviewed: this list will be updated when the reviewed paper is out. 13 triple conjunctions between a bursty bulk flow (BBF) detected in the magnetotail (10 by THEMIS, from the list of George 2026, and 3 by MMS, from the 2,394 BBFs of Richard et al. 2022), a Swarm satellite and an operating radar (the Poker Flat incoherent scatter radar, PFISR, or the EISCAT radar at Tromsø). A conjunction needs the BBF's magnetic footpoint (the centroid of four Tsyganenko models) within 400 km of the radar, and a Swarm satellite passing within 400 km of the same radar within 10 min. Each event runs over the BBF detection, to the minute. Attributes: the spacecraft that saw the BBF; the Swarm satellite and the radar; the BBF's position at the middle of the detection, GSM (Earth radii); the smallest distance between the footpoint and the radar during the BBF (km); and the time Swarm was within 400 km of the radar. Converted once from Table A1 of the preprint. The authors' Zenodo dataset (https://doi.org/10.5281/zenodo.20448704) holds all the BBF-radar and Swarm-radar conjunctions.",
+        credit: "George, Dimmock, Lanabere, Vanhamäki, Virtanen, Aikio, Blagau, Marghitu, Myllymaa, Tesfaw, Buchert and Shumko (2026), Bursty bulk flow ionospheric impacts from triple-conjunctive observations, EGUsphere preprint (submitted to Annales Geophysicae, not yet peer reviewed), https://doi.org/10.5194/egusphere-2026-3108, licence CC-BY-4.0 (Table A1).",
+        url: "https://doi.org/10.5194/egusphere-2026-3108",
+        files: Files::Kept(include_str!(
+            "data/george_2026_triple_conjunctions_preprint.csv"
+        )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "refined-magnetopause-crossings-klingenstein",
+        folder: "Literature/Earth",
+        name: "Refined magnetopause crossings, THEMIS and Cluster 2003-2022 (Klingenstein et al. 2026)",
+        about: "41,965 magnetopause crossings refined by hand from the THEMIS (2007 to mid-2022) and Cluster (C1 and C3) lists of Grimmich et al. (2023, 2024) beside it, most in the subsolar region (zenith angle below 30 degrees): 40,875 by THEMIS and 1,090 by Cluster, from 2003 (the file's header says Cluster from 2001; its first crossing is in 2003). 98% of them are within 5 min of a crossing by the same probe in the Grimmich lists: a checked subset with refined times, and with the direction of each crossing added. Each event is the crossing's time (UTC). Attributes: the probe; the direction, magnetosphere to magnetosheath or magnetosheath to magnetosphere; `group`, the file's numeric group identifier (in practice one magnetopause encounter, about 0.6 h long at the median, by one or several probes); and the spacecraft's radial distance r_sc_re (Earth radii). Read on each run from the dataset on Zenodo.",
+        credit: "Klingenstein, Ramesh, Grimmich and Plaschke (2026), Refined magnetopause crossings from THEMIS and Cluster, Zenodo, https://doi.org/10.5281/zenodo.23394008, licence CC-BY-4.0; from the crossing lists of Grimmich et al. (2023), https://doi.org/10.17605/OSF.IO/B6KUX, and Grimmich et al. (2024), https://doi.org/10.17605/OSF.IO/PXCTG.",
+        url: "https://doi.org/10.5281/zenodo.23394008",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/23394008/files/Refined_magnetopause_crossings_from_THEMIS_and_Cluster.txt/content",
+        ]),
+        read: refined_crossings,
         part: "",
     },
     List {
@@ -2305,14 +2379,268 @@ fn kept_table(text: &str, _part: &str) -> Result<Vec<Item>, String> {
 fn geotail_bbfs(text: &str, _part: &str) -> Result<Vec<Item>, String> {
     let mut bbfs = timed_csv(text, "start_time", "end_time")?;
     for bbf in &mut bbfs {
-        if let Some(Value::String(cell)) = bbf.attributes.get("zero_epoch_time") {
-            let zero = Timestamp::parse(cell)
-                .and_then(time_value)
-                .ok_or_else(|| format!("bad zero_epoch_time {cell:?}"))?;
-            bbf.attributes.insert("zero_epoch_time".into(), zero);
-        }
+        as_time(&mut bbf.attributes, "zero_epoch_time")?;
     }
     Ok(bbfs)
+}
+
+/// Rewrites the attribute `name`, a time as text, in RFC 3339.
+fn as_time(attributes: &mut Map<String, Value>, name: &str) -> Result<(), String> {
+    if let Some(Value::String(cell)) = attributes.get(name) {
+        let at = Timestamp::parse(cell)
+            .and_then(time_value)
+            .ok_or_else(|| format!("bad {name} {cell:?}"))?;
+        attributes.insert(name.to_owned(), at);
+    }
+    Ok(())
+}
+
+/// The PDBM CME-ICME database: each CME from its first LASCO appearance to the ICME's arrival
+/// at L1, every column an attribute; -9999 means no value.
+fn pdbm_cmes(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    // The file ends with a row of fit results that belongs to no CME: it has no times.
+    let cmes: String = text
+        .lines()
+        .filter(|line| !line.starts_with(','))
+        .map(|line| format!("{line}\n"))
+        .collect();
+    let mut items = timed_csv(&cmes, "LASCO_Start", "Arrival_Date")?;
+    for item in &mut items {
+        item.attributes
+            .retain(|_, value| value.as_f64() != Some(-9999.0));
+        as_time(&mut item.attributes, "Start_Date")?;
+        as_time(&mut item.attributes, "LASCO_Date")?;
+    }
+    Ok(items)
+}
+
+/// Nair and Holappa's substorms: the growth phase's start and the onset, each a day-first date
+/// (`30-11-2023`), an hour and a minute.
+fn nair_substorms(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    let mut reader = csv::Reader::from_reader(text.as_bytes());
+    reader
+        .records()
+        .map(|record| {
+            let record = record.map_err(|error| error.to_string())?;
+            let cell = |at: usize| record.get(at).unwrap_or_default().trim();
+            let time = |at: usize| {
+                let date: Vec<u16> = cell(at).split('-').filter_map(|n| n.parse().ok()).collect();
+                let (hour, minute) = (cell(at + 1).parse().ok(), cell(at + 2).parse().ok());
+                match (date.as_slice(), hour, minute) {
+                    ([day, month, year], Some(hour), Some(minute)) => utc(
+                        i32::from(*year),
+                        u8::try_from(*month).ok()?,
+                        u8::try_from(*day).ok()?,
+                        hour,
+                        minute,
+                        0.0,
+                    ),
+                    _ => None,
+                }
+            };
+            let (Some(start), Some(stop)) = (time(0), time(3)) else {
+                return Err(format!("bad substorm times in {record:?}"));
+            };
+            let minutes = (stop.unix_millis() - start.unix_millis()) as f64 / 60_000.0;
+            let mut attributes = Map::new();
+            attributes.insert("growth_min".into(), Value::from(minutes));
+            Ok(Item {
+                id: record.iter().collect::<Vec<_>>().join("|"),
+                start,
+                stop,
+                attributes,
+            })
+        })
+        .collect()
+}
+
+/// A list of substorm phases, each starting where the one before ends: the last one has no
+/// end, so it is a moment.
+fn in_phases(phases: Vec<(Timestamp, Map<String, Value>)>) -> Vec<Item> {
+    let stops: Vec<Timestamp> = phases
+        .iter()
+        .skip(1)
+        .map(|(at, _)| *at)
+        .chain(phases.last().map(|(at, _)| *at))
+        .collect();
+    phases
+        .into_iter()
+        .zip(stops)
+        .map(|((start, attributes), stop)| Item {
+            id: format!(
+                "{}|{}",
+                start.unix_millis(),
+                attributes["phase"].as_str().unwrap_or_default()
+            ),
+            start,
+            stop,
+            attributes,
+        })
+        .collect()
+}
+
+fn phase(attributes: &mut Map<String, Value>, name: &str, smu_flag: &str) {
+    attributes.insert("phase".into(), Value::from(name));
+    attributes.insert("smu_flag".into(), Value::Bool(smu_flag.trim() == "1"));
+}
+
+/// SOPHIE's phases (Forsyth et al. 2015): `1990/01/01-05:00:00`, the phase (1 growth,
+/// 2 expansion, 3 recovery), the SMU flag, the SML station's MLT and MLAT, and SML's change
+/// over the phase and value at its end.
+fn sophie(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    const NAMES: [(&str, &str); 3] = [("1", "growth"), ("2", "expansion"), ("3", "recovery")];
+    const COLUMNS: [(&str, &str); 4] = [
+        ("MLT", "mlt_h"),
+        ("MLAT", "mlat_deg"),
+        ("SML_change", "sml_change_nt"),
+        ("SML_min", "sml_end_nt"),
+    ];
+    let mut reader = csv::Reader::from_reader(text.as_bytes());
+    let headers = reader.headers().map_err(|error| error.to_string())?.clone();
+    let column = |name: &str| {
+        headers
+            .iter()
+            .position(|header| header == name)
+            .ok_or_else(|| format!("SOPHIE has no column {name}"))
+    };
+    let (date_at, phase_at, flag_at) = (column("Date")?, column("Phase")?, column("Flag")?);
+    let columns = COLUMNS
+        .iter()
+        .map(|(header, name)| Ok((column(header)?, *name)))
+        .collect::<Result<Vec<_>, String>>()?;
+    let phases = reader
+        .records()
+        .map(|record| {
+            let record = record.map_err(|error| error.to_string())?;
+            let cell = |at: usize| record.get(at).unwrap_or_default().trim();
+            let at = cell(date_at)
+                .split_once('-')
+                .and_then(|(day, clock)| {
+                    Timestamp::parse(&format!("{}T{clock}", day.replace('/', "-")))
+                })
+                .ok_or_else(|| format!("SOPHIE: bad date in {record:?}"))?;
+            let name = NAMES
+                .iter()
+                .find(|(code, _)| *code == cell(phase_at))
+                .ok_or_else(|| format!("SOPHIE: unknown phase in {record:?}"))?
+                .1;
+            let mut attributes = Map::new();
+            phase(&mut attributes, name, cell(flag_at));
+            keep(
+                &mut attributes,
+                columns
+                    .iter()
+                    .map(|(at, name)| (*name, cell(*at)))
+                    .filter(|(_, cell)| !overflowed(cell)),
+            );
+            Ok((at, attributes))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(in_phases(in_order(phases)))
+}
+
+/// A Fortran-style field too narrow for its number: `*******`.
+fn overflowed(cell: &str) -> bool {
+    !cell.is_empty() && cell.chars().all(|c| c == '*')
+}
+
+/// The phases by time, each (time, phase) once: the SOPHIE EPT 80 file repeats two rows of
+/// 2022-07-07, which would otherwise run a phase backwards.
+fn in_order(
+    mut phases: Vec<(Timestamp, Map<String, Value>)>,
+) -> Vec<(Timestamp, Map<String, Value>)> {
+    phases.sort_by_key(|(at, _)| *at);
+    phases
+        .dedup_by(|later, earlier| later.0 == earlier.0 && later.1["phase"] == earlier.1["phase"]);
+    phases
+}
+
+/// SOPHIE-M (Bower et al. 2025): whitespace-separated year, month, day, hour, minute, phase
+/// and SMU flag, after a few lines of text. The file's legend says 2 is recovery and 3
+/// expansion, but its phases run growth, 2, 3, and 2 lasts as long as SOPHIE's expansions
+/// and starts with them: 2 is the expansion.
+fn sophie_m(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    const NAMES: [&str; 5] = [
+        "quiet",
+        "growth",
+        "expansion",
+        "recovery",
+        "multiple intensification",
+    ];
+    let phases = text
+        .lines()
+        .map(|line| line.split_whitespace().collect::<Vec<_>>())
+        .filter(|cells| cells.len() == 7 && cells.iter().all(|cell| cell.parse::<u16>().is_ok()))
+        .map(|cells| {
+            let n: Vec<u16> = cells.iter().filter_map(|cell| cell.parse().ok()).collect();
+            let small = |at: usize| u8::try_from(n[at]).ok();
+            let at = (|| {
+                utc(
+                    i32::from(n[0]),
+                    small(1)?,
+                    small(2)?,
+                    small(3)?,
+                    small(4)?,
+                    0.0,
+                )
+            })()
+            .ok_or_else(|| format!("SOPHIE-M: bad time in {cells:?}"))?;
+            let name = NAMES
+                .get(usize::from(n[5]))
+                .ok_or_else(|| format!("SOPHIE-M: unknown phase in {cells:?}"))?;
+            let mut attributes = Map::new();
+            phase(&mut attributes, name, cells[6]);
+            Ok((at, attributes))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(in_phases(phases))
+}
+
+/// Klingenstein et al.'s refined magnetopause crossings: `#` comment lines, then a
+/// tab-separated table of number, UTC time, probe (C1, C3, tha to the), direction, group and
+/// the spacecraft's radial distance.
+fn refined_crossings(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    let table: String = text
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.trim().is_empty())
+        .map(|line| format!("{line}\n"))
+        .collect();
+    let mut reader = csv::ReaderBuilder::new()
+        .delimiter(b'\t')
+        .from_reader(table.as_bytes());
+    reader
+        .records()
+        .map(|record| {
+            let record = record.map_err(|error| error.to_string())?;
+            let cell = |at: usize| record.get(at).unwrap_or_default().trim();
+            let at = Timestamp::parse(cell(1))
+                .ok_or_else(|| format!("bad crossing time in {record:?}"))?;
+            let probe = match cell(2) {
+                "C1" => "Cluster 1".to_owned(),
+                "C3" => "Cluster 3".to_owned(),
+                code => match code.strip_prefix("th") {
+                    Some(letter) if letter.len() == 1 => {
+                        format!("THEMIS {}", letter.to_uppercase())
+                    }
+                    _ => return Err(format!("unknown probe in {record:?}")),
+                },
+            };
+            let direction = match cell(3) {
+                "sphere->sheath" => "magnetosphere to magnetosheath",
+                "sheath->sphere" => "magnetosheath to magnetosphere",
+                _ => return Err(format!("unknown direction in {record:?}")),
+            };
+            let mut attributes = Map::new();
+            attributes.insert("probe".into(), Value::from(probe));
+            attributes.insert("direction".into(), Value::from(direction));
+            keep(&mut attributes, [("group", cell(4)), ("r_sc_re", cell(5))]);
+            Ok(point(
+                format!("{}|{}|{}", cell(1), cell(2), cell(3)),
+                at,
+                attributes,
+            ))
+        })
+        .collect()
 }
 
 /// A frozen CSV with a header, its `start` and `stop` columns in RFC 3339 (a stop in year 1 is
@@ -4875,6 +5203,138 @@ mod tests {
         assert_eq!(onset.stop, at("2010-03-17T05:44:48Z"));
         assert_eq!(onset.attributes["peak_time"], json!("2010-03-17T05:21:00Z"));
         assert_eq!(onset.attributes["mpb_peak_nt2"], json!(302.69));
+    }
+
+    #[test]
+    fn a_pdbm_cme_runs_from_its_first_lasco_sighting_to_its_arrival_at_l1() {
+        let cmes = pdbm_cmes(include_str!("../../tests/fixtures/relay/pdbm_cmes.csv"), "").unwrap();
+        assert_eq!(cmes.len(), 3, "the empty last row is no CME");
+        let first = &cmes[0];
+        assert_eq!(first.start, at("1997-01-06T16:23:38Z"));
+        assert_eq!(first.stop, at("1997-01-10T04:00:00Z"));
+        assert_eq!(
+            first.attributes["LASCO_Date"],
+            json!("1997-01-06T15:10:42Z")
+        );
+        assert_eq!(
+            first.attributes["Start_Date"],
+            json!("1997-01-07T08:35:05.6Z")
+        );
+        assert!(
+            !first.attributes.contains_key("LASCO_pa"),
+            "-9999 is no value"
+        );
+        assert_eq!(first.attributes["Theta_source"], json!(25.21014298570143));
+        assert_eq!(first.attributes["Fitting(AR)"], json!("Bad_Fit"));
+        assert!(!cmes[2].attributes.contains_key("Mass"));
+    }
+
+    #[test]
+    fn a_nair_substorm_runs_from_its_growth_start_to_its_onset() {
+        let substorms = nair_substorms(
+            include_str!("../../tests/fixtures/relay/nair_substorms.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(substorms.len(), 3);
+        assert_eq!(substorms[0].start, at("2010-01-04T05:24:00Z"), "day first");
+        assert_eq!(substorms[0].stop, at("2010-01-04T06:10:00Z"));
+        let overnight = &substorms[2];
+        assert_eq!(overnight.start, at("2010-01-12T23:06:00Z"));
+        assert_eq!(overnight.stop, at("2010-01-13T00:13:00Z"));
+        assert_eq!(overnight.attributes["growth_min"], json!(67.0));
+        assert!(nair_substorms("a,b,c,d,e,f\n31-02-2010,1,2,31-02-2010,3,4\n", "").is_err());
+    }
+
+    #[test]
+    fn a_sophie_phase_lasts_until_the_next_one_starts() {
+        let phases = sophie(
+            include_str!("../../tests/fixtures/relay/sophie_ept80.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(phases.len(), 11, "the file repeats two rows of 2022-07-07");
+        assert!(phases.iter().all(|phase| phase.stop >= phase.start));
+        let expansion = &phases[0];
+        assert_eq!(expansion.start, at("1990-01-01T05:00:00Z"));
+        assert_eq!(expansion.stop, at("1990-01-01T05:18:00Z"));
+        assert_eq!(expansion.attributes["phase"], json!("expansion"));
+        assert_eq!(expansion.attributes["smu_flag"], json!(false));
+        assert_eq!(expansion.attributes["mlt_h"], json!(7.0));
+        assert_eq!(expansion.attributes["mlat_deg"], json!(71.0));
+        assert_eq!(expansion.attributes["sml_change_nt"], json!(-199.0));
+        assert_eq!(expansion.attributes["sml_end_nt"], json!(-302.0));
+        assert_eq!(phases[2].attributes["phase"], json!("growth"));
+        assert_eq!(phases[3].attributes["smu_flag"], json!(true));
+        let overflow = starting_at(&phases, "2022-07-06T23:51:00Z");
+        assert!(
+            !overflow.attributes.contains_key("sml_change_nt"),
+            "******* is no value"
+        );
+        assert_eq!(overflow.stop, at("2022-07-07T00:15:00Z"));
+        let last = &phases[10];
+        assert_eq!(last.attributes["phase"], json!("recovery"));
+        assert_eq!(last.start, last.stop, "nothing follows the last phase");
+    }
+
+    #[test]
+    fn sophie_m_phases_are_named_as_the_data_show_them() {
+        let phases = sophie_m(include_str!("../../tests/fixtures/relay/sophie_m.dat"), "").unwrap();
+        assert_eq!(phases.len(), 12);
+        let names: Vec<_> = phases[..4]
+            .iter()
+            .map(|phase| phase.attributes["phase"].as_str().unwrap())
+            .collect();
+        assert_eq!(names, ["expansion", "recovery", "growth", "expansion"]);
+        assert_eq!(phases[0].start, at("2010-01-03T04:00:00Z"));
+        assert_eq!(phases[0].stop, at("2010-01-03T04:06:00Z"));
+        let quiet = phases
+            .iter()
+            .find(|phase| phase.attributes["phase"] == json!("quiet"))
+            .unwrap();
+        assert_eq!(quiet.start, at("2010-01-03T11:51:00Z"));
+        assert_eq!(quiet.start, quiet.stop, "growth starts the same minute");
+        assert!(sophie_m("2010 1 3 4 0 9 0\n", "").is_err());
+    }
+
+    #[test]
+    fn a_refined_crossing_is_a_moment_with_its_probe_and_direction() {
+        let crossings = refined_crossings(
+            include_str!("../../tests/fixtures/relay/refined_mpcs.txt"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(crossings.len(), 4);
+        let first = &crossings[0];
+        assert_eq!(first.start, at("2003-04-01T06:27:00Z"));
+        assert_eq!(first.start, first.stop);
+        assert_eq!(first.attributes["probe"], json!("Cluster 1"));
+        assert_eq!(
+            first.attributes["direction"],
+            json!("magnetosphere to magnetosheath")
+        );
+        assert_eq!(first.attributes["group"], json!(1.0));
+        assert_eq!(first.attributes["r_sc_re"], json!(13.974));
+        assert_eq!(crossings[3].attributes["probe"], json!("Cluster 3"));
+        assert_ne!(crossings[2].id, crossings[3].id, "two probes, same minute");
+    }
+
+    #[test]
+    fn the_triple_conjunctions_are_table_a1() {
+        let conjunctions = kept_table(
+            include_str!("data/george_2026_triple_conjunctions_preprint.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(conjunctions.len(), 13);
+        let themis = conjunctions
+            .iter()
+            .filter(|row| row.attributes["bbf_spacecraft"] != json!("MMS"))
+            .count();
+        assert_eq!(themis, 10, "10 THEMIS and 3 MMS BBFs");
+        let case = starting_at(&conjunctions, "2018-01-31T13:44:00Z");
+        assert_eq!(case.attributes["bbf_spacecraft"], json!("THEMIS A"));
+        assert_eq!(case.attributes["radar"], json!("Poker Flat (PFISR)"));
     }
 
     #[test]

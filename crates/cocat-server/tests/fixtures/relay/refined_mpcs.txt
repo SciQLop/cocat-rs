@@ -1,0 +1,27 @@
+########################################################################################################################
+# 
+#  Refinded dayside magnetopause crossings (MPCs) from the Time History of Events and Macroscale Interactions during
+#  Substorms (THEMIS) five spacecraft data between 2007 and mid-2022 and Cluster spacecraft data between 2001 and 2020.
+#  Most but not all crossings are in the subsolar region (zenith angle < 30°).
+# 
+#  Original crossings are based on two MPC catalogs:
+#	Grimmich, N., Plaschke, F., Archer, M., Heyner, D., Mieth, J., Nakamura, R., & Sibeck, D. (2023). 
+#	Database: THEMIS magnetopause crossings between 2007 and mid-2022. OSF, doi: 10.17605/OSF.IO/B6KUX
+#
+#	Grimmich, N., Plaschke, F., Grison, B., Prencipe, F., Escoubet, C., Archer, M., . . . Maggiolo, R. (2024). 
+#	Database: Cluster Magnetopause Crossings between 2001 and 2020. OSF, doi: 10.17605/OSF.IO/PXCTG
+#
+#  The columns contain:
+#	col. 1: MPC number, in chronological order
+#	col. 2: MPC Time in UTC
+#	col. 3: Crossing spacecraft. Cx = Cluster, thx = THEMIS
+#	col. 4: Direction of the Crossing
+#	col. 5: Numeric group identifier
+#	col. 6: Radial distance of the crossing spacecraft at the time of the crossing in Earth radii
+#
+########################################################################################################################
+No.	Time	Probe	Type	Group	r_SC
+1	2003-04-01 06:27:00	C1	sphere->sheath	1	13.974
+2	2003-04-01 06:29:00	C1	sheath->sphere	1	13.995
+3	2004-04-04 00:43:00	C1	sphere->sheath	2	13.936
+4	2004-04-04 00:43:00	C3	sheath->sphere	2	13.938

@@ -44,13 +44,15 @@ const FETCH_TIMEOUT: Duration = Duration::from_secs(120);
 const MAX_REDIRECTS: usize = 5;
 /// The other host a provider's host may redirect to: a data repository serving its files
 /// from its own storage, as Recherche Data Gouv sends ONERA's to an S3 bucket.
-const STORAGE: [(&str, &str); 3] = [
+const STORAGE: [(&str, &str); 4] = [
     (
         "entrepot.recherche.data.gouv.fr",
         "prod-onera.opens3r-tls.stockage.inrae.fr",
     ),
     // Each file sits in a bucket of its own: any subdomain of the storage host.
     ("ndownloader.figshare.com", "r2.cloudflarestorage.com"),
+    // An institution's figshare (UCL, Leicester) keeps its files in a path-style S3 bucket.
+    ("ndownloader.figshare.com", "s3-eu-west-1.amazonaws.com"),
     // OSF's file server in Frankfurt hands each download to a signed object storage URL.
     (
         "files.de-1.osf.io",
@@ -633,6 +635,24 @@ mod tests {
         assert!(follows(&bucket, std::slice::from_ref(&asked)));
         assert!(!follows(
             &url("https://r2.cloudflarestorage.com.evil.example/a.txt"),
+            std::slice::from_ref(&asked)
+        ));
+        assert!(!follows(
+            &bucket,
+            &[url("https://zenodo.org/api/records/1/files/a/content")]
+        ));
+    }
+
+    #[test]
+    fn an_institutional_figshare_hands_its_downloads_to_its_s3_bucket() {
+        let asked = url("https://ndownloader.figshare.com/files/51500090");
+        let bucket = url(
+            "https://s3-eu-west-1.amazonaws.com/pstorage-leicester-213265548798/51500090/SOPHIE_M.dat",
+        );
+
+        assert!(follows(&bucket, std::slice::from_ref(&asked)));
+        assert!(!follows(
+            &url("https://s3-eu-west-1.amazonaws.com.evil.example/a"),
             std::slice::from_ref(&asked)
         ));
         assert!(!follows(

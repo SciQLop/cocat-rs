@@ -1,0 +1,20 @@
+This is the SOPHIE-M list generated using the method outlined in Asymmetry in the ring current during geomagnetic disturbances
+by G.E. Bower, S. Imber, S.E. Milan, A. Schillings, A.L. Fleetham, C. Beggan and J. W. Gjerloev.
+Using the SOPHIE 90 EPT substorm list from Forsyth et al. 2015 
+ 
+Should you have any questions, please contact the author: Gemma E Bower at geb23@leicester.ac.uk
+phase number (0 quite, 1 growth, 2 recovery, 3 expansion and 4 is multiple intensification)
+flag from SOPHIE indicating that the rate of change of SMU is similar to that of SML in the expansion phase (0 for no flag, 1 for flag)
+year month day hour minute phase flag
+  2010     1     3     4     0     2     0
+  2010     1     3     4     6     3     0
+  2010     1     3     4    28     1     0
+  2010     1     3     6    32     2     0
+  2010     1     3     6    41     3     0
+  2010     1     3     7     4     1     0
+  2010     1     3    11     4     2     0
+  2010     1     3    11    19     3     0
+  2010     1     3    11    51     0     0
+  2010     1     3    11    51     1     0
+  2010     1     4     6    12     2     0
+  2010     1     4     6    34     3     0
