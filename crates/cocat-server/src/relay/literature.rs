@@ -152,7 +152,7 @@ macro_rules! lpp_mms_run {
     };
 }
 
-static LISTS: [List; 150] = [
+static LISTS: [List; 151] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -670,6 +670,17 @@ static LISTS: [List; 150] = [
         credit: "Zhao, Wei, Zuo, Wang, Zou, Yang, Yan, Wang and Chen (2026), Statistical investigation of large geomagnetically induced current disturbance events: relationships with geomagnetic storms and interplanetary sources, Front. Astron. Space Sci. 13, 1795941, https://doi.org/10.3389/fspas.2026.1795941, licence CC-BY-4.0 (Table 1). GIC data of the Mäntsälä compressor station (Pulkkinen et al. 2001; Viljanen et al. 2006).",
         url: "https://doi.org/10.3389/fspas.2026.1795941",
         files: Files::Kept(include_str!("data/zhao_2026_large_gic_events.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "substorm-onset-waves-nishimura",
+        folder: "Literature/Earth",
+        name: "Substorm auroral onset beads and rays in THEMIS all-sky images, 2006-2015 (Nishimura et al. 2016)",
+        about: "112 isolated substorm onsets seen by the THEMIS all-sky imagers, each with optical waves (beads or rays) along the initial brightening arc. A substorm onset is an initial brightening of an arc near the equatorward edge of the oval followed by poleward expansion; an event is kept when there was no substorm activity in the aurora or on the ground for at least 30 min before, AL (or THEMIS AL) dropped by more than 100 nT during the poleward expansion (so pseudo-breakups are out), and the initial brightening was within about 200 km of the imager's zenith (at 110 km). Each event runs from the initial brightening (T1) to the start of the poleward expansion (T2): the wave duration. For four events the poleward expansion left the field of view, so the event is a moment and `poleward_expansion` says so. Attributes: the imager station; `wave_start` (T0), for the six events whose waves formed before the initial brightening; the onset magnetic latitude (deg) and MLT (h); the AL drop delta_al_nt (nT); T2 - T1 and T2 - T0 (s); and the waves' propagation direction, eastward (48), westward (26) or bidirectional (38), as in Table 1 of the paper. The paper says all six early-wave events are eastward; in Data Set S1 one of them (2010-05-07, FSMI) is bidirectional, kept as the data set gives it. The supplement's PDF repeats three rows (2014-09-27 FYKN, 2014-11-21 SNKQ, 2015-03-18 ATHA); they are read once. 16 of these onsets are within 5 min of a bead event at the same station in the Ledvina et al. (2026) list beside it. Converted once from Data Set S1 of the paper.",
+        credit: "Nishimura, Yang, Pritchett, Coroniti, Donovan, Lyons, Wolf, Angelopoulos and Mende (2016), Statistical properties of substorm auroral onset beads/rays, JGR Space Physics 121, 8661-8676, https://doi.org/10.1002/2016JA022801, Data Set S1; copyright AGU (no open licence): the event times and values are given here with this citation.",
+        url: "https://doi.org/10.1002/2016JA022801",
+        files: Files::Kept(include_str!("data/nishimura_2016_substorm_onset_waves.csv")),
         read: kept_table,
         part: "",
     },
@@ -5371,6 +5382,42 @@ mod tests {
         assert!(
             !bidirectional.attributes.contains_key("wavelength_km"),
             "NaN is no value"
+        );
+    }
+
+    #[test]
+    fn the_substorm_onset_waves_are_data_set_s1_once_each() {
+        let onsets = kept_table(
+            include_str!("data/nishimura_2016_substorm_onset_waves.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(onsets.len(), 112, "the PDF repeats three rows");
+        let count = |direction: &str| {
+            onsets
+                .iter()
+                .filter(|onset| onset.attributes["direction"] == json!(direction))
+                .count()
+        };
+        assert_eq!(
+            [count("westward"), count("bidirectional"), count("eastward")],
+            [26, 38, 48],
+            "Table 1 of the paper"
+        );
+        let early = onsets
+            .iter()
+            .filter(|onset| onset.attributes.contains_key("wave_start"))
+            .count();
+        assert_eq!(early, 6, "waves before the initial brightening");
+        let first = starting_at(&onsets, "2006-01-21T09:31:54Z");
+        assert_eq!(first.stop, at("2006-01-21T09:33:09Z"));
+        assert_eq!(first.attributes["station"], json!("FYKN"));
+        assert_eq!(first.attributes["delta_al_nt"], json!(-258.0));
+        let limited = starting_at(&onsets, "2007-10-14T10:49:24Z");
+        assert_eq!(limited.start, limited.stop, "no poleward expansion time");
+        assert_eq!(
+            limited.attributes["poleward_expansion"],
+            json!("out of the field of view")
         );
     }
 
