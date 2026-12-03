@@ -57,7 +57,9 @@ cc.projects()                        # the projects you can open, with your role
 
 `cc.open` waits until your copy is in step with the server. The copy is kept on your disk, so
 the project opens even when the server is out of reach, and your changes go out when it comes
-back.
+back. Out of reach means: no answer to the connection within 10 s, an answer that stops for
+30 s, a connection dropped unanswered, or a proxy saying the server is down (502, 503, 504;
+`ServerUnavailable`, both a `ServerError` and a `ConnectionError`).
 
 ## Read a catalogue
 

@@ -1,5 +1,7 @@
 //! Logging in to a cocat server and listing the rooms a session may enter.
 
+use std::time::Duration;
+
 use cocat_core::role::Role;
 use cookie::Cookie;
 use reqwest::{RequestBuilder, Response, StatusCode};
@@ -10,6 +12,25 @@ use url::Url;
 
 /// The cookie the server sets on a successful login and reads on every later request.
 pub(crate) const COOKIE: &str = "fastapiusersauth";
+
+/// How long a call waits for the server to take the connection, then for each part of its
+/// answer. Without them a server switched off behind a network that drops its packets, or
+/// stuck behind its proxy, keeps the call waiting for ever, and the application never gets
+/// to work on its local copy. A long download is not cut: each part restarts the wait.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+const READ_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// The HTTP client of every call to the server.
+pub(crate) fn http() -> Result<reqwest::Client, LoginError> {
+    http_with(CONNECT_TIMEOUT, READ_TIMEOUT)
+}
+
+fn http_with(connect: Duration, read: Duration) -> Result<reqwest::Client, LoginError> {
+    Ok(reqwest::Client::builder()
+        .connect_timeout(connect)
+        .read_timeout(read)
+        .build()?)
+}
 
 /// What a room logs in with again when the server refuses its cookie.
 ///
@@ -56,9 +77,23 @@ pub enum LoginError {
     Role(String),
 }
 
+impl LoginError {
+    /// The server is out of reach, or its proxy says it is down: the caller can work on its
+    /// local copy and try again later. A refusal by the server itself is not.
+    pub fn unreachable(&self) -> bool {
+        match self {
+            LoginError::Http(error) => {
+                error.is_connect() || error.is_timeout() || error.is_request() || error.is_body()
+            }
+            LoginError::Refused { status, .. } => matches!(status, 502..=504),
+            _ => false,
+        }
+    }
+}
+
 /// Posts the credentials and returns the session cookie's value.
 pub async fn login(url: &str, user: &str, password: &str) -> Result<String, LoginError> {
-    let request = reqwest::Client::new()
+    let request = http()?
         .post(base(url)?.join("auth/jwt/login")?)
         .form(&[("username", user), ("password", password)]);
     let response = send(request).await?;
@@ -78,10 +113,7 @@ pub async fn login(url: &str, user: &str, password: &str) -> Result<String, Logi
 
 /// Lists the rooms the session may enter, with the role it holds in each.
 pub async fn rooms(url: &str, cookie: &str) -> Result<Vec<RoomInfo>, LoginError> {
-    let request = authorized(
-        reqwest::Client::new().get(base(url)?.join("api/rooms")?),
-        cookie,
-    );
+    let request = authorized(http()?.get(base(url)?.join("api/rooms")?), cookie);
     let rows: Vec<RoomRow> = send(request).await?.json().await?;
     rows.into_iter().map(room_info).collect()
 }
@@ -102,10 +134,7 @@ pub struct Account {
 }
 
 pub async fn account(url: &str, cookie: &str) -> Result<Account, LoginError> {
-    let request = authorized(
-        reqwest::Client::new().get(base(url)?.join("api/me")?),
-        cookie,
-    );
+    let request = authorized(http()?.get(base(url)?.join("api/me")?), cookie);
     Ok(send(request).await?.json().await?)
 }
 
@@ -194,8 +223,63 @@ pub(crate) fn base(url: &str) -> Result<Url, LoginError> {
 
 #[cfg(test)]
 mod tests {
-    use super::{RoomRow, detail, room_info};
+    use super::{LoginError, RoomRow, detail, http_with, room_info, send};
     use reqwest::StatusCode;
+    use std::time::{Duration, Instant};
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+
+    /// One call to a local stand-in that answers each connection with `answer`: dropped
+    /// unanswered when `None`, held silent when empty.
+    async fn call_a_stand_in(answer: Option<&'static [u8]>) -> Result<(), LoginError> {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/api/rooms", listener.local_addr().unwrap());
+        tokio::spawn(async move {
+            let mut held = Vec::new();
+            loop {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                match answer {
+                    None => drop(socket),
+                    Some([]) => held.push(socket),
+                    Some(bytes) => {
+                        let mut request = [0u8; 4096];
+                        let _ = socket.read(&mut request).await;
+                        let _ = socket.write_all(bytes).await;
+                    }
+                }
+            }
+        });
+        let client = http_with(Duration::from_secs(1), Duration::from_millis(300))?;
+        send(client.get(url)).await.map(|_| ())
+    }
+
+    #[tokio::test]
+    async fn a_server_that_says_nothing_is_out_of_reach_once_the_wait_is_over() {
+        let started = Instant::now();
+        let error = call_a_stand_in(Some(b"")).await.unwrap_err();
+        assert!(error.unreachable(), "{error:?}");
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    #[tokio::test]
+    async fn a_connection_dropped_unanswered_is_out_of_reach() {
+        let error = call_a_stand_in(None).await.unwrap_err();
+        assert!(error.unreachable(), "{error:?}");
+    }
+
+    #[tokio::test]
+    async fn a_proxy_saying_its_server_is_down_is_out_of_reach() {
+        let answer = b"HTTP/1.1 502 Bad Gateway\r\ncontent-length: 0\r\nconnection: close\r\n\r\n";
+        let error = call_a_stand_in(Some(answer)).await.unwrap_err();
+        assert!(error.unreachable(), "{error:?}");
+    }
+
+    #[tokio::test]
+    async fn a_refusal_by_the_server_itself_is_not_out_of_reach() {
+        let answer = b"HTTP/1.1 401 Unauthorized\r\ncontent-length: 0\r\nconnection: close\r\n\r\n";
+        let error = call_a_stand_in(Some(answer)).await.unwrap_err();
+        assert!(!error.unreachable(), "{error:?}");
+    }
 
     fn listed(json: &str) -> bool {
         let row: RoomRow = serde_json::from_str(json).unwrap();

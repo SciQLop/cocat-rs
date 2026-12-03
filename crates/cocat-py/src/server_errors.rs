@@ -34,6 +34,7 @@ create_exception!(
 );
 
 static SERVER_NOT_FOUND: PyOnceLock<Py<PyType>> = PyOnceLock::new();
+static SERVER_UNAVAILABLE: PyOnceLock<Py<PyType>> = PyOnceLock::new();
 
 /// The class for a 404, also a [`crate::not_found`] class so one `except NotFound` covers a
 /// missing project and a missing event; `create_exception!` takes a single base, hence `type()`.
@@ -57,12 +58,41 @@ fn server_not_found(py: Python<'_>) -> PyResult<&Bound<'_, PyType>> {
         .map(|class| class.bind(py))
 }
 
+/// The class for a 502/503/504, the proxy saying its server is down: a `ServerError` for the
+/// status, and a `ConnectionError` so that code working offline catches it with the rest.
+fn server_unavailable(py: Python<'_>) -> PyResult<&Bound<'_, PyType>> {
+    SERVER_UNAVAILABLE
+        .get_or_try_init(py, || {
+            let bases = PyTuple::new(
+                py,
+                [
+                    py.get_type::<ServerError>(),
+                    py.get_type::<PyConnectionError>(),
+                ],
+            )?;
+            let namespace = PyDict::new(py);
+            namespace.set_item(
+                "__doc__",
+                "502, 503 or 504: the server is down behind its proxy.",
+            )?;
+            namespace.set_item("__module__", "cocat_rs")?;
+            let class = py.import("builtins")?.getattr("type")?.call1((
+                "ServerUnavailable",
+                bases,
+                namespace,
+            ))?;
+            Ok(class.cast_into::<PyType>()?.unbind())
+        })
+        .map(|class| class.bind(py))
+}
+
 fn class_for(py: Python<'_>, status: u16) -> PyResult<Bound<'_, PyType>> {
     Ok(match status {
         401 => py.get_type::<Unauthorized>(),
         403 => py.get_type::<Forbidden>(),
         404 => server_not_found(py)?.clone(),
         409 => py.get_type::<Conflict>(),
+        502..=504 => server_unavailable(py)?.clone(),
         _ => py.get_type::<ServerError>(),
     })
 }
@@ -88,11 +118,12 @@ fn refused_as(
 /// A refusal becomes its typed class, a server out of reach a `ConnectionError`; anything
 /// else (a bad url, an answer no client understands) stays a `ValueError`.
 pub fn http_error(error: LoginError) -> PyErr {
+    let unreachable = error.unreachable();
     match error {
         LoginError::Refused { status, detail } => {
             Python::attach(|py| refused(py, status, detail).unwrap_or_else(|failure| failure))
         }
-        LoginError::Http(error) if error.is_connect() || error.is_timeout() => {
+        LoginError::Http(error) if unreachable => {
             let server = error.url().map_or_else(
                 || "the server".to_owned(),
                 |url| url.origin().ascii_serialization(),
@@ -127,5 +158,6 @@ pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("Forbidden", py.get_type::<Forbidden>())?;
     module.add("ServerNotFound", server_not_found(py)?)?;
     module.add("Conflict", py.get_type::<Conflict>())?;
+    module.add("ServerUnavailable", server_unavailable(py)?)?;
     Ok(())
 }

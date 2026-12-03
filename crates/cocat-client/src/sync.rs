@@ -33,7 +33,8 @@ const INITIAL_BACKOFF: Duration = Duration::from_secs(1);
 const MAX_BACKOFF: Duration = Duration::from_secs(30);
 
 /// How often a session pings the server, and how long a synced session waits for any frame
-/// (a Pong at least) before it counts the connection as dead and reconnects. Nothing else
+/// (a Pong at least), or a handshake for its answer, before it counts the connection as dead
+/// and reconnects. Nothing else
 /// notices a half-open connection, as after a laptop slept and woke up on another network:
 /// the socket just stops delivering, and only a write fails, after the kernel's minutes of
 /// retransmits.
@@ -198,29 +199,37 @@ async fn session(inner: &Arc<Inner>, url: &Url, cookie: &str) -> Ending {
     let config = WebSocketConfig::default()
         .max_message_size(Some(MAX_MESSAGE_BYTES))
         .max_frame_size(Some(MAX_MESSAGE_BYTES));
-    let (mut socket, role, limit) =
-        match connect_async_with_config(request, Some(config), false).await {
-            Ok((socket, response)) => (
-                socket,
-                announced_role(&response),
-                announced_limit(&response),
-            ),
-            Err(SocketError::Http(response)) => {
-                let status = response.status();
-                if status == StatusCode::UNAUTHORIZED {
-                    return Ending::Refused;
-                }
-                if status == StatusCode::FORBIDDEN {
-                    return Ending::NoAccess;
-                }
-                tracing::warn!(%status, "the server refused the websocket handshake");
-                return Ending::Lost { synced: false };
+    // The handshake gets the silence a synced connection gets: a server that takes the
+    // connection and says nothing (stuck, or its proxy waiting on it) would otherwise hold
+    // the room in "connecting" for ever, never trying again.
+    let heartbeat = *crate::room::lock(&inner.heartbeat);
+    let handshake = connect_async_with_config(request, Some(config), false);
+    let Ok(answer) = tokio::time::timeout(heartbeat.silence, handshake).await else {
+        tracing::warn!("the server did not answer the websocket handshake");
+        return Ending::Lost { synced: false };
+    };
+    let (mut socket, role, limit) = match answer {
+        Ok((socket, response)) => (
+            socket,
+            announced_role(&response),
+            announced_limit(&response),
+        ),
+        Err(SocketError::Http(response)) => {
+            let status = response.status();
+            if status == StatusCode::UNAUTHORIZED {
+                return Ending::Refused;
             }
-            Err(error) => {
-                tracing::warn!(%error, "cannot reach the room");
-                return Ending::Lost { synced: false };
+            if status == StatusCode::FORBIDDEN {
+                return Ending::NoAccess;
             }
-        };
+            tracing::warn!(%status, "the server refused the websocket handshake");
+            return Ending::Lost { synced: false };
+        }
+        Err(error) => {
+            tracing::warn!(%error, "cannot reach the room");
+            return Ending::Lost { synced: false };
+        }
+    };
 
     // A server that names a role sends its state vector first; a read-only room reads it
     // before saying hello, so the hello already describes the document it keeps.
@@ -249,7 +258,6 @@ async fn session(inner: &Arc<Inner>, url: &Url, cookie: &str) -> Ending {
     }
     inner.online.store(true, Ordering::Relaxed);
 
-    let heartbeat = *crate::room::lock(&inner.heartbeat);
     let mut pings = tokio::time::interval_at(Instant::now() + heartbeat.every, heartbeat.every);
     pings.set_missed_tick_behavior(MissedTickBehavior::Delay);
     let mut heard = Instant::now();

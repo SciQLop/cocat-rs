@@ -7,6 +7,7 @@ The module functions of `cocat_rs` (`login`, `open`, `projects`...) use one defa
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -114,7 +115,7 @@ class Client:
         self.server = chosen.rstrip("/")
         self._session: str | None = None
         self._credentials: tuple[str, str] | None = None
-        self._account: str | None = None
+        self._account: dict[str, str] | None = None
 
     def __repr__(self) -> str:
         return f"Client({self.server!r})"
@@ -170,6 +171,9 @@ class Client:
             _remember_projects(folder, projects)
             reachable = True
         except ConnectionError:
+            if self._account is None:  # asking the server would wait out its time limit again
+                with contextlib.suppress(ConnectionError):
+                    self._account = self._kept_account()
             folder = Path(cache or self._cache_folder())
             projects = _remembered_projects(folder, self.server)
             reachable = False
@@ -221,25 +225,40 @@ class Client:
         project._native.set_identity(name, email, bool(info and info.personal))
 
     def account_id(self, fresh: bool = False) -> str:
+        return self._known_account(fresh)["id"]
+
+    def _known_account(self, fresh: bool = False) -> dict[str, str]:
+        """The account's id and email, asked once per client: with the server out of reach,
+        each ask waits for its time limit."""
         if self._account is None or fresh:
-            self._account = self._known_account()["id"]
+            self._account = self._asked_account()
         return self._account
 
-    def _known_account(self) -> dict[str, str]:
+    def _asked_account(self) -> dict[str, str]:
         """The account's id and email; with the server out of reach, the ones this computer
         kept the last time it answered, so `open` still finds the account's copies."""
-        accounts = self._server_folder() / "accounts.json"
-        key = hashlib.sha256(self._require_session().encode()).hexdigest()
         try:
             account = self.account()
         except ConnectionError:
-            kept = _read_json(accounts, {}).get(key)
-            if not isinstance(kept, dict):
-                raise
-            return kept
+            return self._kept_account()
         known = {"id": account["id"], "email": account["email"]}
-        _write_json(accounts, {**_read_json(accounts, {}), key: known})
+        accounts = self._accounts_file()
+        _write_json(accounts, {**_read_json(accounts, {}), self._session_key(): known})
         return known
+
+    def _kept_account(self) -> dict[str, str]:
+        kept = _read_json(self._accounts_file(), {}).get(self._session_key())
+        if not isinstance(kept, dict):
+            raise ConnectionError(
+                f"Cannot reach {self.server}, and this computer kept no account for this sign-in."
+            )
+        return kept
+
+    def _accounts_file(self) -> Path:
+        return self._server_folder() / "accounts.json"
+
+    def _session_key(self) -> str:
+        return hashlib.sha256(self._require_session().encode()).hexdigest()
 
     def account(self) -> dict[str, Any]:
         """The signed-in account: `id`, `email` and `is_curator`."""

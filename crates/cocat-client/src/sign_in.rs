@@ -6,7 +6,7 @@ use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::login::{LoginError, send};
+use crate::login::{LoginError, http, send};
 use crate::projects::{api_request, api_url};
 
 /// A request waiting for the person: the page to open, the code it shows, and the secret
@@ -35,14 +35,14 @@ pub enum SignInStatus {
 
 /// Asks for a request on behalf of the app called `name` ("Python on lab-laptop").
 pub async fn start_sign_in(url: &str, name: &str) -> Result<SignInRequest, LoginError> {
-    let request = reqwest::Client::new()
+    let request = http()?
         .post(api_url(url, &["sign-in-requests"])?)
         .json(&json!({ "name": name }));
     Ok(send(request).await?.json().await?)
 }
 
 pub async fn poll_sign_in(url: &str, poll: &str) -> Result<SignInStatus, LoginError> {
-    let request = reqwest::Client::new()
+    let request = http()?
         .post(api_url(url, &["sign-in-requests", "poll"])?)
         .json(&json!({ "poll": poll }));
     match send(request).await {

@@ -3,6 +3,7 @@ binary from `conftest.py`, with an in-memory keyring and a "browser" that answer
 
 import socket
 import sqlite3
+import threading
 import urllib.parse
 import urllib.request
 
@@ -262,6 +263,80 @@ def test_what_i_make_offline_names_me_too(server, signed_in, cache):
         assert event.author == server.email
     finally:
         project.close()
+
+
+STAND_IN_ANSWERS = {
+    "drops": None,
+    "bad gateway": b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 11\r\nConnection: close\r\n\r\nBad Gateway",
+    "unavailable": b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+    "silent": None,
+}
+
+
+class StandIn:
+    """What answers at a stopped server's address: a proxy whose server is down, or a server
+    that takes the connection and then drops it, or says nothing at all."""
+
+    def __init__(self, url: str, behaviour: str) -> None:
+        port = urllib.parse.urlparse(url).port
+        self.behaviour = behaviour
+        self.listener = socket.create_server(("127.0.0.1", port))
+        self.held: list[socket.socket] = []
+        threading.Thread(target=self._serve, daemon=True).start()
+
+    def _serve(self) -> None:
+        while True:
+            try:
+                connection, _ = self.listener.accept()
+            except OSError:
+                return
+            if self.behaviour == "silent":
+                self.held.append(connection)
+                continue
+            answer = STAND_IN_ANSWERS[self.behaviour]
+            if answer is not None:
+                connection.recv(65536)
+                connection.sendall(answer)
+            connection.close()
+
+    def close(self) -> None:
+        self.listener.close()
+        for connection in self.held:
+            connection.close()
+
+
+@pytest.mark.parametrize("behaviour", ["drops", "bad gateway", "unavailable", "silent"])
+def test_open_works_on_the_local_copy_whatever_answers_in_the_servers_place(
+    server, signed_in, monkeypatch, tmp_path, behaviour
+):
+    monkeypatch.setattr(client_module.platformdirs, "user_cache_dir", lambda name: str(tmp_path / name))
+    project = signed_in.open("bench")
+    project.create_catalogue(name="kept")
+    project.save()
+    project.close()
+    server.stop()
+    stand_in = StandIn(server.url, behaviour)
+    try:
+        later = cc.Client(server.url)
+        with pytest.warns(UserWarning, match="local copy"):
+            project = later.open("bench")
+        try:
+            assert [catalogue.name for catalogue in project.catalogues()] == ["kept"]
+        finally:
+            project.close()
+    finally:
+        stand_in.close()
+
+
+def test_a_proxy_saying_its_server_is_down_is_a_connection_error_and_still_a_server_error(server):
+    server.stop()
+    stand_in = StandIn(server.url, "bad gateway")
+    try:
+        with pytest.raises(ConnectionError) as raised:
+            cc.raw.projects(server.url, server.cookie)
+        assert isinstance(raised.value, cc.ServerError) and raised.value.status == 502
+    finally:
+        stand_in.close()
 
 
 def test_a_server_that_does_not_answer_is_a_connection_error():

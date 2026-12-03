@@ -7,7 +7,7 @@ use reqwest::{Method, RequestBuilder};
 use serde::{Deserialize, Serialize};
 use url::Url;
 
-use crate::login::{LoginError, RoomInfo, authorized, base, send};
+use crate::login::{LoginError, RoomInfo, authorized, base, http, send};
 
 /// How long an invitation stays valid when the caller does not say: the server's default.
 pub const INVITATION_DAYS: u32 = 14;
@@ -305,7 +305,7 @@ pub(crate) fn api_request(
     cookie: &str,
     path: &[&str],
 ) -> Result<RequestBuilder, LoginError> {
-    let request = reqwest::Client::new().request(method, api_url(url, path)?);
+    let request = http()?.request(method, api_url(url, path)?);
     Ok(authorized(request, cookie))
 }
 

@@ -27,7 +27,7 @@ cocat-server = { path = "../cocat-server" }
 sqlx = { version = "0.9", features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
 tempfile = "3"
 uuid = { version = "1", features = ["v4"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1", features = ["io-util", "macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true

@@ -426,6 +426,37 @@ async fn a_connection_gone_silent_is_dropped_and_opened_again() {
     assert_eq!(relay.accepted.load(std::sync::atomic::Ordering::SeqCst), 2);
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_server_silent_from_the_handshake_is_tried_again() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let accepted = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let count = accepted.clone();
+    tokio::spawn(async move {
+        let mut held = Vec::new();
+        while let Ok((socket, _)) = listener.accept().await {
+            count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            held.push(socket);
+        }
+    });
+    let dir = cache();
+    let room = Room::open(dir.path(), ROOM).unwrap();
+    room.set_heartbeat(Duration::from_millis(200), Duration::from_millis(800));
+    room.connect(&url, "a token").unwrap();
+
+    let tried_again = timeout(WAIT, async {
+        while accepted.load(std::sync::atomic::Ordering::SeqCst) < 2 {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await;
+    assert!(
+        tried_again.is_ok(),
+        "the room waits on the first handshake for ever"
+    );
+    assert_eq!(room.status(), Status::Connecting);
+}
+
 fn event_carrying(uuid: &str, bytes: usize) -> cocat_core::model::EventRecord {
     let mut event = new_event(uuid, "2024-05-14T16:46:00Z", "2024-05-14T17:08:00Z");
     event
