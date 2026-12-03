@@ -55,6 +55,16 @@ const ASSETS: [(&str, &[u8], &str); 7] = [
     ),
 ];
 
+/// What every page that announces a mail adds: receivers greylist a sender they do not know
+/// yet, and the first mail once took ten minutes. A macro so the table stays `&'static str`.
+macro_rules! first_mail_delay {
+    () => {
+        " The first mail from us can take up to 15 minutes: some mail servers hold back mail \
+         from a sender they don't know yet. Check your spam folder too."
+    };
+}
+pub(crate) use first_mail_delay;
+
 /// Python's `ui/auth.py::MESSAGES`, which pages look up by query flag. `password_changed` is
 /// ours: ending the session on a password change is the one behaviour Python does not have.
 const MESSAGES: [(&str, &str); 11] = [
@@ -63,20 +73,35 @@ const MESSAGES: [(&str, &str); 11] = [
     ("exists", "That email is already registered."),
     (
         "unverified",
-        "Check your inbox: this account is not verified yet.",
+        concat!(
+            "Check your inbox: this account is not verified yet.",
+            first_mail_delay!()
+        ),
     ),
-    ("created", "Account created. Check your inbox to verify it."),
+    (
+        "created",
+        concat!(
+            "Account created. Check your inbox to verify it.",
+            first_mail_delay!()
+        ),
+    ),
     (
         "reset",
         "Password changed, and every app signed out. Sign in with the new one.",
     ),
     (
         "sent",
-        "If that address has an account, a reset link is on its way.",
+        concat!(
+            "If that address has an account, a reset link is on its way.",
+            first_mail_delay!()
+        ),
     ),
     (
         "resent",
-        "If that account is not verified yet, a new link is on its way.",
+        concat!(
+            "If that account is not verified yet, a new link is on its way.",
+            first_mail_delay!()
+        ),
     ),
     ("email", "That is not an email address."),
     ("provider", "The provider could not sign you in. Try again."),
@@ -522,20 +547,35 @@ mod tests {
             ("exists", "That email is already registered."),
             (
                 "unverified",
-                "Check your inbox: this account is not verified yet.",
+                concat!(
+                    "Check your inbox: this account is not verified yet.",
+                    first_mail_delay!()
+                ),
             ),
-            ("created", "Account created. Check your inbox to verify it."),
+            (
+                "created",
+                concat!(
+                    "Account created. Check your inbox to verify it.",
+                    first_mail_delay!()
+                ),
+            ),
             (
                 "reset",
                 "Password changed, and every app signed out. Sign in with the new one.",
             ),
             (
                 "sent",
-                "If that address has an account, a reset link is on its way.",
+                concat!(
+                    "If that address has an account, a reset link is on its way.",
+                    first_mail_delay!()
+                ),
             ),
             (
                 "resent",
-                "If that account is not verified yet, a new link is on its way.",
+                concat!(
+                    "If that account is not verified yet, a new link is on its way.",
+                    first_mail_delay!()
+                ),
             ),
             ("email", "That is not an email address."),
             ("provider", "The provider could not sign you in. Try again."),
@@ -545,11 +585,17 @@ mod tests {
 
         assert_eq!(
             message(&query(&[("created", "1"), ("error", "credentials")])),
-            "Account created. Check your inbox to verify it."
+            concat!(
+                "Account created. Check your inbox to verify it.",
+                first_mail_delay!()
+            )
         );
         assert_eq!(
             message(&query(&[("sent", "1"), ("reset", "1")])),
-            "If that address has an account, a reset link is on its way."
+            concat!(
+                "If that address has an account, a reset link is on its way.",
+                first_mail_delay!()
+            )
         );
         assert_eq!(message(&query(&[])), "");
         assert_eq!(message(&query(&[("error", "unknown")])), "");

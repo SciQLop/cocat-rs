@@ -7,7 +7,7 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Redirect, Response};
 use serde::Deserialize;
 
-use crate::ui::frame::{self, Flash, Frame, RequireUser};
+use crate::ui::frame::{self, Flash, Frame, RequireUser, first_mail_delay};
 use crate::{AppState, accounts, auth, db, mail, oidc};
 
 const EMPTY_PASSWORD: &str = "Enter a new password";
@@ -187,7 +187,11 @@ pub(crate) async fn confirm(
     match accounts::change(&state, user.clone(), change).await {
         Ok(updated) => {
             let message = match state.mailer {
-                Some(_) => format!("Check your inbox to verify {}.", updated.email),
+                Some(_) => format!(
+                    "Check your inbox to verify {}.{}",
+                    updated.email,
+                    first_mail_delay!()
+                ),
                 None => CONFIRMED.to_owned(),
             };
             confirm_email_page(&state, &updated, &message)

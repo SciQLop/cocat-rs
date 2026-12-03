@@ -239,6 +239,10 @@ async fn with_a_mailer_the_address_is_asked_to_verify() {
         page.contains("Check your inbox to verify fresh@example.org."),
         "{page}"
     );
+    assert!(
+        page.contains("The first mail from us can take up to 15 minutes"),
+        "{page}"
+    );
     let mail = fixture.wait_for_mail("fresh@example.org").await;
     assert!(mail.contains("/ui/verify#"), "{mail}");
     let user = db::user_by_email(&fixture.state.pool, "fresh@example.org")

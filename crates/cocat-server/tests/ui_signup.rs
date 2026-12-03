@@ -191,3 +191,33 @@ async fn the_signup_page_states_the_rule() {
 
     assert!(page.contains("At least 8 characters"), "{page}");
 }
+
+/// Receivers greylist a sender they do not know: the first mail once took ten minutes.
+const FIRST_MAIL_DELAY: &str = "The first mail from us can take up to 15 minutes";
+
+#[tokio::test]
+async fn every_page_that_says_a_mail_is_coming_warns_of_the_first_mail_delay() {
+    let fixture = Fixture::start_with_mail().await;
+
+    for path in [
+        "/ui/login?created=1",
+        "/ui/login?error=unverified",
+        "/ui/login?resent=1",
+        "/ui/forgot-password?sent=1",
+    ] {
+        let page = body_text(fixture.get(path, None).await).await;
+        assert!(page.contains(FIRST_MAIL_DELAY), "{path}: {page}");
+        assert!(
+            page.contains("Check your spam folder too."),
+            "{path}: {page}"
+        );
+    }
+    for path in [
+        "/ui/login?error=credentials",
+        "/ui/login",
+        "/ui/forgot-password",
+    ] {
+        let page = body_text(fixture.get(path, None).await).await;
+        assert!(!page.contains(FIRST_MAIL_DELAY), "{path}: {page}");
+    }
+}
