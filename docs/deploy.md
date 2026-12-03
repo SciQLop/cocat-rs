@@ -251,7 +251,8 @@ first rows 1.0 s, scrolling at 60 frames per second, filtering in 30 ms.
 
 ## Mail
 
-Mail carries account verification, password resets and invitations. There are three modes:
+Mail carries account verification, password resets, invitations, and news of submissions to
+the public catalogues: each new one to every active curator, each decision to its author. There are three modes:
 
 - **No mail** (neither `COCAT_SMTP_HOST` nor `COCAT_MAIL_DIR`). Sign-up and password reset
   have nothing to deliver; an invitation returns its token in the response, for you to pass

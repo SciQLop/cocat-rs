@@ -63,6 +63,12 @@ impl Tally {
     }
 }
 
+impl Diff {
+    pub fn tally(&self) -> Tally {
+        Tally::of(self.events.iter())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, utoipa::ToSchema)]
 pub struct CatalogueTally {
     pub catalogue: String,

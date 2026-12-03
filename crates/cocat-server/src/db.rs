@@ -325,6 +325,21 @@ pub async fn is_curator(pool: &SqlitePool, user: Uuid) -> Result<bool, DbError> 
     Ok(curator.unwrap_or(false))
 }
 
+/// The addresses of the active accounts `is_curator` says yes to, but `except`'s.
+pub async fn curator_emails(
+    pool: &SqlitePool,
+    except: Option<&str>,
+) -> Result<Vec<String>, DbError> {
+    Ok(sqlx::query_scalar(
+        r#"SELECT email FROM "user"
+           WHERE (is_superuser OR is_curator) AND is_active AND id IS NOT ?
+           ORDER BY email"#,
+    )
+    .bind(except)
+    .fetch_all(pool)
+    .await?)
+}
+
 /// Marks the account a curator, or no longer; false for an unknown account.
 pub async fn set_curator(pool: &SqlitePool, user: Uuid, curator: bool) -> Result<bool, DbError> {
     let updated = sqlx::query(r#"UPDATE "user" SET is_curator = ? WHERE id = ?"#)

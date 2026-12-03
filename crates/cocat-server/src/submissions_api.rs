@@ -26,6 +26,7 @@ use crate::lifecycle;
 use crate::openapi::Detail;
 use crate::public_api::{description, folder_or_source};
 use crate::room::Author;
+use crate::submission_mail;
 use crate::submissions::{
     self, ACCEPTED, DECLINED, Decision, NewSubmission, Submission, WITHDRAWN,
 };
@@ -33,8 +34,8 @@ use crate::submissions::{
 const NEW: &str = "new";
 const A_CURATOR: &str = "a curator";
 const DELETED_ACCOUNT: &str = "deleted account";
-const UPDATE: &str = "update";
-const REQUEST: &str = "request";
+pub(crate) const UPDATE: &str = "update";
+pub(crate) const REQUEST: &str = "request";
 const NO_SOURCE: &str = "Say where the list is: a paper, a DOI or a link";
 const NO_SUCH_SUBMISSION: &str = "No such submission";
 const NO_SUCH_CATALOGUE: &str = "No such catalogue in this project";
@@ -310,6 +311,7 @@ async fn submit(
         snapshot: &snapshot,
     };
     let id = submissions::insert(&state.pool, &new).await?;
+    submission_mail::tell_curators(&state, id);
     Ok((StatusCode::CREATED, Json(stored(&state, id, false).await?)))
 }
 
@@ -357,6 +359,7 @@ async fn submit_update(
         snapshot: &snapshot,
     };
     let id = submissions::insert(&state.pool, &new).await?;
+    submission_mail::tell_curators(&state, id);
     Ok((StatusCode::CREATED, Json(stored(&state, id, false).await?)))
 }
 
@@ -397,6 +400,7 @@ async fn submit_request(
         snapshot: &[],
     };
     let id = submissions::insert(&state.pool, &new).await?;
+    submission_mail::tell_curators(&state, id);
     Ok((StatusCode::CREATED, Json(stored(&state, id, false).await?)))
 }
 
@@ -478,6 +482,9 @@ async fn review(
     }
     if let Some(room) = became {
         submissions::set_target(&state.pool, id, &room).await?;
+    }
+    if !submission.is_by(user.id) {
+        submission_mail::tell_author(&state, id);
     }
     Ok(Json(stored(&state, id, true).await?))
 }
@@ -859,7 +866,7 @@ async fn copy_into(
 
 /// What accepting changes, worked out by accepting it on a replay of the public catalogue,
 /// and whether the public catalogue changed since the author copied it.
-async fn what_changed(
+pub(crate) async fn what_changed(
     state: &AppState,
     submission: &Submission,
     snapshot: Vec<u8>,
