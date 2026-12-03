@@ -532,3 +532,104 @@ async fn existing_votes_become_accepts() {
         [("alice".to_owned(), "e1".to_owned(), "accept".to_owned(), 1)]
     );
 }
+
+/// Every submission column, each quoted as SQL, so a row compares as one string.
+const SUBMISSION_ROWS: &str = "SELECT concat_ws('|', quote(id), quote(author), quote(kind),
+    quote(target), quote(base), quote(catalogue), quote(title), quote(folder),
+    quote(description), quote(note), quote(status), quote(reviewer), quote(review_note),
+    quote(created_at), quote(decided_at), quote(snapshot), quote(room))
+    FROM submission ORDER BY id";
+
+async fn submission_rows(pool: &SqlitePool) -> Vec<String> {
+    sqlx::query_scalar(SUBMISSION_ROWS)
+        .fetch_all(pool)
+        .await
+        .unwrap()
+}
+
+async fn foreign_key_errors(pool: &SqlitePool) -> usize {
+    sqlx::query("PRAGMA foreign_key_check")
+        .fetch_all(pool)
+        .await
+        .unwrap()
+        .len()
+}
+
+/// Submissions of every kind and status, as production holds them, keep every column through
+/// the rebuild, and afterwards outlive their author.
+#[tokio::test]
+async fn migration_33_keeps_every_submission_and_lets_it_outlive_its_author() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("test.db");
+    let old = before_migration(&path, 33).await;
+    let author = user(&old, "author@example.org").await.to_string();
+    let curator = user(&old, "curator@example.org").await.to_string();
+    python_room(&old, "lab", "Lab", "2025-01-01 00:00:00", &author).await;
+    python_room(
+        &old,
+        "public.shocks",
+        "Shocks",
+        "2025-01-01 00:00:00",
+        &curator,
+    )
+    .await;
+    sqlx::query(
+        "INSERT INTO proposal (room_id, catalogue, target, base) VALUES ('lab', 'c', 'public.shocks', 3)",
+    )
+    .execute(&old)
+    .await
+    .unwrap();
+    let rows = [
+        (
+            "new",
+            Some("public.shocks"),
+            "accepted",
+            Some(&curator),
+            Some("lab"),
+        ),
+        (
+            "update",
+            Some("public.shocks"),
+            "declined",
+            Some(&curator),
+            Some("lab"),
+        ),
+        ("new", None, "pending", None, Some("lab")),
+        ("request", None, "withdrawn", None, None),
+    ];
+    for (kind, target, status, reviewer, room) in rows {
+        sqlx::query(
+            "INSERT INTO submission (author, kind, target, base, catalogue, title, folder,
+                 description, note, status, reviewer, review_note, decided_at, snapshot, room)
+             VALUES (?, ?, ?, 3, 'c', 'Title', 'Folder', 'Waves', 'note', ?, ?, 'why',
+                 '2026-12-01T00:00:00Z', x'0102', ?)",
+        )
+        .bind(&author)
+        .bind(kind)
+        .bind(target)
+        .bind(status)
+        .bind(reviewer)
+        .bind(room)
+        .execute(&old)
+        .await
+        .unwrap();
+    }
+    let before = submission_rows(&old).await;
+    old.close().await;
+
+    let pool = db::open(&path).await.unwrap();
+
+    assert_eq!(submission_rows(&pool).await, before);
+    assert_eq!(foreign_key_errors(&pool).await, 0);
+    assert!(
+        db::delete_user(&pool, author.parse().unwrap())
+            .await
+            .unwrap()
+    );
+    let authors: Vec<Option<String>> = sqlx::query_scalar("SELECT author FROM submission")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(authors, [None, None, None, None]);
+    assert_eq!(foreign_key_errors(&pool).await, 0);
+}

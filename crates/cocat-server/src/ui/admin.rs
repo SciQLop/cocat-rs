@@ -566,6 +566,15 @@ fn unreadable(result: &serde_json::Value) -> Option<String> {
     ))
 }
 
+fn delete_user_confirm(email: &str, submissions: u64) -> String {
+    let kept = match submissions {
+        0 => String::new(),
+        1 => " Their submission to the public catalogues is kept.".to_owned(),
+        n => format!(" Their {n} submissions to the public catalogues are kept."),
+    };
+    format!("Delete {email}? Their sessions end and the projects they own lose their owner.{kept}")
+}
+
 fn user_view(state: &AppState, actor: &User, row: UserRow) -> UserView {
     let action = |suffix: &str| {
         state
@@ -588,10 +597,7 @@ fn user_view(state: &AppState, actor: &User, row: UserRow) -> UserView {
         superuser_action: action("flag"),
         quota_action: action("quota"),
         delete_action: action("delete"),
-        delete_confirm: format!(
-            "Delete {}? Their sessions end and the projects they own lose their owner.",
-            row.email
-        ),
+        delete_confirm: delete_user_confirm(&row.email, row.submissions),
         email: row.email,
         is_active: row.is_active,
         is_verified: row.is_verified,

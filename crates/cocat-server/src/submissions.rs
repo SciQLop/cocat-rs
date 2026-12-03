@@ -13,14 +13,15 @@ const COLUMNS: &str = "submission.id, submission.author, author.email AS author_
     submission.title, submission.folder, submission.description, submission.note,
     submission.status, reviewer.email AS reviewer_email, submission.review_note,
     submission.created_at, submission.decided_at";
-const FROM: &str = r#"FROM submission JOIN "user" AS author ON author.id = submission.author
+const FROM: &str = r#"FROM submission LEFT JOIN "user" AS author ON author.id = submission.author
     LEFT JOIN "user" AS reviewer ON reviewer.id = submission.reviewer"#;
 
 #[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
 pub struct Submission {
     pub id: i64,
-    pub author: String,
-    pub author_email: String,
+    /// None once the author's account is deleted: the submission stays.
+    pub author: Option<String>,
+    pub author_email: Option<String>,
     pub kind: String,
     /// The project it was taken from; none once that project is deleted.
     pub room: Option<String>,
@@ -40,7 +41,7 @@ pub struct Submission {
 
 impl Submission {
     pub fn is_by(&self, user: Uuid) -> bool {
-        self.author == user.to_string()
+        self.author == Some(user.to_string())
     }
 
     pub fn is_pending(&self) -> bool {

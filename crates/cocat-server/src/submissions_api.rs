@@ -32,6 +32,7 @@ use crate::submissions::{
 
 const NEW: &str = "new";
 const A_CURATOR: &str = "a curator";
+const DELETED_ACCOUNT: &str = "deleted account";
 const UPDATE: &str = "update";
 const REQUEST: &str = "request";
 const NO_SOURCE: &str = "Say where the list is: a paper, a DOI or a link";
@@ -84,7 +85,7 @@ pub(crate) struct SubmissionOut {
     /// `new`, `update` for a change to a public catalogue, or `request` for a list someone
     /// asks the curators to add.
     kind: String,
-    /// The author's email.
+    /// The author's email, or "deleted account".
     author: String,
     /// The public catalogue an update changes, or the one an accepted new one became.
     target: Option<String>,
@@ -128,7 +129,9 @@ impl From<Submission> for SubmissionOut {
         Self {
             id: submission.id,
             kind: submission.kind,
-            author: submission.author_email,
+            author: submission
+                .author_email
+                .unwrap_or_else(|| DELETED_ACCOUNT.to_owned()),
             target: submission.target,
             title: submission.title,
             folder: submission.folder,
@@ -895,7 +898,7 @@ async fn take_in(
     note: Option<&str>,
 ) -> Result<(), ApiError> {
     let snapshot = submissions::snapshot(&state.pool, submission.id).await?;
-    let author = Uuid::parse_str(&submission.author).map_err(|_| ApiError::Internal)?;
+    let author = written_by(submission)?;
     let (target, written) = match (submission.kind.as_str(), &submission.target) {
         (UPDATE, Some(target)) => {
             let written = adopt_into(state, target, submission, snapshot, author).await?;
@@ -922,13 +925,26 @@ async fn take_in(
     Ok(())
 }
 
+/// Who the accepted change is written as: its author, or the server once that account is
+/// deleted.
+fn written_by(submission: &Submission) -> Result<Author, ApiError> {
+    submission
+        .author
+        .as_deref()
+        .map_or(Ok(Author::Server), |author| {
+            Uuid::parse_str(author)
+                .map(Author::Client)
+                .map_err(|_| ApiError::Internal)
+        })
+}
+
 /// Makes the public catalogue's catalogue the snapshot; false when it already was.
 async fn adopt_into(
     state: &AppState,
     target: &str,
     submission: &Submission,
     snapshot: Vec<u8>,
-    author: Uuid,
+    author: Author,
 ) -> Result<bool, ApiError> {
     let catalogue = submission.catalogue.clone();
     let update = state
@@ -943,7 +959,7 @@ async fn adopt_into(
     let allowance = state.rooms.allowance(&state.pool, target).await?;
     Ok(state
         .rooms
-        .write_as(target, allowance, Author::Client(author), update)
+        .write_as(target, allowance, author, update)
         .await?)
 }
 
@@ -954,14 +970,14 @@ async fn new_public(
     submission: &Submission,
     curator: Uuid,
     snapshot: Vec<u8>,
-    author: Uuid,
+    author: Author,
 ) -> Result<String, ApiError> {
     let snapshot = without_copiers(snapshot);
     let room = create_public(state, submission, curator).await?;
     let allowance = state.rooms.allowance(&state.pool, &room.id).await?;
     let written = state
         .rooms
-        .write_as(&room.id, allowance, Author::Client(author), snapshot)
+        .write_as(&room.id, allowance, author, snapshot)
         .await;
     if let Err(error) = written {
         if let Err(cleanup) = lifecycle::delete_room(state, &room.id, curator).await {

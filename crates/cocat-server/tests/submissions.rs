@@ -8,7 +8,7 @@ use cocat_core::role::Role;
 use cocat_core::time::Timestamp;
 use cocat_server::room::{Author, RoomManager, StorageLimits};
 use cocat_server::{
-    AppState, auth, db, lifecycle, links::Links, ratelimit::LoginLimit, submissions, ws,
+    AppState, accounts, auth, db, lifecycle, links::Links, ratelimit::LoginLimit, submissions, ws,
 };
 use serde_json::{Value, json};
 use std::fs;
@@ -1590,4 +1590,68 @@ async fn requests_count_among_the_twenty_an_author_may_have_waiting() {
     .await;
 
     assert_eq!(status, StatusCode::CONFLICT);
+}
+
+#[tokio::test]
+async fn deleting_an_account_keeps_its_submissions_listed_and_decidable() {
+    let world = World::start().await;
+    world
+        .edit(&world.project, world.author, |txn| {
+            catalogue(txn, "mine", &["a", "b"])
+        })
+        .await;
+    let mut ids = Vec::new();
+    for title in ["Declined", "Accepted", "Pending"] {
+        let (status, made) = world
+            .submit(json!({"room": world.project, "catalogue": "mine", "title": title}))
+            .await;
+        assert_eq!(status, StatusCode::CREATED, "{made}");
+        ids.push(made["id"].as_i64().unwrap());
+    }
+    let decline = json!({"accept": false, "note": "needs sources"});
+    world.review(world.curator, ids[0], decline).await;
+    world
+        .review(world.curator, ids[1], json!({"accept": true}))
+        .await;
+
+    assert!(accounts::delete(&world.state, world.author).await.unwrap());
+
+    let path = "/api/public/submissions";
+    let (_, listed) = world.call(world.curator, Method::GET, path, None).await;
+    let kept: Vec<(&str, &str)> = listed
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| {
+            (
+                entry["status"].as_str().unwrap(),
+                entry["author"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        kept,
+        [
+            ("pending", "deleted account"),
+            ("accepted", "deleted account"),
+            ("declined", "deleted account"),
+        ]
+    );
+    let (_, home) = world
+        .call(world.curator, Method::GET, "/api/me/home", None)
+        .await;
+    assert_eq!(home["reviews"][0]["title"], "Pending");
+    let (_, declined) = world.detail(world.curator, ids[0]).await;
+    assert_eq!(declined["review_note"], "needs sources");
+    let (status, decided) = world
+        .review(world.curator, ids[2], json!({"accept": true}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{decided}");
+    let doc = world.doc("public.pending").await;
+    assert_eq!(
+        model::catalogue(&doc.transact(), "mine")
+            .unwrap()
+            .event_count,
+        2
+    );
 }

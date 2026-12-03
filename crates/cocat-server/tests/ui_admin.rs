@@ -3,7 +3,7 @@
 mod ui_support;
 
 use axum::http::StatusCode;
-use cocat_server::db;
+use cocat_server::{db, submissions};
 use ui_support::{Fixture, body_text, location};
 
 async fn admin(fixture: &Fixture) -> String {
@@ -270,5 +270,40 @@ async fn a_public_catalogue_shows_as_public_and_takes_no_owner() {
             .await
             .unwrap(),
         None
+    );
+}
+
+#[tokio::test]
+async fn deleting_an_account_says_how_many_submissions_are_kept() {
+    let fixture = Fixture::start().await;
+    let token = admin(&fixture).await;
+    let author = fixture.verified("author@example.org").await;
+    for title in ["One", "Two"] {
+        let request = submissions::NewSubmission {
+            author,
+            room: None,
+            kind: "request",
+            target: None,
+            base: None,
+            catalogue: "",
+            title,
+            folder: None,
+            description: None,
+            note: None,
+            snapshot: &[],
+        };
+        submissions::insert(&fixture.state.pool, &request)
+            .await
+            .unwrap();
+    }
+
+    let users = body_text(fixture.get("/ui/admin/users", Some(&token)).await).await;
+
+    assert!(
+        users.contains(
+            "data-confirm=\"Delete author@example.org? Their sessions end and the projects \
+             they own lose their owner. Their 2 submissions to the public catalogues are kept.\""
+        ),
+        "{users}"
     );
 }

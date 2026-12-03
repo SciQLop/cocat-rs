@@ -400,6 +400,7 @@ pub struct AdminUser {
     pub is_superuser: bool,
     pub is_curator: bool,
     pub rooms_owned: u64,
+    pub submissions: u64,
     pub quota_mb: Option<u64>,
 }
 
@@ -417,7 +418,8 @@ pub async fn admin_users(
         "SELECT u.id, u.email, u.created_at, u.is_active, u.is_verified, u.is_superuser,
                 u.is_curator, u.quota_mb,
                 (SELECT COUNT(*) FROM membership m
-                 WHERE m.user_id = u.id AND m.role = 'owner') AS rooms_owned
+                 WHERE m.user_id = u.id AND m.role = 'owner') AS rooms_owned,
+                (SELECT COUNT(*) FROM submission s WHERE s.author = u.id) AS submissions
          FROM \"user\" u
          WHERE ?1 IS NULL OR LOWER(u.email) LIKE ?1
          ORDER BY u.email COLLATE NOCASE",
@@ -439,6 +441,7 @@ pub async fn admin_users(
             is_superuser: row.try_get("is_superuser")?,
             is_curator: row.try_get("is_curator")?,
             rooms_owned: row.try_get::<i64, _>("rooms_owned")?.max(0) as u64,
+            submissions: row.try_get::<i64, _>("submissions")?.max(0) as u64,
             quota_mb: row
                 .try_get::<Option<i64>, _>("quota_mb")?
                 .and_then(|mb| u64::try_from(mb).ok()),
