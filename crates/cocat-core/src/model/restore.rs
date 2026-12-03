@@ -81,7 +81,7 @@ fn restore_map<P: ReadTxn>(txn: &mut TransactionMut<'_>, past: &P, is: &MapRef, 
     }
 }
 
-fn copy<P: ReadTxn>(past: &P, map: &MapRef) -> MapPrelim {
+pub(super) fn copy<P: ReadTxn>(past: &P, map: &MapRef) -> MapPrelim {
     map.iter(past)
         .filter_map(|(key, value)| Some((key, input(past, value)?)))
         .collect()

@@ -13,9 +13,11 @@ from pathlib import Path
 from ._native import export_tscat_json
 
 
-def import_database(project):
+def import_database(project, keep_existing=False):
     """Imports the local tscat database, read through tscat so it runs its own migrations.
-    Returns the imported catalogues."""
+    Returns the imported catalogues. With `keep_existing`, what the project already holds
+    stays as it is and only events new to it join its catalogues; otherwise tscat's
+    version of each imported object replaces the project's."""
     tscat = _tscat()
     events = [
         (event, removed)
@@ -40,7 +42,7 @@ def import_database(project):
             for catalogue, _ in catalogues
         },
     }
-    return _import(project, json.dumps(data, default=_isoformat))
+    return _import(project, json.dumps(data, default=_isoformat), keep_existing)
 
 
 def _stored_predicates(tscat):
@@ -56,9 +58,10 @@ def _stored_predicates(tscat):
     return {uuid: predicate for uuid, predicate in rows if predicate}
 
 
-def import_json(project, path):
-    """Imports a file tscat's `export_json` wrote. Returns the imported catalogues."""
-    return _import(project, Path(path).read_text(encoding="utf-8"))
+def import_json(project, path, keep_existing=False):
+    """Imports a file tscat's `export_json` wrote. Returns the imported catalogues.
+    `keep_existing` as in `import_database`."""
+    return _import(project, Path(path).read_text(encoding="utf-8"), keep_existing)
 
 
 def export_json(project, catalogues, path):
@@ -69,8 +72,10 @@ def export_json(project, catalogues, path):
     Path(path).write_text(export_tscat_json(catalogues), encoding="utf-8")
 
 
-def _import(project, text):
-    return [project.catalogue(uuid) for uuid in project.import_tscat_json(text)]
+def _import(project, text, keep_existing):
+    return [
+        project.catalogue(uuid) for uuid in project.import_tscat_json(text, keep_existing)
+    ]
 
 
 def _tscat():

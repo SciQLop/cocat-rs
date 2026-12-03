@@ -126,7 +126,7 @@ What the browser's filter box does, for an app that shows events in a table:
 | `cc.export_csv([catalogue, ...], path)` | CSV out |
 | `catalogue.to_pandas()`, `catalogue.to_polars()` | a DataFrame, one row per event |
 | `project.import_dataframe(df, name)` | a DataFrame in, as a new catalogue |
-| `cocat_rs.tscat.import_database(project)` | your local tscat database in |
+| `cocat_rs.tscat.import_database(project, keep_existing=False)` | your local tscat database in; `keep_existing` leaves what the project holds as it is |
 | `cocat_rs.tscat.import_json(project, path)` / `export_json(project, catalogues, path)` | tscat JSON |
 
 ## Sharing

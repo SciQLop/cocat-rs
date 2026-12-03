@@ -579,15 +579,25 @@ impl Room {
         Ok(edit(&mut txn))
     }
 
-    /// Applies what `source` holds and this room lacks, as one local edit: it is cached, sent
+    /// Brings in what `source` holds and this room lacks, as one local edit: it is cached, sent
     /// to the server and refused on a read-only room like any other write. `source` is left
-    /// as it is, and merging it again adds only what it gained since.
-    pub fn merge(&self, source: &Room) -> Result<(), RoomError> {
-        let known = self.doc().transact().state_vector();
-        let missing = source.doc().transact().encode_state_as_update_v1(&known);
-        let update = Update::decode_v1(&missing).map_err(|_| RoomError::Merge)?;
-        self.write(|txn| txn.apply_update(update))?
+    /// as it is, and merging it again adds only what it gained since. A catalogue both
+    /// created on their own takes the version `choose` picks (see [`model::merge`]).
+    pub fn merge(
+        &self,
+        source: &Room,
+        choose: impl Fn(&str) -> model::Choice,
+    ) -> Result<model::Merged, RoomError> {
+        let source = source.doc();
+        self.write(|txn| model::merge(txn, &source, choose))?
             .map_err(|_| RoomError::Merge)
+    }
+
+    /// The catalogues and events both rooms created on their own and hold different
+    /// versions of: what [`Room::merge`] would ask `choose` about.
+    pub fn merge_conflicts(&self, source: &Room) -> model::Conflicts {
+        let (doc, source) = (self.doc(), source.doc());
+        model::conflicts(&doc.transact(), &source.transact())
     }
 
     /// Calls `listener` with every batch of remote changes, on the thread that applied them.

@@ -11,6 +11,7 @@ mod sharing;
 mod sign_in;
 mod submissions;
 
+use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::Path;
@@ -38,7 +39,7 @@ use pyo3::types::{
 };
 use serde_json::{Map as JsonMap, Value};
 use server_errors::http_error;
-use yrs::{Map as _, ReadTxn as _, Transact, TransactionMut};
+use yrs::{Transact, TransactionMut};
 
 type Result<T> = PyResult<T>;
 
@@ -1588,11 +1589,23 @@ impl Project {
 }
 
 /// How many catalogues and events the project holds, the trash included.
-fn root_sizes(room: &ClientRoom) -> (u32, u32) {
-    let doc = room.doc();
-    let txn = doc.transact();
-    let size = |name| txn.get_map(name).map_or(0, |map| map.len(&txn));
-    (size(model::CATALOGUES), size(model::EVENTS))
+fn merge_choices(choices: HashMap<String, String>) -> Result<HashMap<String, model::Choice>> {
+    choices
+        .into_iter()
+        .map(|(uuid, choice)| {
+            let choice = match choice.as_str() {
+                "target" => model::Choice::Target,
+                "source" => model::Choice::Source,
+                "both" => model::Choice::Both,
+                _ => {
+                    return Err(value_error(format!(
+                        "{choice:?} is not a merge choice: \"target\", \"source\" or \"both\""
+                    )));
+                }
+            };
+            Ok((uuid, choice))
+        })
+        .collect()
 }
 
 #[pymethods]
@@ -2332,18 +2345,40 @@ impl Project {
         Py::new(py, Event::of(&self.room, &event.uuid))
     }
 
-    /// Brings in what `source` holds, as one edit of this project, and says how many
-    /// catalogues and events were new here.
-    fn merge(&self, py: Python<'_>, source: PyRef<'_, Project>) -> Result<Py<PyAny>> {
-        let before = root_sizes(&self.room);
-        self.room
-            .merge(&source.room)
+    /// Brings in what `source` holds, as one edit of this project. A catalogue both created on
+    /// their own keeps this project's version unless `choices` maps its uuid to "source" or
+    /// "both".
+    #[pyo3(signature = (source, choices=None))]
+    fn merge(
+        &self,
+        py: Python<'_>,
+        source: PyRef<'_, Project>,
+        choices: Option<HashMap<String, String>>,
+    ) -> Result<Py<PyAny>> {
+        let choices = merge_choices(choices.unwrap_or_default())?;
+        let merged = self
+            .room
+            .merge(&source.room, |uuid| {
+                choices.get(uuid).copied().unwrap_or_default()
+            })
             .map_err(|error| PyRuntimeError::new_err(error.to_string()))?;
-        let after = root_sizes(&self.room);
-        let added = PyDict::new(py);
-        added.set_item("catalogues", after.0.saturating_sub(before.0))?;
-        added.set_item("events", after.1.saturating_sub(before.1))?;
-        Ok(added.into_any().unbind())
+        let report = PyDict::new(py);
+        report.set_item("catalogues", merged.catalogues)?;
+        report.set_item("events", merged.events)?;
+        report.set_item("kept", merged.kept)?;
+        report.set_item("conflicts", merged.conflicts)?;
+        report.set_item("copies", merged.copies)?;
+        Ok(report.into_any().unbind())
+    }
+
+    /// The catalogues and events both projects created on their own and hold different
+    /// versions of: the catalogues are what `merge`'s `choices` decide.
+    fn merge_conflicts(&self, py: Python<'_>, source: PyRef<'_, Project>) -> Result<Py<PyAny>> {
+        let found = self.room.merge_conflicts(&source.room);
+        let report = PyDict::new(py);
+        report.set_item("catalogues", found.catalogues)?;
+        report.set_item("events", found.events)?;
+        Ok(report.into_any().unbind())
     }
 
     /// Blocks until the server has processed every change made so far, or `timeout` passes.
@@ -2448,12 +2483,30 @@ impl Project {
     }
 
     /// Imports a file in tscat's JSON format and returns the uuids of its catalogues, in the
-    /// file's order. What could not come across as it was is said as warnings.
-    fn import_tscat_json(&self, py: Python<'_>, text: &str) -> Result<Vec<String>> {
+    /// file's order. What could not come across as it was is said as warnings. With
+    /// `keep_existing`, what the project already holds stays as it is, and only events new
+    /// here join its catalogues.
+    #[pyo3(signature = (text, keep_existing=false))]
+    fn import_tscat_json(
+        &self,
+        py: Python<'_>,
+        text: &str,
+        keep_existing: bool,
+    ) -> Result<Vec<String>> {
         let import = tscat_json::parse(text).map_err(value_error)?;
         let now = now()?;
-        let written =
-            write(&self.room, |txn| tscat_json::write(txn, &import, now))?.map_err(value_error)?;
+        let written = if keep_existing {
+            let scratch = yrs::Doc::new();
+            let written = tscat_json::write(&mut scratch.transact_mut(), &import, now)
+                .map_err(value_error)?;
+            write(&self.room, |txn| {
+                model::merge(txn, &scratch, |_| model::Choice::Target)
+            })?
+            .map_err(value_error)?;
+            written
+        } else {
+            write(&self.room, |txn| tscat_json::write(txn, &import, now))?.map_err(value_error)?
+        };
         warn(py, &import.warnings)?;
         warn(py, &written.warnings)?;
         Ok(written.catalogues)

@@ -13,6 +13,7 @@ mod copies;
 mod links;
 mod materialize;
 mod members;
+mod merge;
 mod migrate;
 mod provenance;
 mod read;
@@ -37,6 +38,7 @@ pub use members::{
     Member, Preview, catalogue_events, catalogue_events_at, catalogue_members,
     catalogue_members_at, rule_members_at,
 };
+pub use merge::{Choice, Conflicts, MergeError, Merged, conflicts, merge};
 pub use migrate::{Migration, migrate_v1};
 pub use provenance::{comment, create_origin, origin, set_comment};
 pub use read::{

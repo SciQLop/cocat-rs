@@ -450,10 +450,21 @@ class Project:
 
         return frames.import_frame(self, frame, name)
 
-    def merge(self, source):
+    def merge(self, source, choices=None):
         """Brings in another project's catalogues, events and registry, as one edit of this
-        one; returns how many catalogues and events were new here."""
-        return self._native.merge(source._native)
+        one. What both share a history of merges like any edit. A catalogue or event both
+        created on their own under one uuid (one tscat database imported twice) keeps this
+        project's version; `choices` maps such a catalogue's uuid to "source" (take the
+        other's, its events too) or "both" (the other's as a new catalogue). Returns
+        `{"catalogues": n, "events": n}` new here, `"kept"` (objects both created, written
+        with this project's version), `"conflicts"` (the uuids whose versions differed) and
+        `"copies"` (source uuid → new uuid, for "both")."""
+        return self._native.merge(source._native, choices)
+
+    def merge_conflicts(self, source):
+        """`{"catalogues": [...], "events": [...]}`: what both projects created on their own
+        and hold different versions of. Ask about these catalogues, then pass `choices`."""
+        return self._native.merge_conflicts(source._native)
 
     def close(self):
         self._running = False

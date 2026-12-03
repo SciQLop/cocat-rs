@@ -199,6 +199,26 @@ def test_importing_again_updates_instead_of_duplicating(filled, project):
         assert member_uuids(project.catalogue(catalogue.uuid)) == tscat_member_uuids(catalogue)
 
 
+def test_importing_again_keeping_what_is_there_only_adds_new_events(filled, project):
+    cc_tscat.import_database(project)
+    listed = tscat_catalogue(name="listed")
+    ours = project.catalogue(listed.uuid)
+    ours.name = "checked online"
+    before = member_uuids(ours)
+    left_out = next(iter(before))
+    ours.remove_events([left_out])
+    new = tscat.create_event(hours(7), hours(8), author="dan")
+    tscat.add_events_to_catalogue(listed, [new])
+    tscat.save()
+
+    cc_tscat.import_database(project, keep_existing=True)
+
+    ours = project.catalogue(listed.uuid)
+    assert ours.name == "checked online"
+    assert member_uuids(ours) == (before - {left_out}) | {new.uuid}
+    assert project.event(new.uuid).author == "dan"
+
+
 def test_a_missing_tscat_is_a_clear_import_error(project, monkeypatch):
     import builtins
 

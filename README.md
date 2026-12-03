@@ -731,13 +731,30 @@ help.
 **Merging a local project.** A project opened with `Project.open` and never connected works
 like any other, offline. `target.merge(source)` brings everything `source` holds into
 `target` as one edit of `target`: catalogues, events, the trash, origins, comments and the
-attribute registry, with their uuids. It returns how many catalogues and events were new,
-`{"catalogues": 2, "events": 40}`, and a read-only target refuses it like any other write.
+attribute registry, with their uuids. A read-only target refuses it like any other write.
 Merging the same source again adds only what it gained since. The server records the merge
 as one edit by the account signed in on `target`, at the time of the merge. `source` is left
-as it is; close it and delete its cache folder if it is no longer wanted. When both projects
-registered the same attribute key, one side's registry entry (type, unit, description) wins
-as a whole; values are never touched, a mismatch only warns.
+as it is; close it and delete its cache folder if it is no longer wanted.
+
+What both projects share a history of (`source` once got it from `target`, or the other way
+round) merges field by field, the later edit winning, as edits do online. An object both
+created on their own under one uuid, which happens when one tscat database is imported on
+two computers, keeps `target`'s version: its fields, its members and its comment. Events new
+to `target` still join its catalogues. The same goes for an attribute key both registered:
+`target`'s type, unit and description stay. `project.merge_conflicts(source)` lists, without
+merging, the catalogues and events whose two versions differ (a catalogue is listed when one
+of its events is). To decide per catalogue, pass `choices`: `"source"` takes the other
+version, its events included, and `"both"` adds the other version as a new catalogue, with
+its own copy of each event whose versions differ.
+
+```python
+target.merge_conflicts(source)   # {"catalogues": [uuid], "events": [uuid]}
+target.merge(source, choices={uuid: "both"})
+# {"catalogues": 0, "events": 3, "kept": 1, "conflicts": [uuid, ...], "copies": {uuid: new_uuid, ...}}
+```
+
+`catalogues` and `events` count what was new to `target`, `kept` the objects written with
+`target`'s version, and `copies` maps each object `"both"` copied to its new uuid.
 
 Events carry more than a range: `status` (`preliminary`, `confirmed`, `reviewed`, `final`,
 `rejected`), `confidence` (0 to 1), `start_err` and `stop_err` (seconds), `origin` (what made
@@ -839,6 +856,10 @@ tscat.import_database(project)          # the local tscat database: pip install 
 tscat.import_json(project, "export.json") # tscat's JSON, no tscat needed
 tscat.export_json(project, [smart], "out.json")
 ```
+
+Both take `keep_existing=True`: what the project already holds stays as it is, and only
+events new to it join its catalogues. Use it to bring tscat into a project that may already
+hold the same catalogues, edited since.
 
 tscat writes a dynamic catalogue's predicate into its JSON as Python text, so `import_json`
 keeps such a catalogue's members without a rule, and warns.
