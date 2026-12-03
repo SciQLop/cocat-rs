@@ -17,6 +17,7 @@ use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncTransport, Message, Tokio1Executor};
 use serde::Deserialize;
 use thiserror::Error;
+use uuid::Uuid;
 
 const PLACEHOLDER_DOMAIN: &str = "placeholder.cocat.org";
 
@@ -173,10 +174,18 @@ impl Mailer {
         }
         Message::builder()
             .from(self.sender().clone())
+            .message_id(Some(self.message_id()))
             .to(recipient)
             .subject(subject)
             .singlepart(plain_text(body))
             .map_err(MailError::Build)
+    }
+
+    /// Receivers greylist or score down a mail without a Message-ID, and lettre adds one only
+    /// when asked, at `localhost` unless its `hostname` feature is on. The sender's domain is
+    /// the one the mail claims to come from.
+    fn message_id(&self) -> String {
+        format!("<{}@{}>", Uuid::new_v4(), self.sender().email.domain())
     }
 
     fn sender(&self) -> &Mailbox {

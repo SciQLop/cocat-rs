@@ -326,6 +326,50 @@ fn the_mail_texts_name_the_link_and_the_expiry() {
 
 /// A mailed link must reach the reader whole. A long link is sent quoted-printable, with
 /// soft line breaks; without MIME headers clients showed those breaks as `=` plus a newline.
+/// Receivers greylist or score down a mail without a Message-ID, and lettre adds none unless
+/// asked; one at `localhost` is no better.
+#[tokio::test]
+async fn every_mail_has_its_own_message_id_at_the_sender_domain() {
+    let dir = tempfile::tempdir().expect("a temp dir");
+    let mailer = directory(dir.path())
+        .mailer()
+        .expect("a sink")
+        .expect("a mailer");
+
+    for to in ["guest@example.org", "other@example.org"] {
+        mailer.send(to, "Hello", "Body").await.expect("a message");
+    }
+
+    let ids: Vec<String> = eml_files(dir.path())
+        .iter()
+        .map(|path| {
+            let written = std::fs::read_to_string(path).expect("a readable message");
+            assert!(written.contains("\r\nDate: "), "{written}");
+            header(&written, "Message-ID").unwrap_or_else(|| panic!("no Message-ID: {written}"))
+        })
+        .collect();
+    assert_eq!(ids.len(), 2, "{ids:?}");
+    for id in &ids {
+        let inner = id
+            .strip_prefix('<')
+            .and_then(|id| id.strip_suffix('>'))
+            .unwrap_or_else(|| panic!("not in angle brackets: {id}"));
+        let (local, domain) = inner.split_once('@').expect("an @");
+        assert!(uuid::Uuid::parse_str(local).is_ok(), "{id}");
+        assert_eq!(domain, "example.org", "{id}");
+    }
+    assert_ne!(ids[0], ids[1]);
+}
+
+fn header(message: &str, name: &str) -> Option<String> {
+    let prefix = format!("{name}: ");
+    message
+        .split("\r\n\r\n")
+        .next()?
+        .split("\r\n")
+        .find_map(|line| line.strip_prefix(&prefix).map(str::to_owned))
+}
+
 #[tokio::test]
 async fn a_long_link_arrives_on_one_line_with_mime_headers() {
     let dir = tempfile::tempdir().expect("a temp dir");
