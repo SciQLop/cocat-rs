@@ -156,3 +156,40 @@ fn a_batch_ends_while_another_thread_reads_the_document() {
     assert_eq!(names(&room).len(), 3, "the abandoned batch is taken back");
     room.close();
 }
+
+/// SciQLop, 2026-12-03: the first batch of a room panicked (ExclusiveAcqFailed) when another
+/// thread, such as the sync task applying the server's state, held the document: making the
+/// batch's undo manager registers observers, and yrs 0.28 does that without waiting.
+#[test]
+fn a_first_batch_begins_while_another_thread_reads_the_document() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let dir = cache();
+    let failed = (0..100)
+        .filter(|n| {
+            let room = Room::open(
+                dir.path(),
+                &format!("aaaaaaaa-1111-4111-8111-111111111{n:03}"),
+            )
+            .unwrap();
+            let (doc, stop) = (room.doc(), AtomicBool::new(false));
+            std::thread::scope(|scope| {
+                scope.spawn(|| {
+                    while !stop.load(Ordering::Relaxed) {
+                        let _reading = doc.transact();
+                    }
+                });
+                let batch = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    room.begin_batch();
+                    create_catalogue(&room, CATALOGUE, "alpha");
+                    room.end_batch();
+                }));
+                stop.store(true, Ordering::Relaxed);
+                batch.is_err() || names(&room) != ["alpha"]
+            })
+        })
+        .count();
+    assert_eq!(
+        failed, 0,
+        "{failed} of 100 first batches panicked or lost their edit"
+    );
+}

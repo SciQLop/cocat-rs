@@ -373,6 +373,36 @@ async fn a_viewer_drops_unshared_changes_and_writes_nothing() {
     assert_eq!(names(&reopened), ["shared"]);
 }
 
+/// A viewer's room starts over with a new document; its batches went on with the undo
+/// manager of the old one, whose first use on the new document panicked (ExclusiveAcqFailed).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_batch_begins_after_a_viewer_drops_unshared_changes() {
+    let server = Server::start().await;
+    seeded(&server, ROOM, "owner@x.org").await;
+    let viewer = user(&server, "viewer@x.org").await;
+    member(&server, ROOM, viewer, Role::Viewer).await;
+    let dir = cache();
+    let room = Room::open(dir.path(), ROOM).unwrap();
+    room.begin_batch();
+    create_catalogue(&room, SECOND, "phantom");
+    room.end_batch();
+
+    room.connect(&server.url(), &token(&server, viewer).await)
+        .unwrap();
+    room.wait_synced(WAIT).unwrap();
+    assert!(names(&room).is_empty(), "the unshared change is dropped");
+
+    let batch = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        room.begin_batch();
+        room.end_batch();
+    }));
+    assert!(
+        batch.is_ok(),
+        "begin_batch panicked after the room started over"
+    );
+    room.close();
+}
+
 /// A relayed catalogue such as LASCO's CMEs holds about 20 MiB, more than the 16 MiB a
 /// websocket message may carry by default.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

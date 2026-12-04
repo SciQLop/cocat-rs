@@ -179,8 +179,10 @@ pub(crate) struct Inner {
     pub(crate) batching: Arc<AtomicBool>,
     pub(crate) batched: Arc<Mutex<Vec<Vec<u8>>>>,
     /// What takes a batch's edits back. It watches the batch as it happens: a deleted value
-    /// is gone once its transaction ends, unless an undo manager kept it. Made at the first
-    /// batch and kept, recording only while `batching` is set: dropping an undo manager
+    /// is gone once its transaction ends, unless an undo manager kept it. Made with the
+    /// document, before another thread can hold it: making one registers observers, which
+    /// yrs 0.28 does without waiting for the document, and unwraps. Recording only while
+    /// `batching` is set: dropping an undo manager
     /// unhooks it from the document without waiting, and panics if another thread reads
     /// the document at that moment (yrs 0.28, `UndoManager::drop`).
     undo: Mutex<Option<UndoManager>>,
@@ -436,6 +438,8 @@ impl Room {
         access: Access,
     ) -> Room {
         let (changes, _) = broadcast::channel(CHANGES);
+        let batching = Arc::new(AtomicBool::new(false));
+        let undo = batch_undo(&doc, Arc::clone(&batching));
         let inner = Arc::new(Inner {
             doc: Mutex::new(doc),
             access,
@@ -446,9 +450,9 @@ impl Room {
             changes,
             pending: Arc::new(Mutex::new(Vec::new())),
             subscribers: Arc::new(Mutex::new(Vec::new())),
-            batching: Arc::new(AtomicBool::new(false)),
+            batching,
             batched: Arc::new(Mutex::new(Vec::new())),
-            undo: Mutex::new(None),
+            undo: Mutex::new(Some(undo)),
             status: StatusCell::new(),
             ack: AckCell::new(),
             heartbeat: Mutex::new(crate::sync::HEARTBEAT),
@@ -609,18 +613,13 @@ impl Room {
     /// so the others see them in one transaction.
     pub fn begin_batch(&self) {
         lock(&self.inner.batched).clear();
-        let doc = self.doc();
         // Taken out while it works: its transactions run the room's observers.
         let kept = lock(&self.inner.undo).take();
-        let undo = match kept {
-            None => batch_undo(&doc, Arc::clone(&self.inner.batching)),
-            Some(mut undo) => {
-                undo.clear_all();
-                widen(&mut undo, &doc);
-                undo
-            }
-        };
-        *lock(&self.inner.undo) = Some(undo);
+        if let Some(mut undo) = kept {
+            undo.clear_all();
+            widen(&mut undo);
+            self.inner.put_back(undo);
+        }
         self.inner.batching.store(true, Ordering::Relaxed);
     }
 
@@ -633,7 +632,7 @@ impl Room {
         let undo = lock(&self.inner.undo).take();
         if let Some(mut undo) = undo {
             while undo.undo_blocking() {}
-            *lock(&self.inner.undo) = Some(undo);
+            self.inner.put_back(undo);
         }
         self.end_batch();
     }
@@ -644,7 +643,7 @@ impl Room {
         let kept = lock(&self.inner.undo).take();
         if let Some(mut undo) = kept {
             undo.clear_all();
-            *lock(&self.inner.undo) = Some(undo);
+            self.inner.put_back(undo);
         }
         let updates = std::mem::take(&mut *lock(&self.inner.batched));
         if updates.is_empty() {
@@ -837,10 +836,15 @@ fn batch_undo(doc: &Doc, batching: Arc<AtomicBool>) -> UndoManager {
     undo
 }
 
-/// Adds the roots the document gained since the undo manager was made. Done inside one
+/// Adds the roots its document gained since the undo manager was made. Done inside one
 /// transaction, so no other thread's transaction reads the manager's scope meanwhile; the
 /// manager already watches this document, so it registers nothing on it.
-fn widen(undo: &mut UndoManager, doc: &Doc) {
+fn widen(undo: &mut UndoManager) {
+    // Its own document, never the room's current one: a document new to the manager would
+    // have it register observers while this transaction holds the document.
+    let Some(doc) = undo.docs().next().cloned() else {
+        return;
+    };
     let mut txn = doc.transact_mut_with(REPLAY_ORIGIN);
     let mut names: Vec<String> = txn.root_refs().map(|(name, _)| name.to_owned()).collect();
     names.extend(MODEL_ROOTS.iter().map(|name| (*name).to_owned()));
@@ -848,7 +852,7 @@ fn widen(undo: &mut UndoManager, doc: &Doc) {
     names.dedup();
     for name in &names {
         let root = txn.get_or_insert_map(name.as_str());
-        undo.expand_scope(doc, &root);
+        undo.expand_scope(&doc, &root);
     }
 }
 
@@ -893,9 +897,23 @@ impl Inner {
         lock(cache).clear()?;
         self.outbox.drain();
         let doc = Doc::new();
+        let undo = batch_undo(&doc, Arc::clone(&self.batching));
         observe(&doc, self, Arc::clone(cache))?;
         *lock(&self.doc) = doc;
+        if let Some(old) = lock(&self.undo).replace(undo) {
+            std::mem::forget(old);
+        }
         Ok(())
+    }
+
+    /// Returns the batches' undo manager to its slot, unless the room started over meanwhile
+    /// and holds the new document's manager there; the old one is leaked like any other.
+    fn put_back(&self, undo: UndoManager) {
+        let mut slot = lock(&self.undo);
+        match *slot {
+            None => *slot = Some(undo),
+            Some(_) => std::mem::forget(undo),
+        }
     }
 }
 
