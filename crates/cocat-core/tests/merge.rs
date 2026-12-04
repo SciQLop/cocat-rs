@@ -310,3 +310,25 @@ fn a_document_merged_into_itself_is_refused() {
 
     assert_eq!(refused, Err(model::MergeError));
 }
+
+/// Merging waits while another thread, such as a room's sync task, writes the source: the
+/// merge used not to wait and failed instead.
+#[test]
+fn a_merge_waits_for_a_write_to_the_source() {
+    let (source, target) = (imported(), Doc::new());
+    let (held, release) = (std::sync::Barrier::new(2), std::sync::Barrier::new(2));
+    let merged = std::thread::scope(|scope| {
+        scope.spawn(|| {
+            let _writing = source.transact_mut();
+            held.wait();
+            release.wait();
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        });
+        held.wait();
+        release.wait();
+        merge(&mut target.transact_mut(), &source, |_| Choice::Target)
+    });
+
+    assert!(merged.is_ok(), "the merge gave up: {merged:?}");
+    assert_eq!(listed(&target, C), [E]);
+}

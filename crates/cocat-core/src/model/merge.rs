@@ -84,8 +84,12 @@ pub fn merge(
     source: &Doc,
     choose: impl Fn(&str) -> Choice,
 ) -> Result<Merged, MergeError> {
-    // A project merged into itself would wait on its own write.
-    let source = source.try_transact().map_err(|_| MergeError)?;
+    // A project merged into itself would wait on its own write. Any other source is waited
+    // for: a room's sync task may be writing it, and a merge must not fail for that.
+    if source.guid() == txn.doc().guid() {
+        return Err(MergeError);
+    }
+    let source = source.transact();
     let plan = Plan::new(txn, &source, choose);
     apply_missing(txn, &source)?;
     Ok(plan.write(txn, &source))
