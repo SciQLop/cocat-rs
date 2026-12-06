@@ -152,7 +152,7 @@ macro_rules! lpp_mms_run {
     };
 }
 
-static LISTS: [List; 151] = [
+static LISTS: [List; 152] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -681,6 +681,17 @@ static LISTS: [List; 151] = [
         credit: "Nishimura, Yang, Pritchett, Coroniti, Donovan, Lyons, Wolf, Angelopoulos and Mende (2016), Statistical properties of substorm auroral onset beads/rays, JGR Space Physics 121, 8661-8676, https://doi.org/10.1002/2016JA022801, Data Set S1; copyright AGU (no open licence): the event times and values are given here with this citation.",
         url: "https://doi.org/10.1002/2016JA022801",
         files: Files::Kept(include_str!("data/nishimura_2016_substorm_onset_waves.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "themis-bow-shock-crossings-liu",
+        folder: "Literature/Earth",
+        name: "THEMIS bow shock crossings for foreshock ion statistics, 2016-2019 (Liu et al. 2026)",
+        about: "59 crossings of Earth's bow shock by THEMIS A, D and E, 2016-2019, used to study foreshock ions just upstream of the shock against upstream conditions and shock geometry. The crossings come from the event list of Liu, Angelopoulos, Zhang et al. (2024); an event is kept when it holds a single, well-defined crossing and the upstream and downstream intervals show no large-scale changes, so the shock normal (mixed mode) and speed (mass flux) can be found. The paper studies the 90 s upstream of each crossing. Each event is the crossing time, to the minute, as a moment. Attributes: the paper's `event_id` and the `spacecraft` (THEMIS-A 19, THEMIS-D 21, THEMIS-E 19). The paper says Table S1 also gives the derived shock parameters; it gives only the times and probes, so only those are here. A few crossings are seen by two or three probes within minutes (2017-09-08 18:51-18:52 A and E; 2018-08-20 00:26-00:29 A, E and D); each probe's crossing is its own event, as in the table. Converted once from Table S1 of the Supporting Information.",
+        credit: "Liu, Liu, Zhang, Angelopoulos and Zhao (2026), Foreshock Ion Properties at Earth's Bow Shock: Dependence on Upstream Conditions and Shock Geometry, JGR Space Physics 131, e2026JA035404, https://doi.org/10.1029/2026JA035404, licence CC-BY-4.0 (Supporting Information S1, Table S1).",
+        url: "https://doi.org/10.1029/2026JA035404",
+        files: Files::Kept(include_str!("data/liu_2026_themis_bow_shock_crossings.csv")),
         read: kept_table,
         part: "",
     },
@@ -5419,6 +5430,36 @@ mod tests {
             limited.attributes["poleward_expansion"],
             json!("out of the field of view")
         );
+    }
+
+    #[test]
+    fn the_themis_bow_shock_crossings_are_table_s1() {
+        let crossings = kept_table(
+            include_str!("data/liu_2026_themis_bow_shock_crossings.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(crossings.len(), 59);
+        assert!(
+            crossings
+                .iter()
+                .all(|crossing| crossing.start == crossing.stop)
+        );
+        let count = |probe: &str| {
+            crossings
+                .iter()
+                .filter(|crossing| crossing.attributes["spacecraft"] == json!(probe))
+                .count()
+        };
+        assert_eq!(
+            [count("THEMIS-A"), count("THEMIS-D"), count("THEMIS-E")],
+            [19, 21, 19]
+        );
+        let first = starting_at(&crossings, "2016-06-14T20:33:00Z");
+        assert_eq!(first.attributes["event_id"], json!(1.0));
+        let last = starting_at(&crossings, "2019-12-02T00:45:00Z");
+        assert_eq!(last.attributes["event_id"], json!(59.0));
+        assert_eq!(last.attributes["spacecraft"], json!("THEMIS-E"));
     }
 
     #[test]
