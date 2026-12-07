@@ -152,7 +152,16 @@ macro_rules! lpp_mms_run {
     };
 }
 
-static LISTS: [List; 152] = [
+const BURKHOLDER: &str = "Burkholder, Chen, Madanian, Nykyri, Romanelli, Sarantos, Sibeck, Verniero, DiBraccio, Gershman, Lindberg and Kincade (2025), Mach Number Scaling of Foreshock Magnetic Fluctuations at Quasi-Parallel Bow Shocks and their Role in Magnetospheric Driving throughout the Solar System, ApJ 980, 7, https://doi.org/10.3847/1538-4357/ada440, licence CC-BY-4.0 (data behind Figure 4).";
+
+/// The end of each Burkholder et al. (2025) description: where the other planets are.
+macro_rules! burkholder_others {
+    () => {
+        "The same study's Earth, Mars and Saturn events are in lists beside this one. Its 62 Mercury events (MESSENGER, 2011) are not published here: in the file every Mercury time has its hour set to 00, so some events end before they start, and the file holds 85 Mercury rows where the paper counts 62. Converted once from the data behind Figure 4 of the paper."
+    };
+}
+
+static LISTS: [List; 155] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -692,6 +701,48 @@ static LISTS: [List; 152] = [
         credit: "Liu, Liu, Zhang, Angelopoulos and Zhao (2026), Foreshock Ion Properties at Earth's Bow Shock: Dependence on Upstream Conditions and Shock Geometry, JGR Space Physics 131, e2026JA035404, https://doi.org/10.1029/2026JA035404, licence CC-BY-4.0 (Supporting Information S1, Table S1).",
         url: "https://doi.org/10.1029/2026JA035404",
         files: Files::Kept(include_str!("data/liu_2026_themis_bow_shock_crossings.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "earth-foreshock-burkholder",
+        folder: "Literature/Earth",
+        name: "Earth quasi-parallel foreshock events, MMS, 2015-2020 (Burkholder et al. 2025)",
+        about: concat!(
+            "254 intervals in Earth's quasi-parallel ion foreshock seen by MMS, 2015-2020, used to scale foreshock magnetic fluctuations with the solar wind Alfvén Mach number across four planets. The quasi-parallel bow shock crossings of the Lalti et al. (2022) list were inspected by eye; an event is an interval next to the shock with large-amplitude quasi-periodic magnetic fluctuations, compared with any nearby pristine solar wind. Attributes: the `spacecraft`, the average magnetic field strength b_avg_nt (nT), and the Alfvén Mach number, here found from the position of the bow shock crossing. 188 of these events overlap an interval of the MMS1 ion foreshock list (LPP run of the Olshevsky et al. 2021 classifier). ",
+            burkholder_others!()
+        ),
+        credit: BURKHOLDER,
+        url: "https://doi.org/10.3847/1538-4357/ada440",
+        files: Files::Kept(include_str!("data/burkholder_2025_foreshock_earth.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mars-foreshock-burkholder",
+        folder: "Literature/Mars",
+        name: "Mars quasi-parallel foreshock events, MAVEN, 2014-2021 (Burkholder et al. 2025)",
+        about: concat!(
+            "103 intervals in the quasi-parallel ion foreshock of Mars seen by MAVEN, 2014-2021, used to scale foreshock magnetic fluctuations with the solar wind Alfvén Mach number across four planets. The upstream solar wind regions follow the criterion of Halekas et al. (2017); an event is an interval next to the bow shock with large-amplitude quasi-periodic magnetic fluctuations, compared with any nearby pristine solar wind. Attributes: the `spacecraft`, the average magnetic field strength b_avg_nt (nT), and the Alfvén Mach number. At Mars the paper takes the Mach number from MAVEN's plasma during the event and corrects it with a scaling found with MMS at Earth; the published file has one Mach number per event and does not say whether it is the corrected one. ",
+            burkholder_others!()
+        ),
+        credit: BURKHOLDER,
+        url: "https://doi.org/10.3847/1538-4357/ada440",
+        files: Files::Kept(include_str!("data/burkholder_2025_foreshock_mars.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "saturn-foreshock-burkholder",
+        folder: "Literature/Saturn",
+        name: "Saturn quasi-parallel foreshock events, Cassini, 2004-2012 (Burkholder et al. 2025)",
+        about: concat!(
+            "59 intervals in Saturn's quasi-parallel ion foreshock seen by Cassini, 2004-2012, used to scale foreshock magnetic fluctuations with the solar wind Alfvén Mach number across four planets. The quasi-parallel bow shock crossings of the Delamere et al. (2013) list were inspected by eye; an event is an interval with large-amplitude quasi-periodic magnetic fluctuations, compared with any nearby pristine solar wind. Attributes: the `spacecraft`, the average magnetic field strength b_avg_nt (nT), and the Alfvén Mach number, here found from the position of the bow shock crossing. In the published file every Saturn time repeats its minutes as its seconds (22:26:26, 22:54:54), so the times here are given to the minute. ",
+            burkholder_others!()
+        ),
+        credit: BURKHOLDER,
+        url: "https://doi.org/10.3847/1538-4357/ada440",
+        files: Files::Kept(include_str!("data/burkholder_2025_foreshock_saturn.csv")),
         read: kept_table,
         part: "",
     },
@@ -5430,6 +5481,49 @@ mod tests {
             limited.attributes["poleward_expansion"],
             json!("out of the field of view")
         );
+    }
+
+    #[test]
+    fn the_foreshock_events_are_the_data_behind_figure_4_but_mercury() {
+        let planets = [
+            (
+                include_str!("data/burkholder_2025_foreshock_earth.csv"),
+                254,
+                "MMS",
+            ),
+            (
+                include_str!("data/burkholder_2025_foreshock_mars.csv"),
+                103,
+                "MAVEN",
+            ),
+            (
+                include_str!("data/burkholder_2025_foreshock_saturn.csv"),
+                59,
+                "Cassini",
+            ),
+        ];
+        for (text, count, spacecraft) in planets {
+            let events = kept_table(text, "").unwrap();
+            assert_eq!(events.len(), count, "{spacecraft}");
+            assert!(events.iter().all(|event| event.start < event.stop));
+            assert!(
+                events
+                    .iter()
+                    .all(|event| event.attributes["spacecraft"] == json!(spacecraft))
+            );
+        }
+        let saturn = kept_table(
+            include_str!("data/burkholder_2025_foreshock_saturn.csv"),
+            "",
+        )
+        .unwrap();
+        let first = starting_at(&saturn, "2004-11-06T22:26:00Z");
+        assert_eq!(
+            first.stop,
+            at("2004-11-06T22:54:00Z"),
+            "seconds repeat the minutes"
+        );
+        assert_eq!(first.attributes["mach_alfven"], json!(27.02));
     }
 
     #[test]
