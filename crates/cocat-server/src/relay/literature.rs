@@ -161,7 +161,7 @@ macro_rules! burkholder_others {
     };
 }
 
-static LISTS: [List; 155] = [
+static LISTS: [List; 157] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -743,6 +743,28 @@ static LISTS: [List; 155] = [
         credit: BURKHOLDER,
         url: "https://doi.org/10.3847/1538-4357/ada440",
         files: Files::Kept(include_str!("data/burkholder_2025_foreshock_saturn.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "wind-reconnection-exhausts-mistry",
+        folder: "Literature/Heliosphere",
+        name: "Solar wind reconnection exhausts, Wind, 1997-2004 (Mistry et al. 2017)",
+        about: "188 reconnection exhausts in the solar wind seen by Wind at 1 AU, 1997-2004 (145 of them in 2002), used for a superposed epoch study of their structure. An exhaust is a pair of roughly Alfvénic disturbances at a current sheet: changes in the magnetic field and the ion velocity are correlated on one side and anticorrelated on the other. Each event is the exhaust interval, over which the magnetic field vector varies; the attributes give the inflow intervals before (inflow_1) and after (inflow_2) it, with stable conditions. The intervals are those of Phan et al. (2010), and the events are 188 of its 197, those with no data gap: the 51 Wind and ACE events of Phan et al. (2009) and 147 Wind exhausts of 2002 (Phan et al. 2010 publishes no list of its own). Cross-references: `phan_2009_event` is the event number in the Phan et al. (2009) list beside this one, for 46 exhausts (same day, Wind times within 10 min; 45 are within 2 min, and on 2001-10-02 Phan's Wind time, 14:40:26, is near the end of this exhaust, 14:33:21-14:41:29); `eriksson_start` is the start of the same current sheet in the Wind list of Eriksson et al. (2022), for 5 exhausts of 2004. Gosling's ACE exhaust list (AMDA) is linked through the Phan et al. (2009) list. The table writes some times with 60 seconds (12:50:60) and one as \"+ 1day\"; they are written out. Converted once from Table S1 of the Supporting Information.",
+        credit: "Mistry, Eastwood, Phan and Hietala (2017), Statistical properties of solar wind reconnection exhausts, JGR Space Physics 122, 5895-5909, https://doi.org/10.1002/2017JA024032, licence CC-BY-4.0 (Table S1).",
+        url: "https://doi.org/10.1002/2017JA024032",
+        files: Files::Kept(include_str!("data/mistry_2017_wind_exhausts.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "wind-ace-extended-xlines-phan",
+        folder: "Literature/Heliosphere",
+        name: "Solar wind reconnection exhausts seen by Wind and ACE, 1997-2005 (Phan et al. 2009)",
+        about: "51 solar wind current sheets crossed by both Wind and ACE, 1997-2005, with a reconnection exhaust at Wind. In 50 of them ACE saw the exhaust too (not on 2005-01-11), which gives a minimum length of the X-line and a minimum duration of reconnection. Each event is the arrival of the exhaust's leading edge at Wind, a moment. Attributes: the paper's `event` number; ace_time, the arrival at ACE; the Wind-ACE separation dx_re, dy_re, dz_re (Earth radii, GSE); shear_deg, the full rotation of the field across the exhaust; the minimum X-line length (Earth radii) and minimum reconnection duration (min); the ambient solar wind speed (km/s); and the regime: LSW low-speed wind, HCS heliospheric current sheet, ICME inside an interplanetary coronal mass ejection, ICME_BE and ICME_LE its back and leading edges, SIR stream interaction region, \"?\" when not certain, and none for none of these and not a high-speed stream. For 2005-01-11 the table gives the length and duration ACE would have implied; they are left out. `gosling_ace_start` is the start of the same exhaust in Gosling's ACE exhaust list (AMDA, reconnection_exhaust_Gosling), within 5 min: 44 events. 46 of these exhausts are in the Mistry et al. (2017) list beside this one. Converted once from Table S1 of the auxiliary material.",
+        credit: "Phan, Gosling and Davis (2009), Prevalence of extended reconnection X-lines in the solar wind at 1 AU, GRL 36, L09108, https://doi.org/10.1029/2009GL037713, auxiliary material Table S1; copyright AGU (no open licence): the event times and values are given here with this citation.",
+        url: "https://doi.org/10.1029/2009GL037713",
+        files: Files::Kept(include_str!("data/phan_2009_extended_xlines.csv")),
         read: kept_table,
         part: "",
     },
@@ -5524,6 +5546,62 @@ mod tests {
             "seconds repeat the minutes"
         );
         assert_eq!(first.attributes["mach_alfven"], json!(27.02));
+    }
+
+    #[test]
+    fn the_wind_exhausts_are_table_s1_with_their_cross_references() {
+        let exhausts = kept_table(include_str!("data/mistry_2017_wind_exhausts.csv"), "").unwrap();
+        assert_eq!(exhausts.len(), 188);
+        let seconds: Vec<f64> = exhausts
+            .iter()
+            .map(|exhaust| {
+                (exhaust.stop.unix_millis() - exhaust.start.unix_millis()) as f64 / 1000.0
+            })
+            .collect();
+        let shortest = seconds.iter().cloned().fold(f64::INFINITY, f64::min);
+        let longest = seconds.iter().cloned().fold(0.0, f64::max);
+        assert_eq!([shortest, longest], [3.7, 1609.5], "Figure 1a of the paper");
+        let over_midnight = starting_at(&exhausts, "2002-03-28T23:56:03.9Z");
+        assert_eq!(
+            over_midnight.attributes["inflow_2_stop"],
+            json!("2002-03-29T00:03:27Z")
+        );
+        let sixty = starting_at(&exhausts, "1997-11-23T12:52:22.9Z");
+        assert_eq!(
+            sixty.attributes["inflow_1_stop"],
+            json!("1997-11-23T12:51:00Z")
+        );
+        assert_eq!(sixty.attributes["phan_2009_event"], json!(2.0));
+        let linked = |name: &str| {
+            exhausts
+                .iter()
+                .filter(|exhaust| exhaust.attributes.contains_key(name))
+                .count()
+        };
+        assert_eq!(
+            [linked("phan_2009_event"), linked("eriksson_start")],
+            [46, 5]
+        );
+    }
+
+    #[test]
+    fn the_extended_xlines_are_table_s1() {
+        let events = kept_table(include_str!("data/phan_2009_extended_xlines.csv"), "").unwrap();
+        assert_eq!(events.len(), 51);
+        let last = starting_at(&events, "2005-01-11T02:24:56Z");
+        assert_eq!(last.attributes["event"], json!(51.0));
+        assert!(
+            !last.attributes.contains_key("xline_min_length_re"),
+            "ACE saw no exhaust"
+        );
+        let first = starting_at(&events, "1997-11-16T16:42:48Z");
+        assert_eq!(first.attributes["ace_time"], json!("1997-11-16T16:25:42Z"));
+        assert_eq!(first.attributes["regime"], json!("ICME"));
+        let gosling = events
+            .iter()
+            .filter(|event| event.attributes.contains_key("gosling_ace_start"))
+            .count();
+        assert_eq!(gosling, 44);
     }
 
     #[test]
