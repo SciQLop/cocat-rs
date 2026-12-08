@@ -162,7 +162,7 @@ macro_rules! burkholder_others {
     };
 }
 
-static LISTS: [List; 159] = [
+static LISTS: [List; 160] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -724,6 +724,17 @@ static LISTS: [List; 159] = [
         credit: "Hwang, Weygand, Sibeck, Burch, Goldstein, Escoubet, Choi, Dokgo, Giles, Pollock, Gershman, Russell, Strangeway and Torbert (2022), Kelvin-Helmholtz Vortices as an Interplay of Magnetosphere-Ionosphere Coupling, Frontiers in Astronomy and Space Sciences 9, 895514, https://doi.org/10.3389/fspas.2022.895514, licence CC-BY-4.0 (Table 3).",
         url: "https://doi.org/10.3389/fspas.2022.895514",
         files: Files::Kept(include_str!("data/hwang_2022_khv_fac.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-plasma-sheet-jets-richard",
+        folder: "Literature/Earth",
+        name: "MMS bursty bulk flows in the magnetotail plasma sheet and their dipolarization fronts, 2017-2021 (Richard et al. 2022)",
+        about: "3837 bursty bulk flows (fast plasma jets) seen by MMS1 in the magnetotail plasma sheet in its five tail seasons, 2017 to 2021: the authors' whole Zenodo database. Each event is the jet interval, while the earthward or tailward ion velocity stays above 100 km/s; the peak is at least 300 km/s. `in_paper` is yes for the 2394 jets the paper studies, those in the central plasma sheet (mean ion beta above 0.5, |Y GSM| at most 12 Earth radii); they give the paper's counts exactly: 2135 earthward and 259 tailward, 1796 with a peak |Vx| of at least 400 km/s and 1175 of at least 500 km/s. Other attributes: `direction`, earthward or tailward; `solitary_df`, yes for the 250 jets whose front is a solitary dipolarization front (it passes both the Schmid et al. 2011 and Fu et al. 2012 tests), all among the paper's jets, with `df_time` the time of the front; x/y/z_gsm_re, the position (Earth radii, GSM); v_peak_km_s, the peak ion speed, and vx_km_s, its x component; beta_i, the mean ion beta; and the Schmid et al. (2011) quantities at the jet front: delta_bz_nt, theta_max_deg and delta_theta_deg. The paper counts 247 solitary fronts (238 earthward, 9 tailward); the database marks 250 (241 and 9), kept as published. 22 front times lie up to about a minute outside their jet interval, because short jets were padded to 180 s windows. The paper prints its second season as 25 May-28 September 2019; the database has it in 2018. Converted once from the Zenodo database (mms_bbfsdb_2017-2021).",
+        credit: "Richard, Khotyaintsev, Graham and Russell (2022), Are Dipolarization Fronts a Typical Feature of Magnetotail Plasma Jets Fronts?, GRL 49, e2022GL101693, https://doi.org/10.1029/2022GL101693; database on Zenodo, https://doi.org/10.5281/zenodo.7009706, licence CC-BY-4.0.",
+        url: "https://doi.org/10.1029/2022GL101693",
+        files: Files::Kept(include_str!("data/richard_2022_mms_bbf_df.csv")),
         read: kept_table,
         part: "",
     },
@@ -5808,6 +5819,45 @@ mod tests {
             mms.attributes["gmag_fac_a"],
             json!("16000-32000"),
             "a range stays text"
+        );
+    }
+
+    #[test]
+    fn the_mms_jets_are_the_whole_zenodo_database_with_the_papers_marked() {
+        let events = kept_table(include_str!("data/richard_2022_mms_bbf_df.csv"), "").unwrap();
+        assert_eq!(events.len(), 3837);
+        assert!(events.iter().all(|event| event.start < event.stop));
+        let is = |event: &&Item, key: &str, value: &str| event.attributes[key] == json!(value);
+        let paper: Vec<&Item> = events
+            .iter()
+            .filter(|event| is(event, "in_paper", "yes"))
+            .collect();
+        assert_eq!(paper.len(), 2394);
+        let earthward = paper
+            .iter()
+            .filter(|event| is(event, "direction", "earthward"));
+        assert_eq!(earthward.count(), 2135);
+        let at_least = |speed: f64| {
+            paper
+                .iter()
+                .filter(|event| event.attributes["vx_km_s"].as_f64().unwrap().abs() >= speed)
+                .count()
+        };
+        assert_eq!(
+            [at_least(400.0), at_least(500.0)],
+            [1796, 1175],
+            "the paper's counts"
+        );
+        let fronts: Vec<&Item> = events
+            .iter()
+            .filter(|event| is(event, "solitary_df", "yes"))
+            .collect();
+        assert_eq!(fronts.len(), 250);
+        assert!(fronts.iter().all(|event| is(event, "in_paper", "yes")));
+        let first = starting_at(&events, "2017-05-19T03:06:34.467Z");
+        assert_eq!(
+            first.attributes["df_time"],
+            json!("2017-05-19T03:06:44.458Z")
         );
     }
 
