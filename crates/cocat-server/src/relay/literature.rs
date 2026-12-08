@@ -161,7 +161,7 @@ macro_rules! burkholder_others {
     };
 }
 
-static LISTS: [List; 157] = [
+static LISTS: [List; 158] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -701,6 +701,17 @@ static LISTS: [List; 157] = [
         credit: "Liu, Liu, Zhang, Angelopoulos and Zhao (2026), Foreshock Ion Properties at Earth's Bow Shock: Dependence on Upstream Conditions and Shock Geometry, JGR Space Physics 131, e2026JA035404, https://doi.org/10.1029/2026JA035404, licence CC-BY-4.0 (Supporting Information S1, Table S1).",
         url: "https://doi.org/10.1029/2026JA035404",
         files: Files::Kept(include_str!("data/liu_2026_themis_bow_shock_crossings.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "themis-magnetopause-kh-kavosi",
+        folder: "Literature/Earth",
+        name: "THEMIS magnetopause encounters with and without Kelvin-Helmholtz waves, 2007-2013 (Kavosi & Raeder 2015)",
+        about: "2097 magnetopause encounters by THEMIS, 2007-2013, picked by eye in the plasma and magnetic field data during the dawn and dusk orbit phases, to find how often Kelvin-Helmholtz waves occur at the magnetopause. Attributes: `wave_kind` is KH when Kelvin-Helmholtz waves were seen (337 events) and MPC for a magnetopause crossing without them (1760), and `probes` lists the THEMIS probes (A to E) that saw the event. The events add up to about 983 hours, close to the paper's ~960 hours of dwell time at the magnetopause. The table gives times to the minute; an end time of 2400 is midnight. The probe column was tidied: spaces removed, letters sorted, one 'A,ED' read as A,D,E and one 'A,E,A' as A,E. Kept as published: two rows are out of date order (2009-05-05 before 2009-05-02, 2012-11-13 before 2012-11-12), and 18 pairs of events on the same day overlap, often an MPC around a KH interval. Converted once from Supplementary Data 1.",
+        credit: "Kavosi and Raeder (2015), Ubiquity of Kelvin-Helmholtz waves at Earth's magnetopause, Nature Communications 6, 7019, https://doi.org/10.1038/ncomms8019, licence CC-BY-4.0 (Supplementary Data 1).",
+        url: "https://doi.org/10.1038/ncomms8019",
+        files: Files::Kept(include_str!("data/kavosi_2015_themis_magnetopause_kh.csv")),
         read: kept_table,
         part: "",
     },
@@ -5632,6 +5643,35 @@ mod tests {
         let last = starting_at(&crossings, "2019-12-02T00:45:00Z");
         assert_eq!(last.attributes["event_id"], json!(59.0));
         assert_eq!(last.attributes["spacecraft"], json!("THEMIS-E"));
+    }
+
+    #[test]
+    fn the_themis_magnetopause_events_are_supplementary_data_1() {
+        let events = kept_table(
+            include_str!("data/kavosi_2015_themis_magnetopause_kh.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(events.len(), 2097);
+        assert!(events.iter().all(|event| event.start < event.stop));
+        let kind = |kind: &str| {
+            events
+                .iter()
+                .filter(|event| event.attributes["wave_kind"] == json!(kind))
+                .count()
+        };
+        assert_eq!([kind("KH"), kind("MPC")], [337, 1760]);
+        let first = starting_at(&events, "2007-10-18T01:30:00Z");
+        assert_eq!(first.stop, at("2007-10-18T01:45:00Z"));
+        assert_eq!(first.attributes["probes"], json!("A"));
+        let to_midnight = starting_at(&events, "2007-10-24T23:30:00Z");
+        assert_eq!(
+            to_midnight.stop,
+            at("2007-10-25T00:00:00Z"),
+            "2400 ends the day"
+        );
+        let tidied = starting_at(&events, "2012-02-03T19:15:00Z");
+        assert_eq!(tidied.attributes["probes"], json!("A,D,E"), "written A,ED");
     }
 
     #[test]
