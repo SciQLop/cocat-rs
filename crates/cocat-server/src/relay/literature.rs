@@ -162,7 +162,7 @@ macro_rules! burkholder_others {
     };
 }
 
-static LISTS: [List; 161] = [
+static LISTS: [List; 162] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -746,6 +746,17 @@ static LISTS: [List; 161] = [
         credit: "Wang, Huang, Du and Ge (2022), Hall Nature Ahead of Dipolarization Fronts in the Earth's Magnetotail: A Statistical Study for MMS Data, GRL 49, e2021GL097075, https://doi.org/10.1029/2021GL097075, supporting information Table S1; copyright AGU (no open licence): the event times are given here with this citation.",
         url: "https://doi.org/10.1029/2021GL097075",
         files: Files::Kept(include_str!("data/wang_2022_mms_df_hall.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "helios-reconnection-exhausts-tilquin",
+        folder: "Literature/Heliosphere",
+        name: "Solar wind reconnection exhausts seen by Helios 1 and 2, 1974-1981 (Tilquin et al. 2020)",
+        about: "88 reconnection exhausts in the inner heliosphere (about 0.3 to 1 au) in the Helios 1 (42) and Helios 2 (46) data. A machine-learning search proposed the candidates, then each one was checked by hand. Each event is a moment, the time the table gives, to the minute. Attributes: `spacecraft` Helios 1 or Helios 2; `gosling_2006` yes for the 11 exhausts Gosling et al. (2006) had already found (bold in the table). Converted once from Table 1.",
+        credit: "Tilquin, Eastwood and Phan (2020), Solar Wind Reconnection Exhausts in the Inner Heliosphere Observed by Helios and Detected via Machine Learning, ApJ 895, 68, https://doi.org/10.3847/1538-4357/ab8812, Table 1; copyright AAS (no open licence): the event times are given here with this citation.",
+        url: "https://doi.org/10.3847/1538-4357/ab8812",
+        files: Files::Kept(include_str!("data/tilquin_2020_helios_exhausts.csv")),
         read: kept_table,
         part: "",
     },
@@ -5886,6 +5897,29 @@ mod tests {
             number(starting_at(&events, "2018-09-16T21:44:08Z")),
             Some(70.0)
         );
+    }
+
+    #[test]
+    fn the_helios_exhausts_are_table_1() {
+        let events = kept_table(include_str!("data/tilquin_2020_helios_exhausts.csv"), "").unwrap();
+        assert_eq!(events.len(), 88);
+        assert!(events.iter().all(|event| event.start == event.stop));
+        let count = |key: &str, value: &str| {
+            events
+                .iter()
+                .filter(|event| event.attributes[key] == json!(value))
+                .count()
+        };
+        assert_eq!(
+            [
+                count("spacecraft", "Helios 1"),
+                count("spacecraft", "Helios 2")
+            ],
+            [42, 46]
+        );
+        assert_eq!(count("gosling_2006", "yes"), 11);
+        let first = starting_at(&events, "1974-12-15T08:32:00Z");
+        assert_eq!(first.attributes["spacecraft"], json!("Helios 1"));
     }
 
     #[test]
