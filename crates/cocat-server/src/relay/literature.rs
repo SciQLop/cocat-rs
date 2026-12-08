@@ -162,7 +162,7 @@ macro_rules! burkholder_others {
     };
 }
 
-static LISTS: [List; 160] = [
+static LISTS: [List; 161] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -735,6 +735,17 @@ static LISTS: [List; 160] = [
         credit: "Richard, Khotyaintsev, Graham and Russell (2022), Are Dipolarization Fronts a Typical Feature of Magnetotail Plasma Jets Fronts?, GRL 49, e2022GL101693, https://doi.org/10.1029/2022GL101693; database on Zenodo, https://doi.org/10.5281/zenodo.7009706, licence CC-BY-4.0.",
         url: "https://doi.org/10.1029/2022GL101693",
         files: Files::Kept(include_str!("data/richard_2022_mms_bbf_df.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-dipolarization-fronts-hall-wang",
+        folder: "Literature/Earth",
+        name: "MMS dipolarization fronts with a weak background By, 2017-2018 (Wang et al. 2022)",
+        about: "70 sharp dipolarization fronts seen by MMS in the magnetotail plasma sheet (-25 < X GSM < -10 Earth radii), May 2017 to September 2018, used to study the Hall currents ahead of the front. They were picked by hand from the 215 fronts of Wang et al. (2020), keeping those with a quiet field and a background By below half the Bz jump. Each event is a moment, t0: the minimum of Bz just before its sharp increase, to 0.1 s. Attribute: the paper's `event` number. 35 of these fronts fall inside a jet of the Richard et al. (2022) MMS list. Converted once from Table S1 of the supporting information.",
+        credit: "Wang, Huang, Du and Ge (2022), Hall Nature Ahead of Dipolarization Fronts in the Earth's Magnetotail: A Statistical Study for MMS Data, GRL 49, e2021GL097075, https://doi.org/10.1029/2021GL097075, supporting information Table S1; copyright AGU (no open licence): the event times are given here with this citation.",
+        url: "https://doi.org/10.1029/2021GL097075",
+        files: Files::Kept(include_str!("data/wang_2022_mms_df_hall.csv")),
         read: kept_table,
         part: "",
     },
@@ -5858,6 +5869,22 @@ mod tests {
         assert_eq!(
             first.attributes["df_time"],
             json!("2017-05-19T03:06:44.458Z")
+        );
+    }
+
+    #[test]
+    fn the_mms_dipolarization_fronts_are_table_s1() {
+        let events = kept_table(include_str!("data/wang_2022_mms_df_hall.csv"), "").unwrap();
+        assert_eq!(events.len(), 70);
+        assert!(events.iter().all(|event| event.start == event.stop));
+        let number = |event: &Item| event.attributes["event"].as_f64();
+        assert_eq!(
+            number(starting_at(&events, "2017-05-22T08:23:52.1Z")),
+            Some(1.0)
+        );
+        assert_eq!(
+            number(starting_at(&events, "2018-09-16T21:44:08Z")),
+            Some(70.0)
         );
     }
 
