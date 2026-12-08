@@ -162,7 +162,7 @@ macro_rules! burkholder_others {
     };
 }
 
-static LISTS: [List; 162] = [
+static LISTS: [List; 164] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -757,6 +757,30 @@ static LISTS: [List; 162] = [
         credit: "Tilquin, Eastwood and Phan (2020), Solar Wind Reconnection Exhausts in the Inner Heliosphere Observed by Helios and Detected via Machine Learning, ApJ 895, 68, https://doi.org/10.3847/1538-4357/ab8812, Table 1; copyright AAS (no open licence): the event times are given here with this citation.",
         url: "https://doi.org/10.3847/1538-4357/ab8812",
         files: Files::Kept(include_str!("data/tilquin_2020_helios_exhausts.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cluster-dipolarizations-kozak",
+        folder: "Literature/Earth",
+        name: "Cluster magnetotail dipolarizations with energetic ions, 2001-2015 (Kozak et al. 2023)",
+        about: "11 magnetotail dipolarizations seen by the four Cluster spacecraft, 2001-2015, between -10 and -17 Earth radii (X GSE), used for a superposed epoch study of energetic H+, He+ and CNO+ fluxes (RAPID). Each event is a moment: the start of the first dipolarization front at one spacecraft, so each dipolarization gives four events, one per spacecraft. Attributes: `spacecraft` C1 to C4; `ions_measured`, the ions with flux measurements at that spacecraft for that event (Table S3), or none. From 2013 C1 and C3 have none. Converted once from Supplementary Tables 1 and 3 (both captioned Table S1 in the PDFs).",
+        credit: "Kozak, Kronberg, Petrenko, Blöcker, Akhmetshyn, Ballai and Fedun (2023), Turbulent dipolarization regions in the Earth's magnetotail: ion fluxes and magnetic field changes, Frontiers in Astronomy and Space Sciences 10, 1226200, https://doi.org/10.3389/fspas.2023.1226200, licence CC-BY-4.0 (Supplementary Tables 1 and 3).",
+        url: "https://doi.org/10.3389/fspas.2023.1226200",
+        files: Files::Kept(include_str!("data/kozak_2023_cluster_dipolarizations.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cluster-20140911-injections-kozak",
+        folder: "Literature/Earth",
+        name: "Cluster dipolarization fronts and particle injections on 11 September 2014 (Kozak et al. 2023)",
+        about: "The case study of 11 September 2014, 03:33-04:33 UT: 40 dipolarization fronts, 120 electron injections and 72 proton injections seen by the four Cluster spacecraft. Each event is a moment. Attributes: `spacecraft` C1 to C4; `kind`: dipolarization front, electron injection (a flux rise of more than 1.7 times) or proton injection (a rise of more than 5 times in at least two channels); `energy_kev`, the channel of the injection: 68.1 or 127.5 keV for electrons, 75.3, 92.2 or 159.7 keV for protons. The table lists no proton injections for C1 and C3. The first-front times of Supplementary Table 1 for this day (04:03:13 to 04:03:45) differ by up to 41 s from the nearest front here on C2 to C4, and this table lists fronts from 03:33; both are kept as published. Converted once from Supplementary Table 2 (captioned Table S1 in the PDF), read by column position.",
+        credit: "Kozak, Kronberg, Petrenko, Blöcker, Akhmetshyn, Ballai and Fedun (2023), Turbulent dipolarization regions in the Earth's magnetotail: ion fluxes and magnetic field changes, Frontiers in Astronomy and Space Sciences 10, 1226200, https://doi.org/10.3389/fspas.2023.1226200, licence CC-BY-4.0 (Supplementary Table 2).",
+        url: "https://doi.org/10.3389/fspas.2023.1226200",
+        files: Files::Kept(include_str!(
+            "data/kozak_2023_cluster_20140911_injections.csv"
+        )),
         read: kept_table,
         part: "",
     },
@@ -5920,6 +5944,65 @@ mod tests {
         assert_eq!(count("gosling_2006", "yes"), 11);
         let first = starting_at(&events, "1974-12-15T08:32:00Z");
         assert_eq!(first.attributes["spacecraft"], json!("Helios 1"));
+    }
+
+    #[test]
+    fn the_cluster_dipolarizations_are_supplementary_tables_1_and_3() {
+        let events = kept_table(
+            include_str!("data/kozak_2023_cluster_dipolarizations.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(events.len(), 44, "11 dipolarizations, 4 spacecraft each");
+        assert!(events.iter().all(|event| event.start == event.stop));
+        for spacecraft in ["C1", "C2", "C3", "C4"] {
+            let seen = events
+                .iter()
+                .filter(|event| event.attributes["spacecraft"] == json!(spacecraft));
+            assert_eq!(seen.count(), 11, "{spacecraft}");
+        }
+        let unmeasured = events
+            .iter()
+            .filter(|event| event.attributes["ions_measured"] == json!("none"));
+        assert_eq!(unmeasured.count(), 14);
+        let c1 = starting_at(&events, "2014-08-12T20:33:07Z");
+        assert_eq!(c1.attributes["spacecraft"], json!("C1"));
+        assert_eq!(c1.attributes["ions_measured"], json!("none"));
+    }
+
+    #[test]
+    fn the_cluster_injections_of_2014_09_11_are_supplementary_table_2() {
+        let events = kept_table(
+            include_str!("data/kozak_2023_cluster_20140911_injections.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(events.len(), 232);
+        let count = |kind: &str, spacecraft: Option<&str>| {
+            events
+                .iter()
+                .filter(|event| event.attributes["kind"] == json!(kind))
+                .filter(|event| {
+                    spacecraft.is_none_or(|sc| event.attributes["spacecraft"] == json!(sc))
+                })
+                .count()
+        };
+        assert_eq!(
+            [
+                count("dipolarization front", None),
+                count("electron injection", None),
+                count("proton injection", None)
+            ],
+            [40, 120, 72]
+        );
+        assert_eq!(count("proton injection", Some("C4")), 38);
+        assert_eq!(count("proton injection", Some("C1")), 0);
+        assert_eq!(count("proton injection", Some("C3")), 0);
+        let c4_92 = events.iter().filter(|event| {
+            event.attributes["spacecraft"] == json!("C4")
+                && event.attributes.get("energy_kev").and_then(Value::as_f64) == Some(92.2)
+        });
+        assert_eq!(c4_92.count(), 9);
     }
 
     #[test]
