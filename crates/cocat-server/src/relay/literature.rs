@@ -162,7 +162,7 @@ macro_rules! burkholder_others {
     };
 }
 
-static LISTS: [List; 158] = [
+static LISTS: [List; 159] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -713,6 +713,17 @@ static LISTS: [List; 158] = [
         credit: "Kavosi and Raeder (2015), Ubiquity of Kelvin-Helmholtz waves at Earth's magnetopause, Nature Communications 6, 7019, https://doi.org/10.1038/ncomms8019, licence CC-BY-4.0 (Supplementary Data 1).",
         url: "https://doi.org/10.1038/ncomms8019",
         files: Files::Kept(include_str!("data/kavosi_2015_themis_magnetopause_kh.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "khv-field-aligned-currents-hwang",
+        folder: "Literature/Earth",
+        name: "Magnetopause Kelvin-Helmholtz vortices with ionospheric field-aligned currents, Cluster and MMS 2001-2017 (Hwang et al. 2022)",
+        about: "10 Kelvin-Helmholtz vortex events at the magnetopause flanks, seen by Cluster (2001, 2006) or MMS (2015-2017) while FAST or the ground magnetometer arrays (gMAG) saw the ionospheric response. Each event is a moment, the approximate time the table gives (to the minute, marked ~). Attributes: `flank` is dusk or dawn (5 each); `spacecraft` is Cluster or MMS; `fac_direction` is the sense of the field-aligned current, upward at dusk and downward at dawn, as for region-1 currents; `insitu_j_na_m2` is the range of the vortex-induced current density at the spacecraft (J parallel, or Jz, nA/m2); `fast_j_na_m2` is the current density FAST saw (nA/m2, with the total current in MA), for the Cluster events; `gmag_fac_a` is the field-aligned current from the gMAG spherical elementary currents (A), for the MMS events. Ranges are kept as text. Rows are in the table's order (dusk and dawn side by side), so they are not in date order. Converted once from Table 3.",
+        credit: "Hwang, Weygand, Sibeck, Burch, Goldstein, Escoubet, Choi, Dokgo, Giles, Pollock, Gershman, Russell, Strangeway and Torbert (2022), Kelvin-Helmholtz Vortices as an Interplay of Magnetosphere-Ionosphere Coupling, Frontiers in Astronomy and Space Sciences 9, 895514, https://doi.org/10.3389/fspas.2022.895514, licence CC-BY-4.0 (Table 3).",
+        url: "https://doi.org/10.3389/fspas.2022.895514",
+        files: Files::Kept(include_str!("data/hwang_2022_khv_fac.csv")),
         read: kept_table,
         part: "",
     },
@@ -5774,6 +5785,30 @@ mod tests {
         );
         let tidied = starting_at(&events, "2012-02-03T19:15:00Z");
         assert_eq!(tidied.attributes["probes"], json!("A,D,E"), "written A,ED");
+    }
+
+    #[test]
+    fn the_kelvin_helmholtz_vortices_are_table_3() {
+        let events = kept_table(include_str!("data/hwang_2022_khv_fac.csv"), "").unwrap();
+        assert_eq!(events.len(), 10);
+        assert!(events.iter().all(|event| event.start == event.stop));
+        let count = |key: &str, value: &str| {
+            events
+                .iter()
+                .filter(|event| event.attributes[key] == json!(value))
+                .count()
+        };
+        assert_eq!([count("flank", "dusk"), count("flank", "dawn")], [5, 5]);
+        assert_eq!(count("spacecraft", "Cluster"), 2);
+        let first = starting_at(&events, "2001-11-20T12:43:00Z");
+        assert_eq!(first.attributes["spacecraft"], json!("Cluster"));
+        assert_eq!(first.attributes["fac_direction"], json!("upward"));
+        let mms = starting_at(&events, "2015-10-01T18:00:00Z");
+        assert_eq!(
+            mms.attributes["gmag_fac_a"],
+            json!("16000-32000"),
+            "a range stays text"
+        );
     }
 
     #[test]
