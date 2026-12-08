@@ -41,6 +41,12 @@ use crate::room::{Author, RoomError};
 use crate::ws;
 
 const FETCH_TIMEOUT: Duration = Duration::from_secs(120);
+/// How long a host has to take the connection: one that does not is down, and a run moves on
+/// rather than wait out `FETCH_TIMEOUT` on it.
+pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+/// Where downloaded files are kept with their version, under the rooms' folder, so the next
+/// run asks whether they changed instead of downloading them again.
+const CACHE_FOLDER: &str = "relay-cache";
 const MAX_REDIRECTS: usize = 5;
 /// The other host a provider's host may redirect to: a data repository serving its files
 /// from its own storage, as Recherche Data Gouv sends ONERA's to an S3 bucket.
@@ -78,6 +84,16 @@ pub struct Fetched {
     pub events: Result<Vec<EventRecord>, String>,
 }
 
+/// What a run gives the provider to read its lists with.
+pub struct Ask<'a> {
+    pub http: &'a reqwest::Client,
+    pub settings: &'a serde_json::Value,
+    /// When each list, by key, was last written to its catalogue (see [`Provider::fetch`]).
+    pub refreshed: &'a HashMap<String, Timestamp>,
+    /// Where downloads may be kept between runs (see [`patient::fetch_kept`]).
+    pub cache: &'a std::path::Path,
+}
+
 #[async_trait]
 pub trait Provider: Send + Sync {
     /// Lower-case, the middle part of its catalogues' ids: "donki".
@@ -107,6 +123,24 @@ pub trait Provider: Send + Sync {
         settings: &serde_json::Value,
         refreshed: &HashMap<String, Timestamp>,
     ) -> Result<Vec<Fetched>, String>;
+    /// Hands each list to `out` as soon as it is read, so the run writes it without waiting
+    /// for slower ones; stops when `out` is closed. By default, [`fetch`](Self::fetch) them
+    /// all, then hand them over.
+    async fn fetch_each(
+        &self,
+        ask: Ask<'_>,
+        out: tokio::sync::mpsc::Sender<Fetched>,
+    ) -> Result<(), String> {
+        // simplify: every list is held at once, as `fetch` returns them all (AMDA: ~300k
+        // events, ~150 MB at peak); a provider overrides this to hand them over one by one,
+        // as the literature does, when that grows or one slow source holds the others back.
+        for list in self.fetch(ask.http, ask.settings, ask.refreshed).await? {
+            if out.send(list).await.is_err() {
+                break;
+            }
+        }
+        Ok(())
+    }
     /// An event the provider no longer lists that stays anyway (it fell outside the window
     /// the provider fetches).
     fn keep(&self, _event: &EventRecord) -> bool {
@@ -161,6 +195,7 @@ pub fn http_client() -> Result<reqwest::Client, reqwest::Error> {
         .use_native_tls()
         .user_agent(user_agent())
         .timeout(FETCH_TIMEOUT)
+        .connect_timeout(CONNECT_TIMEOUT)
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
             if follows(attempt.url(), attempt.previous()) {
                 attempt.follow()
@@ -333,47 +368,74 @@ async fn refresh(
 ) -> Result<RunReport, RelayError> {
     let settings = serde_json::from_str(&settings)?;
     let refreshed = refreshed_lists(&state, provider.id()).await?;
-    let fetched = provider
-        .fetch(&state.http, &settings, &refreshed)
-        .await
-        .map_err(RelayError::Fetch)?;
-    if fetched.is_empty() {
+    let cache = state.rooms.update_dir().join(CACHE_FOLDER);
+    let ask = Ask {
+        http: &state.http,
+        settings: &settings,
+        refreshed: &refreshed,
+        cache: &cache,
+    };
+    let (send, mut arriving) = tokio::sync::mpsc::channel(1);
+    let writing = async {
+        let mut written = Written::default();
+        while let Some(list) = arriving.recv().await {
+            written.add(&state, &provider, list).await?;
+        }
+        Ok::<_, RelayError>(written)
+    };
+    let (fetched, written) = tokio::join!(provider.fetch_each(ask, send), writing);
+    let written = written?;
+    fetched.map_err(RelayError::Fetch)?;
+    if written.catalogues == 0 {
         return Err(RelayError::Empty);
     }
-    let catalogues = fetched.len();
-    let mut rooms = Vec::new();
-    let mut counts = Counts::default();
-    let mut unreadable = Vec::new();
-    // simplify: every list is held at once, as `fetch` returns them all (AMDA: ~300k events,
-    // ~150 MB at peak); write list by list as fetched if that grows.
-    for mut list in fetched {
+    let unpublished = store::unpublish_others(&state.pool, provider.id(), &written.rooms).await?;
+    Ok(RunReport {
+        catalogues: written.catalogues,
+        counts: written.counts,
+        unpublished,
+        unreadable: written.unreadable,
+    })
+}
+
+/// What a run has written so far, list by list as the provider hands them over.
+#[derive(Default)]
+struct Written {
+    catalogues: usize,
+    counts: Counts,
+    rooms: Vec<String>,
+    unreadable: Vec<String>,
+}
+
+impl Written {
+    async fn add(
+        &mut self,
+        state: &AppState,
+        provider: &Arc<dyn Provider>,
+        mut list: Fetched,
+    ) -> Result<(), RelayError> {
+        self.catalogues += 1;
         let room = match public_id(&format!("{}.{}", provider.id(), list.key)) {
             Ok(room) => room,
             Err(error) => {
-                unreadable.push(format!("{}: {error}", list.name));
-                continue;
+                self.unreadable.push(format!("{}: {error}", list.name));
+                return Ok(());
             }
         };
         match std::mem::replace(&mut list.events, Ok(Vec::new())) {
-            Ok(events) => match relay_list(&state, &provider, &room, &list, events).await? {
-                Some(written) => counts += written,
-                None => unreadable.push(format!(
+            Ok(events) => match relay_list(state, provider, &room, &list, events).await? {
+                Some(written) => self.counts += written,
+                None => self.unreadable.push(format!(
                     "{}: {} sent no events; the catalogue keeps those it holds",
                     list.name,
                     provider.source()
                 )),
             },
-            Err(error) => unreadable.push(format!("{}: {error}", list.name)),
+            Err(error) => self.unreadable.push(format!("{}: {error}", list.name)),
         }
-        rooms.push(room);
+        self.rooms.push(room);
+        Ok(())
     }
-    let unpublished = store::unpublish_others(&state.pool, provider.id(), &rooms).await?;
-    Ok(RunReport {
-        catalogues,
-        counts,
-        unpublished,
-        unreadable,
-    })
 }
 
 /// When each of the provider's catalogues was last refreshed, by list key.

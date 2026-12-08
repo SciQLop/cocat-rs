@@ -43,13 +43,17 @@ type Answer = Arc<Mutex<Result<Vec<Fetched>, String>>>;
 type Asked = Arc<Mutex<Option<HashMap<String, Timestamp>>>>;
 
 /// Answers whatever the test put in `answer`; with `gate`, says it started and waits to be
-/// let go before answering.
+/// let go before answering; with `between`, does so after handing over its first list.
 struct Fake {
     answer: Answer,
     asked: Asked,
-    gate: Option<(Arc<Notify>, Arc<Notify>)>,
+    gate: Gate,
+    between: Gate,
     built: Built,
 }
+
+/// Says the provider got there, and waits to be let go.
+type Gate = Option<(Arc<Notify>, Arc<Notify>)>;
 
 /// The fingerprint of what the fake provider has built in.
 type Built = Arc<Mutex<Option<String>>>;
@@ -89,6 +93,24 @@ impl Provider for Fake {
         }
         answer
     }
+
+    async fn fetch_each(
+        &self,
+        ask: relay::Ask<'_>,
+        out: tokio::sync::mpsc::Sender<Fetched>,
+    ) -> Result<(), String> {
+        let lists = self.fetch(ask.http, ask.settings, ask.refreshed).await?;
+        for (n, list) in lists.into_iter().enumerate() {
+            if let (1, Some((started, release))) = (n, &self.between) {
+                started.notify_one();
+                release.notified().await;
+            }
+            if out.send(list).await.is_err() {
+                break;
+            }
+        }
+        Ok(())
+    }
 }
 
 struct World {
@@ -107,7 +129,11 @@ impl World {
         Self::with_gate(None).await
     }
 
-    async fn with_gate(gate: Option<(Arc<Notify>, Arc<Notify>)>) -> Self {
+    async fn with_gate(gate: Gate) -> Self {
+        Self::with_gates(gate, None).await
+    }
+
+    async fn with_gates(gate: Gate, between: Gate) -> Self {
         let dir = TempDir::new().unwrap();
         let update_dir = dir.path().join("rooms");
         fs::create_dir_all(&update_dir).unwrap();
@@ -119,6 +145,7 @@ impl World {
             answer: answer.clone(),
             asked: asked.clone(),
             gate,
+            between,
             built: built.clone(),
         };
         let state = AppState {
@@ -937,4 +964,33 @@ async fn an_empty_list_never_empties_a_catalogue_that_held_events() {
     );
     assert_eq!(world.listed(SHOCKS, "cat-shocks").await, ["e1", "e2"]);
     assert_eq!(world.versions(SHOCKS).await, before);
+}
+
+#[tokio::test]
+async fn a_list_read_early_is_published_while_the_provider_still_reads_the_others() {
+    let (started, release) = (Arc::new(Notify::new()), Arc::new(Notify::new()));
+    let world = World::with_gates(None, Some((started.clone(), release.clone()))).await;
+    let state = world.state.clone();
+    let run = tokio::spawn(async move { relay::run(&state, "fake").await });
+    tokio::time::timeout(Duration::from_secs(10), started.notified())
+        .await
+        .expect("the provider never handed over its first list");
+
+    let early = tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            let index = world.index(world.reader).await;
+            if let Some(row) = index.iter().find(|row| row["id"] == SHOCKS) {
+                break row.clone();
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the first list waited for the others");
+
+    assert_eq!(early["count"], 2);
+    release.notify_one();
+    let report = run.await.unwrap().unwrap();
+    assert_eq!(report.catalogues, 2);
+    assert_eq!(world.row(STORMS).await["count"], 1);
 }

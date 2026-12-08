@@ -7,6 +7,7 @@
 //! A crossing (a single time) is an event whose start and stop are equal.
 
 use std::collections::HashMap;
+use std::path::Path;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -3973,9 +3974,19 @@ fn events(list: &List, texts: &[String]) -> Result<Vec<EventRecord>, String> {
     Ok(events)
 }
 
-async fn download(http: &reqwest::Client, url: &str) -> Result<String, String> {
+/// What the lists are downloaded with: the client, and where files are kept between runs,
+/// when a run gives a place.
+struct Web<'a> {
+    http: &'a reqwest::Client,
+    cache: Option<&'a Path>,
+}
+
+async fn download(web: &Web<'_>, url: &str) -> Result<String, String> {
+    let bytes = match web.cache {
+        Some(cache) => super::patient::fetch_kept(web.http, url, BUSY_PAUSE, cache).await?,
+        None => super::patient::fetch(web.http, url, BUSY_PAUSE).await?,
+    };
     // Lenient: some headers carry a name in another encoding (Wang's list at CDAWeb).
-    let bytes = super::patient::fetch(http, url, BUSY_PAUSE).await?;
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
@@ -4003,7 +4014,7 @@ fn linked_pages(index: &str, html: &str, pattern: &str) -> Result<Vec<String>, S
 
 /// The list's files; a file several lists share (SHARP's) is downloaded once a run.
 async fn texts(
-    http: &reqwest::Client,
+    web: &Web<'_>,
     files: &Files,
     downloaded: &mut HashMap<&'static str, Result<String, String>>,
 ) -> Result<Vec<String>, String> {
@@ -4011,22 +4022,22 @@ async fn texts(
         Files::Kept(text) => Ok(vec![(*text).to_owned()]),
         Files::Linked { index, pattern } => {
             let mut texts = Vec::new();
-            for url in linked_pages(index, &download(http, index).await?, pattern)? {
-                texts.push(download(http, &url).await?);
+            for url in linked_pages(index, &download(web, index).await?, pattern)? {
+                texts.push(download(web, &url).await?);
             }
             Ok(texts)
         }
         Files::Mirrored { urls, answered } => {
-            mirrored(http, urls, *answered).await.map(|text| vec![text])
+            mirrored(web, urls, *answered).await.map(|text| vec![text])
         }
-        Files::Remote(urls) => remote(http, urls, downloaded).await,
+        Files::Remote(urls) => remote(web, urls, downloaded).await,
         Files::Together(urls) => {
-            let texts = remote(http, urls, downloaded).await?;
+            let texts = remote(web, urls, downloaded).await?;
             Ok(vec![texts.join(FILE_BREAK)])
         }
         Files::Posted { url, form } => {
             if !downloaded.contains_key(url) {
-                downloaded.insert(url, posted(http, url, form).await);
+                downloaded.insert(url, posted(web.http, url, form).await);
             }
             Ok(vec![downloaded[url].clone()?])
         }
@@ -4044,14 +4055,14 @@ async fn posted(
 
 /// Each of `urls`, downloaded once per run however many lists read it.
 async fn remote(
-    http: &reqwest::Client,
+    web: &Web<'_>,
     urls: &[&'static str],
     downloaded: &mut HashMap<&'static str, Result<String, String>>,
 ) -> Result<Vec<String>, String> {
     let mut texts = Vec::with_capacity(urls.len());
     for url in urls {
         if !downloaded.contains_key(url) {
-            downloaded.insert(url, download(http, url).await);
+            downloaded.insert(url, download(web, url).await);
         }
         texts.push(downloaded[url].clone()?);
     }
@@ -4061,7 +4072,7 @@ async fn remote(
 /// The first answer from `urls` that `answered` accepts, trying them all again after a pause
 /// when none does; the last round's failures when none ever does.
 async fn mirrored(
-    http: &reqwest::Client,
+    web: &Web<'_>,
     urls: &[&str],
     answered: fn(&str) -> Result<(), String>,
 ) -> Result<String, String> {
@@ -4072,7 +4083,7 @@ async fn mirrored(
         }
         failures.clear();
         for url in urls {
-            match download(http, url).await {
+            match download(web, url).await {
                 Ok(text) => match answered(&text) {
                     Ok(()) => return Ok(text),
                     Err(error) => failures.push(format!("{url}: {error}")),
@@ -4082,6 +4093,38 @@ async fn mirrored(
         }
     }
     Err(failures.join("; "))
+}
+
+/// One list read from its files.
+async fn read(
+    web: &Web<'_>,
+    list: &List,
+    downloaded: &mut HashMap<&'static str, Result<String, String>>,
+) -> Fetched {
+    let events = match texts(web, &list.files, downloaded).await {
+        Ok(texts) => events(list, &texts),
+        Err(error) => Err(error),
+    };
+    fetched(list, events)
+}
+
+/// The order a run reads the lists in: the tables built into the server first, as they need
+/// no network, so a deploy publishes a new or corrected one within seconds; within each kind,
+/// a list never written to its catalogue (new) before those refreshed before.
+// simplify: a remote list whose definition changed but whose key did not is read in its
+// usual place; per-list fingerprints would put it first.
+// simplify: a host found down is tried again for each of its files, CONNECT_TIMEOUT each
+// (CDAWeb, ~19 files: ~5 min); a run-wide list of dead hosts would skip them.
+fn in_run_order<'a>(
+    lists: impl Iterator<Item = &'a List>,
+    refreshed: &HashMap<String, Timestamp>,
+) -> Vec<&'a List> {
+    let mut ordered: Vec<&List> = lists.collect();
+    ordered.sort_by_key(|list| {
+        let remote = !matches!(list.files, Files::Kept(_));
+        (remote, refreshed.contains_key(list.key))
+    });
+    ordered
 }
 
 /// What the lists are, as built: their descriptions, where their files are, and the kept
@@ -4139,18 +4182,37 @@ impl Provider for Literature {
         &self,
         http: &reqwest::Client,
         _settings: &Value,
-        _refreshed: &HashMap<String, Timestamp>,
+        refreshed: &HashMap<String, Timestamp>,
     ) -> Result<Vec<Fetched>, String> {
-        let mut fetched_lists = Vec::new();
+        let web = Web { http, cache: None };
         let mut downloaded = HashMap::new();
-        for list in lists() {
-            let events = match texts(http, &list.files, &mut downloaded).await {
-                Ok(texts) => events(list, &texts),
-                Err(error) => Err(error),
-            };
-            fetched_lists.push(fetched(list, events));
+        let mut fetched_lists = Vec::new();
+        for list in in_run_order(lists(), refreshed) {
+            fetched_lists.push(read(&web, list, &mut downloaded).await);
         }
         Ok(fetched_lists)
+    }
+
+    async fn fetch_each(
+        &self,
+        ask: super::Ask<'_>,
+        out: tokio::sync::mpsc::Sender<Fetched>,
+    ) -> Result<(), String> {
+        let web = Web {
+            http: ask.http,
+            cache: Some(ask.cache),
+        };
+        let mut downloaded = HashMap::new();
+        for list in in_run_order(lists(), ask.refreshed) {
+            if out
+                .send(read(&web, list, &mut downloaded).await)
+                .await
+                .is_err()
+            {
+                break;
+            }
+        }
+        Ok(())
     }
 }
 
@@ -4578,9 +4640,13 @@ mod tests {
             form: &[("export", "CSV")],
         };
         let (http, mut downloaded) = (reqwest::Client::new(), HashMap::new());
+        let web = Web {
+            http: &http,
+            cache: None,
+        };
 
-        let first = texts(&http, &files, &mut downloaded).await.unwrap();
-        let second = texts(&http, &files, &mut downloaded).await.unwrap();
+        let first = texts(&web, &files, &mut downloaded).await.unwrap();
+        let second = texts(&web, &files, &mut downloaded).await.unwrap();
 
         assert_eq!(first, [r#"[("export", "CSV")]"#]);
         assert_eq!(first, second);
@@ -4694,6 +4760,42 @@ mod tests {
         assert_eq!(fingerprint(&LISTS), built);
         lists[0].files = Files::Kept("start,stop\n");
         assert_ne!(fingerprint(&lists), built);
+    }
+
+    #[test]
+    fn the_built_in_tables_are_read_first_and_new_lists_before_refreshed_ones() {
+        let kept = |list: &List| matches!(list.files, Files::Kept(_));
+        let (old_kept, new_kept) = (
+            LISTS.iter().find(|list| kept(list)).unwrap(),
+            LISTS.iter().rfind(|list| kept(list)).unwrap(),
+        );
+        let (old_remote, new_remote) = (
+            LISTS.iter().find(|list| !kept(list)).unwrap(),
+            LISTS.iter().rfind(|list| !kept(list)).unwrap(),
+        );
+        let refreshed: HashMap<String, Timestamp> = [old_kept, old_remote]
+            .iter()
+            .map(|list| (list.key.to_owned(), at("2026-12-01T00:00:00Z")))
+            .collect();
+
+        let order: Vec<&List> = in_run_order(lists(), &refreshed);
+
+        let place = |list: &List| order.iter().position(|seen| seen.key == list.key).unwrap();
+        assert_eq!(order.len(), lists().count());
+        assert!(
+            place(new_kept) < place(old_kept),
+            "a new table before a known one"
+        );
+        assert!(
+            place(old_kept) < place(new_remote),
+            "built-in tables need no network"
+        );
+        assert!(
+            place(new_remote) < place(old_remote),
+            "a new source before the known ones"
+        );
+        let first_remote = order.iter().position(|list| !kept(list)).unwrap();
+        assert!(order[first_remote..].iter().all(|list| !kept(list)));
     }
 
     #[test]

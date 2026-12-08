@@ -1,10 +1,15 @@
 //! Downloading from a provider that limits how fast it is asked, or drops a connection now
 //! and then: a passing failure waits and asks again, so one bad minute does not fail a run.
+//! A host that refuses or never answers the connection is down, not busy, and is not asked
+//! again. A file kept with its version is downloaded again only when the source has changed it.
 
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use reqwest::StatusCode;
-use reqwest::header::RETRY_AFTER;
+use reqwest::header::{ETAG, IF_MODIFIED_SINCE, IF_NONE_MATCH, LAST_MODIFIED, RETRY_AFTER};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 /// How many times a request is sent before a passing failure fails the run.
 const ATTEMPTS: u32 = 6;
@@ -15,20 +20,88 @@ const MAX_WAIT: Duration = Duration::from_secs(300);
 /// bound on what a misbehaving provider can make the server hold.
 const MAX_BODY: usize = 512 * 1024 * 1024;
 
-/// What one try gave: the answer (body or a lasting refusal), or a passing failure.
+/// What one try gave: the answer (or a lasting refusal), or a passing failure.
 enum Try {
-    Done(Result<Vec<u8>, String>),
+    Done(Result<Answer, String>),
     Again {
         error: String,
         wait: Option<Duration>,
     },
 }
 
-/// The body at `url`. A 429, a 5xx or a broken connection is asked again after the server's
-/// `Retry-After`, else after `pause` doubled each time; any other refusal fails at once.
-pub async fn fetch(http: &reqwest::Client, url: &str, pause: Duration) -> Result<Vec<u8>, String> {
-    ask(|| http.get(url), pause, MAX_BODY).await
+/// What the source sent: the file with its version, or word that the version asked about is
+/// still the one it serves (304).
+#[derive(Debug)]
+enum Answer {
+    File { body: Vec<u8>, version: Version },
+    Unchanged,
 }
+
+/// What names a file's version at its source, for the next request to ask whether it changed.
+#[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
+struct Version {
+    etag: Option<String>,
+    last_modified: Option<String>,
+}
+
+impl Version {
+    fn of(response: &reqwest::Response) -> Self {
+        let header = |name| {
+            let value = response.headers().get(name)?.to_str().ok()?;
+            Some(value.to_owned())
+        };
+        Self {
+            etag: header(ETAG),
+            last_modified: header(LAST_MODIFIED),
+        }
+    }
+
+    fn is_known(&self) -> bool {
+        self.etag.is_some() || self.last_modified.is_some()
+    }
+
+    fn ask_if_changed(&self, request: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+        match (&self.etag, &self.last_modified) {
+            (Some(etag), _) => request.header(IF_NONE_MATCH, etag),
+            (None, Some(date)) => request.header(IF_MODIFIED_SINCE, date),
+            (None, None) => request,
+        }
+    }
+}
+
+/// The body at `url`. A 429, a 5xx or a connection broken mid-answer is asked again after the
+/// server's `Retry-After`, else after `pause` doubled each time; any other refusal, and a
+/// connection the host refuses or never answers, fails at once.
+pub async fn fetch(http: &reqwest::Client, url: &str, pause: Duration) -> Result<Vec<u8>, String> {
+    file(ask(|| http.get(url), pause, MAX_BODY).await?)
+}
+
+/// The body at `url`, asked for as [`fetch`] does, and kept in `cache` with its version: the
+/// next call asks the source whether it changed, and reads an unchanged file from the cache.
+/// The cache is a convenience: one that cannot be read or written means a whole download.
+pub async fn fetch_kept(
+    http: &reqwest::Client,
+    url: &str,
+    pause: Duration,
+    cache: &Path,
+) -> Result<Vec<u8>, String> {
+    let kept = Kept::of(cache, url);
+    let known = kept.read().await;
+    let request = || match &known {
+        Some((version, _)) => version.ask_if_changed(http.get(url)),
+        None => http.get(url),
+    };
+    match (ask(request, pause, MAX_BODY).await?, known) {
+        (Answer::Unchanged, Some((_, body))) => Ok(body),
+        (Answer::File { body, version }, _) => {
+            kept.write(&version, &body).await;
+            Ok(body)
+        }
+        (Answer::Unchanged, None) => Err(UNASKED_304.to_owned()),
+    }
+}
+
+const UNASKED_304: &str = "the source answered 304 Not Modified to a request that asked nothing";
 
 /// The answer to `form` posted to `url`, for a site that hands its table out only through a
 /// form's button; asked again as [`fetch`] is.
@@ -38,15 +111,67 @@ pub async fn post_form(
     form: &[(&str, &str)],
     pause: Duration,
 ) -> Result<Vec<u8>, String> {
-    ask(|| http.post(url).form(form), pause, MAX_BODY).await
+    file(ask(|| http.post(url).form(form), pause, MAX_BODY).await?)
 }
 
-/// The body of the request `build` makes, built again for each try.
+fn file(answer: Answer) -> Result<Vec<u8>, String> {
+    match answer {
+        Answer::File { body, .. } => Ok(body),
+        Answer::Unchanged => Err(UNASKED_304.to_owned()),
+    }
+}
+
+/// One URL's file in the cache, named by the URL's hash, beside its version.
+struct Kept {
+    body: PathBuf,
+    version: PathBuf,
+}
+
+impl Kept {
+    fn of(cache: &Path, url: &str) -> Self {
+        let name = format!("{:x}", Sha256::digest(url.as_bytes()));
+        Self {
+            body: cache.join(&name),
+            version: cache.join(format!("{name}.json")),
+        }
+    }
+
+    async fn read(&self) -> Option<(Version, Vec<u8>)> {
+        let version = tokio::fs::read(&self.version).await.ok()?;
+        let version: Version = serde_json::from_slice(&version).ok()?;
+        let body = tokio::fs::read(&self.body).await.ok()?;
+        version.is_known().then_some((version, body))
+    }
+
+    /// Keeps the file when the source names its version, else forgets the old one, so a stale
+    /// copy never stands for a file that changed. The version is written last: one on disk
+    /// always has its whole body beside it.
+    async fn write(&self, version: &Version, body: &[u8]) {
+        let _ = tokio::fs::remove_file(&self.version).await;
+        if !version.is_known() {
+            let _ = tokio::fs::remove_file(&self.body).await;
+            return;
+        }
+        let written = async {
+            if let Some(cache) = self.body.parent() {
+                tokio::fs::create_dir_all(cache).await?;
+            }
+            tokio::fs::write(&self.body, body).await?;
+            let version = serde_json::to_vec(version).map_err(std::io::Error::other)?;
+            tokio::fs::write(&self.version, version).await
+        };
+        if let Err(error) = written.await {
+            tracing::warn!(%error, path = %self.body.display(), "a downloaded file was not kept");
+        }
+    }
+}
+
+/// The answer to the request `build` makes, built again for each try.
 async fn ask(
     build: impl Fn() -> reqwest::RequestBuilder,
     pause: Duration,
     limit: usize,
-) -> Result<Vec<u8>, String> {
+) -> Result<Answer, String> {
     let mut pause = pause;
     let mut last = String::new();
     for _ in 0..ATTEMPTS {
@@ -70,20 +195,27 @@ fn wait(asked: Option<Duration>, pause: Duration) -> Duration {
 async fn attempt(request: reqwest::RequestBuilder, limit: usize) -> Try {
     let response = match request.send().await {
         Ok(response) => response,
+        Err(error) if error.is_connect() => return Try::Done(Err(super::fetch_error(error))),
         Err(error) => return again(super::fetch_error(error), None),
     };
     let status = response.status();
+    if status == StatusCode::NOT_MODIFIED {
+        return Try::Done(Ok(Answer::Unchanged));
+    }
     if status == StatusCode::TOO_MANY_REQUESTS || status.is_server_error() {
         let wait = retry_after(&response);
         return again(status.to_string(), wait);
     }
     match response.error_for_status() {
         Err(refused) => Try::Done(Err(super::fetch_error(refused))),
-        Ok(response) => read_within(response, limit).await,
+        Ok(response) => {
+            let version = Version::of(&response);
+            read_within(response, limit, version).await
+        }
     }
 }
 
-async fn read_within(mut response: reqwest::Response, limit: usize) -> Try {
+async fn read_within(mut response: reqwest::Response, limit: usize, version: Version) -> Try {
     let too_large = || Try::Done(Err(format!("the answer is larger than {limit} bytes")));
     if response
         .content_length()
@@ -96,7 +228,7 @@ async fn read_within(mut response: reqwest::Response, limit: usize) -> Try {
         match response.chunk().await {
             Ok(Some(chunk)) if body.len() + chunk.len() > limit => return too_large(),
             Ok(Some(chunk)) => body.extend_from_slice(&chunk),
-            Ok(None) => return Try::Done(Ok(body)),
+            Ok(None) => return Try::Done(Ok(Answer::File { body, version })),
             Err(error) => return again(super::fetch_error(error), None),
         }
     }
@@ -238,6 +370,80 @@ mod tests {
 
         assert_eq!(body.unwrap(), br#"[("export", "CSV")]"#);
         assert_eq!(asked.load(Ordering::SeqCst), 2);
+    }
+
+    /// A server whose file is `version`, answering 304 when asked for the version it has.
+    async fn versioned(version: Arc<std::sync::Mutex<&'static str>>) -> (String, Arc<AtomicU32>) {
+        let sent = Arc::new(AtomicU32::new(0));
+        let counted = sent.clone();
+        let app = Router::new().route(
+            "/",
+            get(move |headers: axum::http::HeaderMap| {
+                let (version, counted) = (version.clone(), counted.clone());
+                async move {
+                    let now = *version.lock().unwrap();
+                    let tag = format!("\"{now}\"");
+                    let asked = headers.get("if-none-match").and_then(|v| v.to_str().ok());
+                    if asked == Some(tag.as_str()) {
+                        return (StatusCode::NOT_MODIFIED, [("etag", tag)], String::new());
+                    }
+                    counted.fetch_add(1, Ordering::SeqCst);
+                    (StatusCode::OK, [("etag", tag)], now.to_owned())
+                }
+            }),
+        );
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        (url, sent)
+    }
+
+    #[tokio::test]
+    async fn an_unchanged_file_is_not_downloaded_again_and_a_changed_one_is() {
+        let version = Arc::new(std::sync::Mutex::new("v1"));
+        let (url, sent) = versioned(version.clone()).await;
+        let cache = tempfile::TempDir::new().unwrap();
+        let http = reqwest::Client::new();
+        let get = || fetch_kept(&http, &url, Duration::from_millis(1), cache.path());
+
+        assert_eq!(get().await.unwrap(), b"v1");
+        assert_eq!(get().await.unwrap(), b"v1", "the kept copy, on a 304");
+        assert_eq!(sent.load(Ordering::SeqCst), 1, "sent whole once");
+
+        *version.lock().unwrap() = "v2";
+        assert_eq!(get().await.unwrap(), b"v2");
+        assert_eq!(sent.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test]
+    async fn a_host_that_refuses_the_connection_is_not_asked_again() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        drop(listener);
+
+        let (http, long_pause) = (reqwest::Client::new(), Duration::from_secs(60));
+        let asked = fetch(&http, &url, long_pause);
+        let body = tokio::time::timeout(Duration::from_secs(10), asked)
+            .await
+            .expect("a refused connection was asked again after a pause");
+
+        assert!(body.is_err());
+    }
+
+    #[tokio::test]
+    async fn a_host_that_never_answers_the_connection_is_given_up_quickly() {
+        // TEST-NET-1 (RFC 5737): routed nowhere, so the connection is never answered.
+        let url = "http://192.0.2.1/";
+        let http = super::super::http_client().unwrap();
+
+        let asked = fetch(&http, url, Duration::from_secs(60));
+        let body = tokio::time::timeout(super::super::CONNECT_TIMEOUT * 2, asked)
+            .await
+            .expect(
+                "an unanswered connection was waited on past the connect limit, or asked again",
+            );
+
+        assert!(body.is_err());
     }
 
     #[tokio::test]
