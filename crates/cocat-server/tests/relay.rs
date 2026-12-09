@@ -14,7 +14,7 @@ use cocat_core::model::{self, EventRecord, Status};
 use cocat_core::time::Timestamp;
 use cocat_server::relay::schedule::Since;
 use cocat_server::relay::{self, Fetched, Provider, RelayError, store};
-use cocat_server::room::{Author, RoomManager};
+use cocat_server::room::{Author, RoomManager, StorageLimits};
 use cocat_server::{AppState, auth, db, links::Links, ratelimit::LoginLimit, ws};
 use futures_util::StreamExt;
 use serde_json::{Value, json};
@@ -964,6 +964,25 @@ async fn an_empty_list_never_empties_a_catalogue_that_held_events() {
     );
     assert_eq!(world.listed(SHOCKS, "cat-shocks").await, ["e1", "e2"]);
     assert_eq!(world.versions(SHOCKS).await, before);
+}
+
+#[tokio::test]
+async fn a_new_catalogue_whose_events_cannot_be_written_stays_out_of_the_index() {
+    let mut world = World::start().await;
+    let tiny = StorageLimits {
+        room: 1,
+        owner: 1,
+        file: 1,
+    };
+    world.state.rooms = RoomManager::new(world._dir.path().join("rooms"), None).with_storage(tiny);
+
+    let _ = world.run().await;
+
+    let index = world.index(world.reader).await;
+    assert!(
+        index.iter().all(|row| row["id"] != SHOCKS),
+        "an empty catalogue showed: {index:?}"
+    );
 }
 
 #[tokio::test]
