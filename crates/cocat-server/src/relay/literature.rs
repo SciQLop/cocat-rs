@@ -162,7 +162,7 @@ macro_rules! burkholder_others {
     };
 }
 
-static LISTS: [List; 164] = [
+static LISTS: [List; 165] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -1729,6 +1729,17 @@ static LISTS: [List; 164] = [
         credit: "Remya (2024), EMIC Wave Event List from Van Allen Probes, Zenodo, https://doi.org/10.5281/zenodo.14195258, licence CC-BY-4.0 (the author asks users to get in touch); see Remya et al. (2023), JGR Space Physics 128, https://doi.org/10.1029/2023JA031712.",
         url: "https://doi.org/10.5281/zenodo.14195258",
         files: Files::Kept(include_str!("data/remya_2024_rbsp_emic.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "van-allen-probes-era-storms-remya",
+        folder: "Literature/Earth",
+        name: "Geomagnetic storms, September 2012 to July 2019 (Remya et al. 2023)",
+        about: "The 144 geomagnetic storms of the Van Allen Probes era that Remya et al. (2023) used to sort EMIC waves by storm phase, found in Sym-H with the algorithm of Murphy et al. (2018). Each event is a moment: the time of the storm's Sym-H minimum, to the minute (the first is on 1 October 2012, the last on 14 May 2019). `sym_h_min_nt` is that minimum (nT), from -50 to -234 nT; 26 storms reach -100 nT or below. The file gives no onset or end of the storms. The EMIC waves of the same paper are the list beside this one. Converted once from Dataset S1 on Zenodo.",
+        credit: "Remya, Halford, Sibeck, Murphy and Fok (2023), List of geomagnetic storms for the period September 2012 - July, 2019, Zenodo, https://doi.org/10.5281/zenodo.8137913, licence CC-BY-4.0; see Remya et al. (2023), Understanding Quiet and Storm Time EMIC Waves - Van Allen Probes Results, JGR Space Physics 128, e2023JA031712, https://doi.org/10.1029/2023JA031712; storm algorithm of Murphy et al. (2018), Geophys. Res. Lett. 45, https://doi.org/10.1002/2017GL076674.",
+        url: "https://doi.org/10.5281/zenodo.8137913",
+        files: Files::Kept(include_str!("data/remya_2023_storms.csv")),
         read: kept_table,
         part: "",
     },
@@ -6003,6 +6014,21 @@ mod tests {
                 && event.attributes.get("energy_kev").and_then(Value::as_f64) == Some(92.2)
         });
         assert_eq!(c4_92.count(), 9);
+    }
+
+    #[test]
+    fn the_van_allen_probes_era_storms_are_dataset_s1() {
+        let events = kept_table(include_str!("data/remya_2023_storms.csv"), "").unwrap();
+        assert_eq!(events.len(), 144);
+        assert!(events.iter().all(|event| event.start == event.stop));
+        let sym_h = |event: &Item| event.attributes["sym_h_min_nt"].as_f64().unwrap();
+        assert!(
+            events
+                .iter()
+                .all(|event| (-234.0..=-50.0).contains(&sym_h(event)))
+        );
+        let st_patricks_day = starting_at(&events, "2015-03-17T22:47:00Z");
+        assert_eq!(sym_h(st_patricks_day), -234.0);
     }
 
     #[test]
