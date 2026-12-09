@@ -162,7 +162,23 @@ macro_rules! burkholder_others {
     };
 }
 
-static LISTS: [List; 165] = [
+const SWARM_EMIC: &str = "Pakhotin, Mann and Ozeke (2026), Swarm-EMIC Research Project - EMIC database, Zenodo, https://doi.org/10.5281/zenodo.19133914, licence CC-BY-4.0; a deliverable of the ESA Swarm-EMIC project, https://eo4society.esa.int/projects/swarm-emic/. Uses Swarm (ESA), CARISMA (Canadian Space Agency) and Van Allen Probes EMFISIS (NASA) data.";
+
+/// The description of a Swarm-EMIC list, for one spacecraft.
+macro_rules! swarm_emic_about {
+    ($spacecraft:literal, $years:literal, $count:literal, $no_lstar:literal) => {
+        concat!(
+            "The ", $count, " EMIC waves that the automated Pc1 wave finder of the ESA Swarm-EMIC project (VI3DLabs and University of Alberta) found in the 50 Hz magnetic field of Swarm ", $spacecraft, ", with its 16 Hz electric field and 2 Hz Langmuir probe density, ", $years, ". ",
+            "Each event starts at the file's begin time and lasts its `duration_s`. The file keeps begin and end to 8.64 s only (MATLAB datenums to 4 decimals), so a start is known to within about 4 s; the duration is exact. ",
+            "Attributes, as the dataset's description defines them: `f_ctr_hz`, the centre frequency, and `f_bw_hz`, the bandwidth (full width at half maximum); `ellipticity` (-1 left-hand circular, 0 linear, +1 right-hand circular); `p2p_min_nt`, `p2p_median_nt` and `p2p_max_nt`, the peak-to-peak amplitudes (nT); `b_min_ctr_nt`, the lowest field along the field line through the event centre, traced with IGRF (the description gives no unit; the values fit nT); `emic_band`, from the frequency against the gyrofrequencies there: above H+, below H+, below He+, below O+, or unknown when the tracing failed; the MLT (h), the McIlwain L (`lm_*`) and L* at the begin, centre and end; and the geographic and CGM latitude and longitude (deg) at the begin and end. ",
+            "Flags: `pc1_compressional` and `pc1_transverse`, Pc1 energy in the compressional or transverse field; `pc1_matched`, both within 0.5 Hz; `alfven_wave`, a free-travelling Alfven wave confirmed with the electric and magnetic fields; `carisma_conjugate`, Pc1 energy also at a conjugate CARISMA ground station; `vap_a` and `vap_b`, a conjunction with Van Allen Probe A or B: 0 none, 1 a conjunction, 2 Pc1 waves on both, 3 with matching frequencies. ",
+            "A value the file gives as NaN is left out; L* is missing for ", $no_lstar, " of the events. ",
+            "The waves of Swarm A, B and C are in lists beside this one. Read on each run from version 19133914 of the Zenodo dataset (March 2026), the version requested. The later version 9 (November 2026) adds an EMIC probability and a Swarm A/C flag, but writes its times with 5 significant digits, to 10 days, so they cannot place an event."
+        )
+    };
+}
+
+static LISTS: [List; 168] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -1744,6 +1760,71 @@ static LISTS: [List; 165] = [
         part: "",
     },
     List {
+        key: "swarm-a-emic-waves",
+        folder: "Literature/Earth/EMIC waves seen by Swarm (Swarm-EMIC)",
+        name: "EMIC waves, Swarm A, 2014-2024 (Swarm-EMIC, Pakhotin et al.)",
+        about: swarm_emic_about!("A", "2014 to 2024", "69,931", "82%"),
+        credit: SWARM_EMIC,
+        url: "https://doi.org/10.5281/zenodo.19133914",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2014SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2015SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2016SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2017SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2018SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2019SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2020SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2021SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2022SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2023SwA.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2024SwA.txt/content",
+        ]),
+        read: swarm_emic,
+        part: "",
+    },
+    List {
+        key: "swarm-b-emic-waves",
+        folder: "Literature/Earth/EMIC waves seen by Swarm (Swarm-EMIC)",
+        name: "EMIC waves, Swarm B, 2015-2021 (Swarm-EMIC, Pakhotin et al.)",
+        about: swarm_emic_about!("B", "2015 to 2021", "53,337", "75%"),
+        credit: SWARM_EMIC,
+        url: "https://doi.org/10.5281/zenodo.19133914",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2015SwB.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2016SwB.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2017SwB.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2018SwB.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2019SwB.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2020SwB.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2021SwB.txt/content",
+        ]),
+        read: swarm_emic,
+        part: "",
+    },
+    List {
+        key: "swarm-c-emic-waves",
+        folder: "Literature/Earth/EMIC waves seen by Swarm (Swarm-EMIC)",
+        name: "EMIC waves, Swarm C, 2014-2024 (Swarm-EMIC, Pakhotin et al.)",
+        about: swarm_emic_about!("C", "2014 to 2024", "73,163", "82%"),
+        credit: SWARM_EMIC,
+        url: "https://doi.org/10.5281/zenodo.19133914",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2014SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2015SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2016SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2017SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2018SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2019SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2020SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2021SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2022SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2023SwC.txt/content",
+            "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2024SwC.txt/content",
+        ]),
+        read: swarm_emic,
+        part: "",
+    },
+    List {
         key: "type-iii-wind-hfc",
         folder: "Literature/Sun/Type III radio bursts (HELIO HFC)",
         name: "Type III radio bursts, Wind/WAVES RAD2, 1996-2011 (HELIO HFC)",
@@ -3277,6 +3358,128 @@ fn slug(name: &str) -> String {
 /// A time in unix seconds, to the microsecond.
 fn unix_seconds(seconds: f64) -> Option<Timestamp> {
     Timestamp::from_unix_nanos((seconds * 1e6).round() as i64 * 1_000)
+}
+
+#[derive(Clone, Copy)]
+enum SwarmCell {
+    Number,
+    Band,
+    Flag,
+    Conjunction,
+}
+
+/// The columns of a Swarm-EMIC row after its begin and end, as its Zenodo description names
+/// them (the N x 35 layout with the confidence matrix).
+const SWARM_EMIC_COLUMNS: [(&str, SwarmCell); 33] = [
+    ("duration_s", SwarmCell::Number),
+    ("f_ctr_hz", SwarmCell::Number),
+    ("f_bw_hz", SwarmCell::Number),
+    ("ellipticity", SwarmCell::Number),
+    ("p2p_min_nt", SwarmCell::Number),
+    ("p2p_median_nt", SwarmCell::Number),
+    ("p2p_max_nt", SwarmCell::Number),
+    ("b_min_ctr_nt", SwarmCell::Number),
+    ("emic_band", SwarmCell::Band),
+    ("mlt_begin_h", SwarmCell::Number),
+    ("mlt_ctr_h", SwarmCell::Number),
+    ("mlt_end_h", SwarmCell::Number),
+    ("lm_begin", SwarmCell::Number),
+    ("lm_ctr", SwarmCell::Number),
+    ("lm_end", SwarmCell::Number),
+    ("lstar_begin", SwarmCell::Number),
+    ("lstar_ctr", SwarmCell::Number),
+    ("lstar_end", SwarmCell::Number),
+    ("geo_lat_begin_deg", SwarmCell::Number),
+    ("geo_lat_end_deg", SwarmCell::Number),
+    ("geo_lon_begin_deg", SwarmCell::Number),
+    ("geo_lon_end_deg", SwarmCell::Number),
+    ("cgm_lat_begin_deg", SwarmCell::Number),
+    ("cgm_lat_end_deg", SwarmCell::Number),
+    ("cgm_lon_begin_deg", SwarmCell::Number),
+    ("cgm_lon_end_deg", SwarmCell::Number),
+    ("pc1_compressional", SwarmCell::Flag),
+    ("pc1_transverse", SwarmCell::Flag),
+    ("pc1_matched", SwarmCell::Flag),
+    ("alfven_wave", SwarmCell::Flag),
+    ("carisma_conjugate", SwarmCell::Flag),
+    ("vap_a", SwarmCell::Conjunction),
+    ("vap_b", SwarmCell::Conjunction),
+];
+
+/// A Swarm-EMIC file: one wave per line, no header.
+fn swarm_emic(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    text.lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(swarm_emic_wave)
+        .collect()
+}
+
+/// The begin is a MATLAB datenum kept to 4 decimals (8.64 s), so the event lasts its
+/// `duration`, which the file gives to the millisecond, rather than running to the as
+/// coarsely rounded end.
+fn swarm_emic_wave(line: &str) -> Result<Item, String> {
+    let cells: Vec<&str> = line.split(',').map(str::trim).collect();
+    if cells.len() != SWARM_EMIC_COLUMNS.len() + 2 {
+        return Err(format!(
+            "a Swarm-EMIC row has {} columns, not 35: {line}",
+            cells.len()
+        ));
+    }
+    let begin: f64 = number(cells[0], "Swarm-EMIC begin")?;
+    let duration: f64 = number(cells[2], "Swarm-EMIC duration")?;
+    let start_millis = ((begin - MATLAB_UNIX_EPOCH_DAY) * 86_400_000.0).round() as i64;
+    let start = Timestamp::from_unix_millis(start_millis);
+    let stop = Timestamp::from_unix_millis(start_millis + (duration * 1000.0).round() as i64);
+    let (Some(start), Some(stop)) = (start, stop) else {
+        return Err(format!("bad Swarm-EMIC times: {line}"));
+    };
+    let mut attributes = Map::new();
+    for ((name, kind), cell) in SWARM_EMIC_COLUMNS.iter().zip(&cells[2..]) {
+        let number: f64 = number(cell, name)?;
+        if let Some(value) = swarm_emic_value(*kind, number) {
+            attributes.insert((*name).to_owned(), value?);
+        }
+    }
+    Ok(Item {
+        id: format!("{}|{}|{}", cells[0], cells[1], cells[3]),
+        start,
+        stop,
+        attributes,
+    })
+}
+
+/// MATLAB's datenum of 1970-01-01.
+const MATLAB_UNIX_EPOCH_DAY: f64 = 719_529.0;
+
+/// Nothing for a NaN; an error for a code the description does not define.
+fn swarm_emic_value(kind: SwarmCell, number: f64) -> Option<Result<Value, String>> {
+    if number.is_nan() {
+        return None;
+    }
+    let code = number as i64;
+    let undefined = || Err(format!("undefined Swarm-EMIC code {number}"));
+    if !matches!(kind, SwarmCell::Number) && number.fract() != 0.0 {
+        return Some(undefined());
+    }
+    Some(match kind {
+        SwarmCell::Number => Ok(Value::from(number)),
+        SwarmCell::Band => match code {
+            -1 => Ok(Value::from("unknown")),
+            0 => Ok(Value::from("above H+")),
+            1 => Ok(Value::from("below H+")),
+            2 => Ok(Value::from("below He+")),
+            3 => Ok(Value::from("below O+")),
+            _ => undefined(),
+        },
+        SwarmCell::Flag => match code {
+            0 | 1 => Ok(Value::Bool(code == 1)),
+            _ => undefined(),
+        },
+        SwarmCell::Conjunction => match code {
+            0..=3 => Ok(Value::from(code)),
+            _ => undefined(),
+        },
+    })
 }
 
 /// The SHARP database of shocks: `#` comment lines, the last of them naming the columns,
@@ -6029,6 +6232,73 @@ mod tests {
         );
         let st_patricks_day = starting_at(&events, "2015-03-17T22:47:00Z");
         assert_eq!(sym_h(st_patricks_day), -234.0);
+    }
+
+    const SWARM_EMIC: &str = "\
+735600.0127,735600.0129,15.359,0.78125,1.5625,-0.0056184,0.22674,0.38563,0.92371,396.5407,2,21.9453,21.929,21.9124,4.1469,4.2344,4.3229,4.3907,4.571,4.6113,-70.6497,-71.6134,-11.7786,-11.446,-61.47868712,-62.16335331,39.87571966,39.54592355,0,1,0,0,0,0,0
+735971.3353,735971.3355,16.639,0.19531,NaN,NaN,NaN,NaN,NaN,19775.115,3,15.3517,15.3533,15.355,1.1305,1.1421,1.1558,NaN,NaN,NaN,-15.6631,-16.714,107.6229,107.598,-29.09325034,-30.09665968,179.8950018,179.8192226,1,0,0,0,0,0,0
+736343.3291,736343.3293,17.919,0.78125,1.9531,0.018057,0.10363,0.88587,2.2945,NaN,-1,16.9813,16.9565,16.9343,NaN,NaN,182.8559,NaN,NaN,NaN,-71.5424,-70.4084,121.3049,121.7292,-86.6375287,-85.53416809,-179.2372646,-173.7856366,0,1,0,0,0,0,0
+736339.2415,736339.2432,148.47,1.1719,1.1719,-0.005957,0.029751,0.14956,3.302,843.6279,2,8.5518,8.4021,8.2856,4.3788,3.3008,2.604,NaN,NaN,3.8652,64.4814,55.0924,23.658,24.531,62.21397828,52.64816348,102.907661,100.3259581,1,1,1,0,0,3,0
+";
+
+    #[test]
+    fn a_swarm_emic_wave_starts_at_its_datenum_and_lasts_its_duration() {
+        let events = swarm_emic(SWARM_EMIC, "").unwrap();
+        assert_eq!(events.len(), 4);
+        let first = &events[0];
+        assert_eq!(first.start, at("2014-01-01T00:18:17.280Z"));
+        assert_eq!(first.stop, at("2014-01-01T00:18:32.639Z"));
+        assert_eq!(first.attributes["duration_s"], json!(15.359));
+        assert_eq!(first.attributes["f_ctr_hz"], json!(0.78125));
+        assert_eq!(first.attributes["emic_band"], json!("below He+"));
+        assert_eq!(first.attributes["lstar_ctr"], json!(4.571));
+        assert_eq!(first.attributes["cgm_lon_end_deg"], json!(39.54592355));
+        assert_eq!(first.attributes["pc1_compressional"], json!(false));
+        assert_eq!(first.attributes["pc1_transverse"], json!(true));
+        assert_eq!(first.attributes["vap_b"], json!(0));
+        assert_eq!(first.attributes.len(), 33);
+    }
+
+    #[test]
+    fn a_swarm_emic_wave_leaves_out_what_the_file_does_not_know() {
+        let events = swarm_emic(SWARM_EMIC, "").unwrap();
+        let nan_heavy = &events[1];
+        assert!(!nan_heavy.attributes.contains_key("f_bw_hz"));
+        assert!(!nan_heavy.attributes.contains_key("p2p_max_nt"));
+        assert!(!nan_heavy.attributes.contains_key("lstar_ctr"));
+        assert_eq!(nan_heavy.attributes["emic_band"], json!("below O+"));
+        assert_eq!(events[2].attributes["emic_band"], json!("unknown"));
+        assert!(!events[2].attributes.contains_key("b_min_ctr_nt"));
+        let flagged = &events[3].attributes;
+        assert_eq!(flagged["pc1_matched"], json!(true));
+        assert_eq!(flagged["alfven_wave"], json!(false));
+        assert_eq!(flagged["vap_a"], json!(3));
+    }
+
+    #[test]
+    fn a_swarm_emic_file_of_another_layout_is_refused() {
+        let v9 = "7.3597e+05,7.3597e+05,15.359,0.78125,1.5625,-0.018418,0.15414,0.57585,1.4473,1.9457,4.5599,0,5.5164,5.6159,5.719,17.607,18.69,19.846,NaN,NaN,NaN,79.709,80.656,30.557,32.061,76.552,77.331,123.09,125.98,0,1,0,0,0,0,0,0,0.50457,0.60583\n";
+        assert!(swarm_emic(v9, "").is_err());
+    }
+
+    #[test]
+    fn the_swarm_emic_lists_read_one_spacecraft_each() {
+        for (key, letter, years) in [
+            ("swarm-a-emic-waves", 'A', 11),
+            ("swarm-b-emic-waves", 'B', 7),
+            ("swarm-c-emic-waves", 'C', 11),
+        ] {
+            let list = LISTS.iter().find(|list| list.key == key).unwrap();
+            let Files::Remote(urls) = list.files else {
+                panic!("{key} is not remote");
+            };
+            assert_eq!(urls.len(), years, "{key}");
+            assert!(
+                urls.iter()
+                    .all(|url| url.contains(&format!("Sw{letter}.txt"))),
+                "{key}"
+            );
+        }
     }
 
     #[test]
