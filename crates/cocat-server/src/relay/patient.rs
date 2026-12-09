@@ -70,8 +70,9 @@ impl Version {
 }
 
 /// The body at `url`. A 429, a 5xx or a connection broken mid-answer is asked again after the
-/// server's `Retry-After`, else after `pause` doubled each time; any other refusal, and a
-/// connection the host refuses or never answers, fails at once.
+/// server's `Retry-After`, else after `pause` doubled each time; any other refusal, a
+/// connection the host refuses or never answers, and a redirect the client does not follow,
+/// fail at once.
 pub async fn fetch(http: &reqwest::Client, url: &str, pause: Duration) -> Result<Vec<u8>, String> {
     file(ask(|| http.get(url), pause, MAX_BODY).await?)
 }
@@ -195,7 +196,10 @@ fn wait(asked: Option<Duration>, pause: Duration) -> Duration {
 async fn attempt(request: reqwest::RequestBuilder, limit: usize) -> Try {
     let response = match request.send().await {
         Ok(response) => response,
-        Err(error) if error.is_connect() => return Try::Done(Err(super::fetch_error(error))),
+        // A refused redirect is the client's own rule, so asking again gets the same answer.
+        Err(error) if error.is_connect() || error.is_redirect() => {
+            return Try::Done(Err(super::fetch_error(error)));
+        }
         Err(error) => return again(super::fetch_error(error), None),
     };
     let status = response.status();
@@ -311,6 +315,40 @@ mod tests {
 
         assert_eq!(body.unwrap(), b"ok");
         assert_eq!(asked.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test]
+    async fn a_redirect_the_relay_refuses_fails_at_once() {
+        let asked = Arc::new(AtomicU32::new(0));
+        let seen = asked.clone();
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        // Same server, other host name: the relay only follows a redirect on the host asked.
+        let elsewhere = format!("http://localhost:{port}/file");
+        let app = Router::new().route(
+            "/",
+            get(move || {
+                seen.fetch_add(1, Ordering::SeqCst);
+                let elsewhere = elsewhere.clone();
+                async move { axum::response::Redirect::temporary(&elsewhere) }
+            }),
+        );
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let http = super::super::http_client().unwrap();
+
+        let body = fetch(
+            &http,
+            &format!("http://127.0.0.1:{port}/"),
+            Duration::from_millis(1),
+        )
+        .await;
+
+        assert!(body.unwrap_err().contains("redirect"));
+        assert_eq!(
+            asked.load(Ordering::SeqCst),
+            1,
+            "a refused redirect is asked again"
+        );
     }
 
     #[test]
