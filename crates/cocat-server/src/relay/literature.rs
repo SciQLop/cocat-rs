@@ -178,7 +178,22 @@ macro_rules! swarm_emic_about {
     };
 }
 
-static LISTS: [List; 168] = [
+const STORM_EMIC: &str = "Whitney Aegerter and Blum (2026), Storm-Time EMIC Waves using Multi-Mission Observations, Zenodo, https://doi.org/10.5281/zenodo.24181300, licence CC-BY-4.0 (study under review); see Whitney Aegerter and Blum (2026), Electromagnetic Ion Cyclotron Waves in the Initial Phase of Geomagnetic Storms, GRL 53, e2026GL123614, https://doi.org/10.1029/2026GL123614; storm list of Pedersen et al. (2024).";
+
+/// The description of a storm-time EMIC list, for one mission.
+macro_rules! storm_emic_about {
+    ($count:literal, $spacecraft:literal, $note:literal) => {
+        concat!(
+            "The ", $count, " EMIC waves that Whitney Aegerter and Blum found with an automated algorithm (after Bortnik et al. 2007) in the magnetic field of ", $spacecraft, ", during the 79 geomagnetic storms of September 2015 to October 2019 (from the storm list of Pedersen et al. 2024), when the Van Allen Probes, MMS, THEMIS and GOES all flew. Each storm is split into phases: the 6 hours before it (pre-storm), its initial phase when it has one, its main and its recovery phase. ",
+            "The dataset gives the spectral peaks of each wave. Each event here is one wave, from its first peak to its last, so its edges fall on the time steps of the spectra. ",
+            "Attributes: `spacecraft`; `wave_id`, as the file names the wave; `storm`, the storm's start date (2017-07-16 holds two storms, the second marked \"second storm\"); `phase`; `peaks`, the number of spectral peaks; the mean, lowest and highest peak frequency, `f_peak_mean_hz`, `f_peak_min_hz` and `f_peak_max_hz`; `f_cp_mean_hz`, the mean local proton gyrofrequency, which places the wave in its band; and at the first peak, the position in GSM (`x_gsm_re`, `y_gsm_re`, `z_gsm_re`, Earth radii), the dipole L (`l_dipole`) and the MLT (`mlt_h`). ",
+            $note,
+            "The study that uses all phases is under review. The GRL paper of the same authors (2026) analyses the initial phases of 23 of these storms; the dataset has initial phases for 24 (it adds 2016-07-24, and dates the paper's 2016-05-07 storm 2016-05-08), two of them without a wave. The waves of the other missions are in lists beside this one. Converted once from the Wave Text Files of the Zenodo dataset."
+        )
+    };
+}
+
+static LISTS: [List; 172] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -1822,6 +1837,54 @@ static LISTS: [List; 168] = [
             "https://zenodo.org/api/records/19133914/files/EMICdatabaseEB2024SwC.txt/content",
         ]),
         read: swarm_emic,
+        part: "",
+    },
+    List {
+        key: "storm-emic-goes-whitney-aegerter",
+        folder: "Literature/Earth/Storm-time EMIC waves, four missions (Whitney Aegerter and Blum)",
+        name: "Storm-time EMIC waves, GOES-15, 2015-2019 (Whitney Aegerter and Blum, under review)",
+        about: storm_emic_about!(
+            "2,521",
+            "GOES-15",
+            "The file gives the GOES-15 positions divided by an Earth radius once more (about 0.001 for 6.6 Earth radii); here they are multiplied back by 6371 km. "
+        ),
+        credit: STORM_EMIC,
+        url: "https://doi.org/10.5281/zenodo.24181300",
+        files: Files::Kept(include_str!("data/whitney_aegerter_2026_emic_goes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "storm-emic-mms-whitney-aegerter",
+        folder: "Literature/Earth/Storm-time EMIC waves, four missions (Whitney Aegerter and Blum)",
+        name: "Storm-time EMIC waves, MMS, 2015-2019 (Whitney Aegerter and Blum, under review)",
+        about: storm_emic_about!("6,032", "MMS 1 to 4", ""),
+        credit: STORM_EMIC,
+        url: "https://doi.org/10.5281/zenodo.24181300",
+        files: Files::Kept(include_str!("data/whitney_aegerter_2026_emic_mms.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "storm-emic-rbsp-whitney-aegerter",
+        folder: "Literature/Earth/Storm-time EMIC waves, four missions (Whitney Aegerter and Blum)",
+        name: "Storm-time EMIC waves, Van Allen Probes, 2015-2019 (Whitney Aegerter and Blum, under review)",
+        about: storm_emic_about!("883", "Van Allen Probes A and B", ""),
+        credit: STORM_EMIC,
+        url: "https://doi.org/10.5281/zenodo.24181300",
+        files: Files::Kept(include_str!("data/whitney_aegerter_2026_emic_rbsp.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "storm-emic-themis-whitney-aegerter",
+        folder: "Literature/Earth/Storm-time EMIC waves, four missions (Whitney Aegerter and Blum)",
+        name: "Storm-time EMIC waves, THEMIS, 2015-2019 (Whitney Aegerter and Blum, under review)",
+        about: storm_emic_about!("3,085", "THEMIS A, D and E", ""),
+        credit: STORM_EMIC,
+        url: "https://doi.org/10.5281/zenodo.24181300",
+        files: Files::Kept(include_str!("data/whitney_aegerter_2026_emic_themis.csv")),
+        read: kept_table,
         part: "",
     },
     List {
@@ -6299,6 +6362,60 @@ mod tests {
                 "{key}"
             );
         }
+    }
+
+    fn count_by<'a>(events: &'a [Item], key: &str) -> HashMap<&'a str, usize> {
+        let mut counts = HashMap::new();
+        for event in events {
+            let value = event.attributes.get(key).and_then(Value::as_str);
+            *counts.entry(value.unwrap_or("")).or_default() += 1;
+        }
+        counts
+    }
+
+    #[test]
+    fn the_storm_time_emic_waves_are_split_by_mission() {
+        let goes = include_str!("data/whitney_aegerter_2026_emic_goes.csv");
+        let mms = include_str!("data/whitney_aegerter_2026_emic_mms.csv");
+        let rbsp = include_str!("data/whitney_aegerter_2026_emic_rbsp.csv");
+        let themis = include_str!("data/whitney_aegerter_2026_emic_themis.csv");
+        let lists = [goes, mms, rbsp, themis].map(|text| kept_table(text, "").unwrap());
+        assert_eq!(lists.each_ref().map(Vec::len), [2521, 6032, 883, 3085]);
+        let all: Vec<Item> = lists.concat();
+        let phases = count_by(&all, "phase");
+        assert_eq!(
+            [
+                phases["pre-storm"],
+                phases["initial"],
+                phases["main"],
+                phases["recovery"]
+            ],
+            [1033, 597, 3239, 7652]
+        );
+        assert!(all.iter().all(|wave| wave.start < wave.stop));
+        let storms: std::collections::HashSet<_> = lists[0]
+            .iter()
+            .map(|wave| wave.attributes["storm"].as_str().unwrap())
+            .collect();
+        assert_eq!(storms.len(), 79, "the paper's 79 storms");
+    }
+
+    #[test]
+    fn the_goes_emic_waves_sit_at_geostationary_orbit() {
+        let goes =
+            kept_table(include_str!("data/whitney_aegerter_2026_emic_goes.csv"), "").unwrap();
+        let radius = |wave: &Item| {
+            ["x_gsm_re", "y_gsm_re", "z_gsm_re"]
+                .map(|key| wave.attributes[key].as_f64().unwrap().powi(2))
+                .iter()
+                .sum::<f64>()
+                .sqrt()
+        };
+        assert!(goes.iter().all(|wave| (6.5..6.7).contains(&radius(wave))));
+        let first = starting_at(&goes, "2015-09-07T08:15:03Z");
+        assert_eq!(first.stop, at("2015-09-07T08:21:16Z"));
+        assert_eq!(first.attributes["wave_id"], json!("GOES15-1"));
+        assert_eq!(first.attributes["peaks"].as_f64(), Some(6.0));
     }
 
     #[test]
