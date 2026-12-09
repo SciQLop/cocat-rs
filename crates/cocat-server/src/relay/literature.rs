@@ -27,6 +27,8 @@ const NAMESPACE: Uuid = Uuid::from_u128(0x9d4e2a71_3c58_4b0f_a6e1_52f7c8d3b194);
 const BUSY_PAUSE: Duration = Duration::from_secs(30);
 const MIRROR_ROUNDS: usize = 3;
 const MIRROR_PAUSE: Duration = Duration::from_secs(10);
+/// How much text an archive may unpack to: a guard against a damaged or hostile one.
+const MAX_UNZIPPED: usize = 512 * 1024 * 1024;
 const SHARP_FILE: &str = "https://sharp.fmi.fi/wp-content/All_shocks.csv";
 const CARRINGTON_FILE: &str = "https://cdaweb.gsfc.nasa.gov/pub/event_lists/carrington_event_1859_auroral_sightings/Great_Magnetic_Storm_of_1859_List_of_Auroral_Sightings.csv";
 
@@ -61,6 +63,12 @@ enum Files {
     Mirrored {
         urls: &'static [&'static str],
         answered: fn(&str) -> Result<(), String>,
+    },
+    /// The files inside one zip archive whose names fit `pattern` (see [`linked`]), each read
+    /// as a file of its own: a deposit that only comes zipped. Downloaded on each run.
+    Zipped {
+        url: &'static str,
+        pattern: &'static str,
     },
     /// Files that only make sense together: downloaded on each run, they reach `read` as one
     /// text, each after a [`FILE_BREAK`].
@@ -197,7 +205,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 179] = [
+static LISTS: [List; 180] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -1971,6 +1979,20 @@ static LISTS: [List; 179] = [
         part: "",
     },
     List {
+        key: "maven-magnetosheath-jets-du",
+        folder: "Literature/Mars",
+        name: "MAVEN magnetosheath jets, 2014-2025 (Du 2026)",
+        about: "91,965 magnetosheath jets of Mars seen by MAVEN from 10 October 2014 to 5 December 2025: 25,222 on the dayside and 66,743 on the nightside. A jet is a rise of the SWIA ion dynamic pressure (SWIA in magnetosheath mode) above twice its running mean over 601 s, between the nominal bow shock of Ramstad et al. (2017) and 1,000 km above the surface; peaks in the same rise are one jet, and every SWIA sample in it must pass the quality checks. Each event runs from the jet's start to its end, the outer edges of its peaks' half-excess boundaries; jets do not cross UTC midnight. Attributes: `event_id` (day and number in the day); `peak_time`, the peak with the largest ratio, not always the highest pressure; peak_npa and background_npa, the dynamic pressure and its running mean there (nPa), and their `ratio`; mso_x/y/z_rm, MAVEN's MSO position at the peak, in Mars radii (3,389.5 km); `side`, dayside when x >= 0; `distance_rm`, the distance from Mars' centre on the dayside or from the x axis on the nightside; and, for the 11,681 jets after January 2024 only, member_peak_count and the three quality checks (legacy_pass, native_pass, event_pass), blank in the earlier export rather than failed. Coverage is not continuous: 189 of the 4,023 days asked had no usable data and March-April 2022 was not processed, so a day without a jet is not a day without jets. The README also lists a combined table, coverage tables and a manifest; the archive holds only the monthly files. No paper is published with the database yet. Read on each run from the Zenodo archive.",
+        credit: "Du, K. (2026), Occurrence of Martian Magnetosheath Jets and Their Dependence on Upstream Solar-Wind Conditions (MAVEN magnetosheath jet database), Zenodo, https://doi.org/10.5281/zenodo.23453254, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.23453254",
+        files: Files::Zipped {
+            url: "https://zenodo.org/api/records/23453254/files/MAVEN_jet_database_20141001_20251205.zip/content",
+            pattern: "MAVEN_jet_database_*/monthly/jets_######.csv",
+        },
+        read: maven_jets,
+        part: "",
+    },
+    List {
         key: "type-iii-wind-hfc",
         folder: "Literature/Sun/Type III radio bursts (HELIO HFC)",
         name: "Type III radio bursts, Wind/WAVES RAD2, 1996-2011 (HELIO HFC)",
@@ -2817,6 +2839,95 @@ fn geotail_bbfs(text: &str, _part: &str) -> Result<Vec<Item>, String> {
         as_time(&mut bbf.attributes, "zero_epoch_time")?;
     }
     Ok(bbfs)
+}
+
+/// How a MAVEN jet column becomes an attribute.
+#[derive(Clone, Copy)]
+enum MavenCell {
+    Text,
+    Number,
+    Time,
+    /// `True` or `False`; blank in the export made before February 2024.
+    Flag,
+}
+
+/// The MAVEN jet columns kept, as (column, attribute, kind). The seconds of the day repeat
+/// the UTC times, `distance_type` follows from `side`, and the README says
+/// `background_good_fraction` is a fixed legacy value, not to be used: they are left out.
+const MAVEN_JET_COLUMNS: [(&str, &str, MavenCell); 14] = [
+    ("event_ID", "event_id", MavenCell::Text),
+    ("peak_UTC", "peak_time", MavenCell::Time),
+    ("peak_nPa", "peak_npa", MavenCell::Number),
+    ("background_nPa", "background_npa", MavenCell::Number),
+    ("ratio", "ratio", MavenCell::Number),
+    ("MSO_x_Rm", "mso_x_rm", MavenCell::Number),
+    ("MSO_y_Rm", "mso_y_rm", MavenCell::Number),
+    ("MSO_z_Rm", "mso_z_rm", MavenCell::Number),
+    ("side", "side", MavenCell::Text),
+    ("distance_Rm", "distance_rm", MavenCell::Number),
+    ("member_peak_count", "member_peak_count", MavenCell::Number),
+    ("legacy_pass", "legacy_pass", MavenCell::Flag),
+    ("native_pass", "native_pass", MavenCell::Flag),
+    ("event_pass", "event_pass", MavenCell::Flag),
+];
+
+/// A month of Du's MAVEN magnetosheath jets: CSV with a header, one jet per row, from
+/// `start_UTC` to `end_UTC`, keyed by its `event_ID`.
+fn maven_jets(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    let mut reader = csv::Reader::from_reader(text.as_bytes());
+    let headers = reader.headers().map_err(|error| error.to_string())?.clone();
+    let column = |name: &str| {
+        headers
+            .iter()
+            .position(|header| header == name)
+            .ok_or_else(|| format!("no {name} column in the MAVEN jets"))
+    };
+    let (start_at, stop_at) = (column("start_UTC")?, column("end_UTC")?);
+    let kept = MAVEN_JET_COLUMNS
+        .iter()
+        .map(|(name, attribute, kind)| Ok((column(name)?, *attribute, *kind)))
+        .collect::<Result<Vec<_>, String>>()?;
+    reader
+        .records()
+        .map(|record| {
+            let record = record.map_err(|error| error.to_string())?;
+            let time = |at: usize| {
+                Timestamp::parse(&record[at]).ok_or_else(|| format!("bad time in {record:?}"))
+            };
+            let mut attributes = Map::new();
+            for (at, attribute, kind) in &kept {
+                if let Some(value) = maven_value(*kind, &record[*at])? {
+                    attributes.insert((*attribute).to_owned(), value);
+                }
+            }
+            Ok(Item {
+                id: record[column("event_ID")?].to_owned(),
+                start: time(start_at)?,
+                stop: time(stop_at)?,
+                attributes,
+            })
+        })
+        .collect()
+}
+
+/// Nothing for a blank cell, which the README says is a missing value, not a zero.
+fn maven_value(kind: MavenCell, cell: &str) -> Result<Option<Value>, String> {
+    if cell.is_empty() {
+        return Ok(None);
+    }
+    let value = match kind {
+        MavenCell::Text => Value::from(cell),
+        MavenCell::Number => Value::from(number::<f64>(cell, "MAVEN jet number")?),
+        MavenCell::Time => Timestamp::parse(cell)
+            .and_then(time_value)
+            .ok_or_else(|| format!("bad MAVEN jet time {cell:?}"))?,
+        MavenCell::Flag => match cell {
+            "True" => Value::Bool(true),
+            "False" => Value::Bool(false),
+            _ => return Err(format!("bad MAVEN jet flag {cell:?}")),
+        },
+    };
+    Ok(Some(value))
 }
 
 /// Pöppelwerth et al.'s Cluster jets: `#` comments, then per line the jet's number, the
@@ -4470,13 +4581,52 @@ struct Web<'a> {
     cache: Option<&'a Path>,
 }
 
+async fn fetch(web: &Web<'_>, url: &str) -> Result<Vec<u8>, String> {
+    match web.cache {
+        Some(cache) => super::patient::fetch_kept(web.http, url, BUSY_PAUSE, cache).await,
+        None => super::patient::fetch(web.http, url, BUSY_PAUSE).await,
+    }
+}
+
 async fn download(web: &Web<'_>, url: &str) -> Result<String, String> {
-    let bytes = match web.cache {
-        Some(cache) => super::patient::fetch_kept(web.http, url, BUSY_PAUSE, cache).await?,
-        None => super::patient::fetch(web.http, url, BUSY_PAUSE).await?,
-    };
     // Lenient: some headers carry a name in another encoding (Wang's list at CDAWeb).
-    Ok(String::from_utf8_lossy(&bytes).into_owned())
+    Ok(String::from_utf8_lossy(&fetch(web, url).await?).into_owned())
+}
+
+/// The text of each file in `archive` whose name fits `pattern`, in name order.
+fn unzipped(archive: &[u8], pattern: &str) -> Result<Vec<String>, String> {
+    use std::io::Read;
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(archive))
+        .map_err(|error| format!("not a zip archive: {error}"))?;
+    let mut names = zip
+        .file_names()
+        .map(|name| name.map(String::from))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| format!("a damaged zip archive: {error}"))?;
+    names.retain(|name| linked(pattern, name));
+    names.sort();
+    if names.is_empty() {
+        return Err(format!(
+            "no file like {pattern} in the archive, has it changed?"
+        ));
+    }
+    let mut left = MAX_UNZIPPED;
+    names
+        .iter()
+        .map(|name| {
+            let file = zip
+                .by_name(name)
+                .map_err(|error| format!("{name}: {error}"))?;
+            let mut text = String::new();
+            file.take(left as u64 + 1)
+                .read_to_string(&mut text)
+                .map_err(|error| format!("{name}: {error}"))?;
+            left = left
+                .checked_sub(text.len())
+                .ok_or_else(|| format!("the archive holds over {MAX_UNZIPPED} bytes of text"))?;
+            Ok(text)
+        })
+        .collect()
 }
 
 /// The pages `index` links to that fit `pattern`, as absolute URLs, each once, in order.
@@ -4520,6 +4670,7 @@ async fn texts(
             mirrored(web, urls, *answered).await.map(|text| vec![text])
         }
         Files::Remote(urls) => remote(web, urls, downloaded).await,
+        Files::Zipped { url, pattern } => unzipped(&fetch(web, url).await?, pattern),
         Files::Together(urls) => {
             let texts = remote(web, urls, downloaded).await?;
             Ok(vec![texts.join(FILE_BREAK)])
@@ -4627,7 +4778,13 @@ fn fingerprint<'a>(lists: impl IntoIterator<Item = &'a List>) -> String {
             Files::Remote(urls) | Files::Together(urls) => urls.to_vec(),
             Files::Mirrored { urls, .. } => urls.to_vec(),
             Files::Kept(text) => vec![text],
-            Files::Linked { index, pattern } => vec![index, pattern],
+            Files::Linked { index, pattern }
+            | Files::Zipped {
+                url: index,
+                pattern,
+            } => {
+                vec![index, pattern]
+            }
             Files::Posted { url, form } => std::iter::once(*url)
                 .chain(form.iter().flat_map(|(name, value)| [*name, *value]))
                 .collect(),
@@ -6726,6 +6883,87 @@ mod tests {
             };
             assert!(url.starts_with("https://osf.io/download/"), "{key}");
         }
+    }
+
+    const MAVEN_JETS: &str = "\
+event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_fraction,start_UTC,end_UTC,peak_UTC,MSO_x_Rm,MSO_y_Rm,MSO_z_Rm,side,distance_type,distance_Rm,member_peak_count,legacy_pass,native_pass,event_pass
+20141010-001,20356.35461033077,20367.253245136337,20360.0,0.9397630362510152,0.4337741776671986,2.166479898146502,1.0,2014-10-10 05:39:16.354610331,2014-10-10 05:39:27.253245135,2014-10-10 05:39:20,0.3102636415400499,1.3606075506711903,-0.8366472358754987,dayside,r,1.627112482744589,,,,
+20251201-001,15012.646775658117,15023.29246789352,15015.0,457.6780769966076,133.25322768632918,3.434649088380484,1.0,2025-12-01 04:10:12.646775658,2025-12-01 04:10:23.292467894,2025-12-01 04:10:15,0.9851661333530024,-0.6635131222894235,1.0204987467178046,dayside,r,1.5659564699596775,1.0,True,True,False
+";
+
+    #[test]
+    fn a_maven_jet_keeps_its_peak_and_position_and_leaves_out_the_legacy_fields() {
+        let jets = maven_jets(MAVEN_JETS, "").unwrap();
+        assert_eq!(jets.len(), 2);
+        let first = &jets[0];
+        assert_eq!(first.id, "20141010-001");
+        assert_eq!(first.start, at("2014-10-10T05:39:16.354610331Z"));
+        assert_eq!(first.stop, at("2014-10-10T05:39:27.253245135Z"));
+        assert_eq!(first.attributes["event_id"], json!("20141010-001"));
+        assert_eq!(first.attributes["peak_time"], json!("2014-10-10T05:39:20Z"));
+        assert_eq!(first.attributes["ratio"], json!(2.166479898146502));
+        assert_eq!(first.attributes["side"], json!("dayside"));
+        assert_eq!(first.attributes["mso_x_rm"], json!(0.3102636415400499));
+        for left_out in [
+            "start_s",
+            "background_good_fraction",
+            "distance_type",
+            "event_pass",
+        ] {
+            assert!(!first.attributes.contains_key(left_out), "{left_out}");
+        }
+        let last = &jets[1];
+        assert_eq!(last.attributes["member_peak_count"], json!(1.0));
+        assert_eq!(last.attributes["native_pass"], json!(true));
+        assert_eq!(last.attributes["event_pass"], json!(false));
+    }
+
+    #[test]
+    fn a_maven_jet_file_without_its_columns_is_refused() {
+        assert!(maven_jets("event_ID,start_UTC\n1,2014-10-10 05:39:16\n", "").is_err());
+        let odd_flag = MAVEN_JETS.replace("True,True,False", "True,True,maybe");
+        assert!(maven_jets(&odd_flag, "").is_err());
+    }
+
+    fn zip_of(files: &[(&str, &str)]) -> Vec<u8> {
+        use std::io::Write;
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (name, text) in files {
+            let options = zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Deflated);
+            zip.start_file(*name, options).unwrap();
+            zip.write_all(text.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn the_files_of_an_archive_that_fit_the_pattern_are_read_in_name_order() {
+        let archive = zip_of(&[
+            ("db/monthly/jets_201411.csv", "b"),
+            ("db/README.md", "not a list"),
+            ("db/monthly/jets_201410.csv", "a"),
+        ]);
+        let texts = unzipped(&archive, "db/monthly/jets_######.csv").unwrap();
+        assert_eq!(texts, ["a", "b"]);
+        assert!(unzipped(&archive, "db/monthly/other_*.csv").is_err());
+        assert!(unzipped(b"not a zip", "*").is_err());
+    }
+
+    #[test]
+    fn the_maven_jets_are_read_from_the_zenodo_archive() {
+        let list = LISTS
+            .iter()
+            .find(|list| list.key == "maven-magnetosheath-jets-du")
+            .unwrap();
+        let Files::Zipped { url, pattern } = list.files else {
+            panic!("the MAVEN jets are not zipped");
+        };
+        assert!(url.starts_with("https://zenodo.org/api/records/23453254/files/"));
+        assert!(linked(
+            pattern,
+            "MAVEN_jet_database_20141001_20251205/monthly/jets_201410.csv"
+        ));
     }
 
     #[test]

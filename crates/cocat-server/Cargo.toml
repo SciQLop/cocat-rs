@@ -57,6 +57,7 @@ scraper = "0.29.0"
 csv = "1"
 flate2 = "1"
 tar = "0.4"
+zip = { version = "9", default-features = false, features = ["deflate"] }
 parquet = { version = "60.2.0", default-features = false, features = ["arrow", "zstd"] }
 arrow-array = "60.2.0"
 arrow-schema = "60.2.0"
