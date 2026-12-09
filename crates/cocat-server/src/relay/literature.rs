@@ -19,6 +19,8 @@ use uuid::Uuid;
 use super::catcsv;
 use super::{Fetched, Provider};
 
+#[cfg(test)]
+mod remote_check;
 mod vizier;
 
 pub struct Literature;

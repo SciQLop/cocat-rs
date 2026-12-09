@@ -55,10 +55,16 @@ The release number is written in one place: `version` under `[workspace.package]
 top `Cargo.toml`. The server (`openapi.json`, the admin page), its image and the Python
 package (`cocat_rs.__version__`, the wheel) all take it from there.
 
-1. Set that `version`, run `cargo check` so `Cargo.lock` follows, and commit
+1. Check every remote literature list through the relay's own client, with the network:
+   `cargo test -p cocat-server --lib remote_lists_read_through_the_relay_client -- --ignored --nocapture`.
+   Each list is downloaded and read as a run on the server does, and its count compared
+   with the one in `crates/cocat-server/src/relay/literature/remote_check.rs`. A list
+   that fails there would not reach the server either; a new remote list needs its
+   count in that file.
+2. Set that `version`, run `cargo check` so `Cargo.lock` follows, and commit
    ("cocat-rs X.Y.Z").
-2. Tag it with the release notes as the message: `git tag -a vX.Y.Z`.
-3. Push the commit and the tag. The publish workflow refuses a tag that does not match
+3. Tag it with the release notes as the message: `git tag -a vX.Y.Z`.
+4. Push the commit and the tag. The publish workflow refuses a tag that does not match
    `Cargo.toml`, then uploads the wheels to PyPI and the image to ghcr.io.
 
 ## Seeding
