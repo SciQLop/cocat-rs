@@ -205,7 +205,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 180] = [
+static LISTS: [List; 181] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -1990,6 +1990,17 @@ static LISTS: [List; 180] = [
             pattern: "MAVEN_jet_database_*/monthly/jets_######.csv",
         },
         read: maven_jets,
+        part: "",
+    },
+    List {
+        key: "hildcaas-hajra",
+        folder: "Literature/Earth",
+        name: "HILDCAA events, 1975-2017 (Hajra et al. 2013, 2021)",
+        about: "The 145 High-Intensity Long-Duration Continuous AE Activity (HILDCAA) events from January 1975 to August 2017: Hajra et al. (2013) found 133 up to 2011 and Hajra et al. (2021) added those up to 2017. By the definition of Tsurutani and Gonzalez (1987), a HILDCAA has the AE index peaking above 1000 nT, lasts at least 2 days with AE never below 200 nT for more than 2 hours at a time, and happens outside the main phase of a magnetic storm. Each event runs from its start to its end, to the minute (2 to 12.4 days, about 3 on average). The file gives only the times: no peak AE, no mean AE and no solar wind driver. Licence CC BY-SA 4.0: adaptations must keep the same licence. Converted once from the authors' spreadsheet at the Astromaterials Data Archive (IEDA), whose links are signed and expire.",
+        credit: "Hajra, Franco, Echer and Bolzan (2021), Geomagnetic storms and HILDCAA database, Version 1.0, Astromaterials Data Archive (IEDA), https://doi.org/10.26022/IEDA/111826, licence CC-BY-SA-4.0; see Hajra, Franco, Echer and Bolzan (2021), Long-Term Variations of the Geomagnetic Activity: A Comparison Between the Strong and Weak Solar Activity Cycles and Implications for the Space Climate, JGR Space Physics 126, e2020JA028695, https://doi.org/10.1029/2020JA028695, and Hajra, Echer, Tsurutani and Gonzalez (2013), Solar cycle dependence of High-Intensity Long-Duration Continuous AE Activity (HILDCAA) events, relativistic electron predictors?, JGR Space Physics 118, 5626-5638, https://doi.org/10.1002/jgra.50530; definition of Tsurutani and Gonzalez (1987), Planet. Space Sci. 35, 405-412, https://doi.org/10.1016/0032-0633(87)90097-3.",
+        url: "https://doi.org/10.26022/IEDA/111826",
+        files: Files::Kept(include_str!("data/hajra_2021_hildcaas.csv")),
+        read: kept_table,
         part: "",
     },
     List {
@@ -6964,6 +6975,35 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             pattern,
             "MAVEN_jet_database_20141001_20251205/monthly/jets_201410.csv"
         ));
+    }
+
+    #[test]
+    fn the_hildcaas_are_the_2021_update_of_the_2013_list() {
+        let list = LISTS
+            .iter()
+            .find(|list| list.key == "hildcaas-hajra")
+            .unwrap();
+        let Files::Kept(table) = list.files else {
+            panic!("the HILDCAAs are not kept");
+        };
+        let events = (list.read)(table, list.part).unwrap();
+        assert_eq!(events.len(), 145);
+        let to_2011 = events
+            .iter()
+            .filter(|event| event.start < at("2012-01-01T00:00:00Z"));
+        assert_eq!(to_2011.count(), 133, "Hajra et al. (2013)");
+        let days =
+            |event: &Item| (event.stop.unix_micros() - event.start.unix_micros()) as f64 / 86.4e9;
+        assert!(
+            events.iter().all(|event| days(event) >= 2.0),
+            "at least 2 days by definition"
+        );
+        let longest = events.iter().map(days).fold(0.0, f64::max);
+        assert!(
+            (12.3..12.5).contains(&longest),
+            "12.4 days in Table 1: {longest}"
+        );
+        assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
     }
 
     #[test]
