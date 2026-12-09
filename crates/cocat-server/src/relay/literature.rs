@@ -93,6 +93,10 @@ const JUNO: &str = "Louis, Hospodarsky, Jackman et al. (2022), Lists of magnetop
 const CASSINI: &str = "Jackman (2022), List of Saturn magnetopause and bow shock crossings by the Cassini spacecraft, Zenodo, https://doi.org/10.5281/zenodo.5913537, licence CC-BY-4.0; see Jackman et al. (2019), JGR, https://doi.org/10.1029/2019JA026628.";
 const MESSENGER: &str = "Sun (2026), Lists of Magnetopause and Bow Shock Crossings of Mercury by MESSENGER Spacecraft, Zenodo, https://doi.org/10.5281/zenodo.18236915, licence CC-BY-4.0; see Sun et al. (2020), GRL, https://doi.org/10.1029/2020GL089784.";
 
+const CLUSTER_JETS_FOLDER: &str =
+    "Literature/Earth/Cluster subsolar magnetosheath and jets (Pöppelwerth)";
+const CLUSTER_JETS: &str = "Pöppelwerth, Koller, Grimmich, Constantinescu, Glebe, Vörös, Temmer, Simon Wedlund and Plaschke (2024), Database: Cluster - subsolar magnetosheath jet data 2000-2023, OSF, https://osf.io/xvdy6, licence CC-BY-4.0; see Pöppelwerth et al. (2024), Cluster: List of Plasma Jets in the Subsolar Magnetosheath, Front. Astron. Space Sci. 11:1388307, https://doi.org/10.3389/fspas.2024.1388307.";
+
 const LLAMAICE_CREDIT: &str = "Kay, C., Davies, E. E., Dumbović, M., Martinić, K., Palmerio, E., Rüdisser, H. T., Weiler, E. & Möstl, C. (2026), Collection, Collation, and Comparison of Near-Earth In Situ CME Boundaries, Space Weather, https://doi.org/10.1029/2025SW004753 (paper CC-BY-4.0); LLAMAICE v1.0 at https://osprei.space/llamaice, which states no licence for the files.";
 const LLAMAICE_FOLDER: &str = "Literature/Heliosphere/LLAMAICE near-Earth CMEs (Kay)";
 const LLAMAICE_SOURCES: &str = "https://osprei.space/llamadata/otherCats_1.0.dat";
@@ -193,7 +197,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 175] = [
+static LISTS: [List; 179] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -1923,6 +1927,50 @@ static LISTS: [List; 175] = [
         part: "",
     },
     List {
+        key: "cluster-magnetosheath-poppelwerth",
+        folder: CLUSTER_JETS_FOLDER,
+        name: "Cluster subsolar magnetosheath intervals, 2001-2017 (Pöppelwerth et al. 2024)",
+        about: "The 2,233 intervals (780 hours) when Cluster 1 or 3 was in the subsolar magnetosheath: 7 to 18 Earth radii from the Earth, inside a 30-degree cone around the Sun direction, with an ion density above twice the solar wind's (OMNI) and more 1 keV than 10 keV ions, which keeps the magnetosphere out (as in Plaschke et al. 2013). The jet lists of this folder are found inside these intervals. The search covered 2000 to 2023; the intervals run from 4 February 2001 to 8 March 2017. Attributes: `interval_number`, the file's row; `spacecraft`, C1 or C3; and `quality_flag`, the lowest CIS-HIA quality flag in the interval (no flag after 2014). Read on each run from the authors' OSF project.",
+        credit: CLUSTER_JETS,
+        url: "https://osf.io/xvdy6",
+        files: Files::Remote(&["https://osf.io/download/4hpm7/"]),
+        read: cluster_magnetosheath,
+        part: "",
+    },
+    List {
+        key: "cluster-jets-plaschke",
+        folder: CLUSTER_JETS_FOLDER,
+        name: "Cluster magnetosheath jets, Plaschke criterion, 2001-2017 (Pöppelwerth et al. 2024)",
+        about: "The 1,408 jets that Cluster saw in its subsolar magnetosheath intervals by the Plaschke et al. (2013) criterion: the dynamic pressure along GSE X rises above half the solar wind's, and the jet lasts while it stays above a quarter of it; the ion velocity along X stays negative through the jet. The search covered 2000 to 2023; the jets run from 4 February 2001 to 8 March 2017. Each event runs from the jet's start to its end. Attributes: `jet_number`, the file's row; `spacecraft`, C1 or C3 (only they carried a working CIS-HIA ion instrument); `max_ratio_time`, the time of the jet's largest dynamic pressure ratio; and `quality_flag`, the lowest CIS-HIA quality flag in the jet (see the Cluster Science Archive's documentation; no flag after 2014). Like the intervals, a jet must last longer than the mean proton cyclotron period, and the minute before and after it must be in the magnetosheath. Read on each run from the authors' OSF project.",
+        credit: CLUSTER_JETS,
+        url: "https://osf.io/xvdy6",
+        files: Files::Remote(&["https://osf.io/download/2bytk/"]),
+        read: cluster_jets,
+        part: "",
+    },
+    List {
+        key: "cluster-jets-archer",
+        folder: CLUSTER_JETS_FOLDER,
+        name: "Cluster magnetosheath jets, Archer criterion, 2001-2015 (Pöppelwerth et al. 2024)",
+        about: "The 2,771 jets that Cluster saw in its subsolar magnetosheath intervals by the Archer and Horbury (2013) criterion: the dynamic pressure rises above twice its 20-minute average. The search covered 2000 to 2023; the jets run from 4 February 2001 to 3 February 2015. Each event runs from the jet's start to its end. Attributes: `jet_number`, the file's row; `spacecraft`, C1 or C3 (only they carried a working CIS-HIA ion instrument); `max_ratio_time`, the time of the jet's largest dynamic pressure ratio; and `quality_flag`, the lowest CIS-HIA quality flag in the jet (see the Cluster Science Archive's documentation; no flag after 2014). Like the intervals, a jet must last longer than the mean proton cyclotron period, and the minute before and after it must be in the magnetosheath. Read on each run from the authors' OSF project.",
+        credit: CLUSTER_JETS,
+        url: "https://osf.io/xvdy6",
+        files: Files::Remote(&["https://osf.io/download/z53vd/"]),
+        read: cluster_jets,
+        part: "",
+    },
+    List {
+        key: "cluster-jets-koller",
+        folder: CLUSTER_JETS_FOLDER,
+        name: "Cluster magnetosheath jets, Koller criterion, 2003-2015 (Pöppelwerth et al. 2024)",
+        about: "The 864 jets that Cluster saw in its subsolar magnetosheath intervals by the Koller et al. (2022) criterion: the dynamic pressure along GSE X rises above three times its 20-minute average, and the jet lasts while it stays above twice that average; the ion velocity along X stays negative through the jet. The search covered 2000 to 2023; the jets run from 22 March 2003 to 3 February 2015. Each event runs from the jet's start to its end. Attributes: `jet_number`, the file's row; `spacecraft`, C1 or C3 (only they carried a working CIS-HIA ion instrument); `max_ratio_time`, the time of the jet's largest dynamic pressure ratio; and `quality_flag`, the lowest CIS-HIA quality flag in the jet (see the Cluster Science Archive's documentation; no flag after 2014). Like the intervals, a jet must last longer than the mean proton cyclotron period, and the minute before and after it must be in the magnetosheath. Read on each run from the authors' OSF project.",
+        credit: CLUSTER_JETS,
+        url: "https://osf.io/xvdy6",
+        files: Files::Remote(&["https://osf.io/download/69dc3/"]),
+        read: cluster_jets,
+        part: "",
+    },
+    List {
         key: "type-iii-wind-hfc",
         folder: "Literature/Sun/Type III radio bursts (HELIO HFC)",
         name: "Type III radio bursts, Wind/WAVES RAD2, 1996-2011 (HELIO HFC)",
@@ -2769,6 +2817,67 @@ fn geotail_bbfs(text: &str, _part: &str) -> Result<Vec<Item>, String> {
         as_time(&mut bbf.attributes, "zero_epoch_time")?;
     }
     Ok(bbfs)
+}
+
+/// Pöppelwerth et al.'s Cluster jets: `#` comments, then per line the jet's number, the
+/// spacecraft, its start, the time of its largest dynamic pressure ratio, its end, and the
+/// lowest CIS-HIA quality flag in it (NaN after 2014, when the flags stop).
+fn cluster_jets(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    cluster_rows(text, "jet_number", Some("max_ratio_time"))
+}
+
+/// Their subsolar magnetosheath intervals: the same lines without a time inside.
+fn cluster_magnetosheath(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    cluster_rows(text, "interval_number", None)
+}
+
+fn cluster_rows(text: &str, number: &str, inner: Option<&str>) -> Result<Vec<Item>, String> {
+    text.lines()
+        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
+        .map(|line| cluster_row(line, number, inner))
+        .collect()
+}
+
+fn cluster_row(line: &str, number_name: &str, inner: Option<&str>) -> Result<Item, String> {
+    let cells: Vec<&str> = line.split_whitespace().collect();
+    let width = if inner.is_some() { 6 } else { 5 };
+    if cells.len() != width {
+        return Err(format!(
+            "a Cluster row has {} columns, not {width}: {line}",
+            cells.len()
+        ));
+    }
+    let time = |cell: &str| {
+        Timestamp::parse(&cell.replacen('/', "T", 1))
+            .ok_or_else(|| format!("bad Cluster time {cell:?}"))
+    };
+    // Only C1 and C3 carried a working CIS-HIA, the jets' ion instrument.
+    let spacecraft = match cells[1] {
+        "1" => "C1",
+        "3" => "C3",
+        other => return Err(format!("Cluster spacecraft {other:?} in {line}")),
+    };
+    let start = time(cells[2])?;
+    let stop = time(cells[width - 2])?.max(start);
+    let mut attributes = Map::new();
+    let index: u32 = number(cells[0], number_name)?;
+    attributes.insert(number_name.to_owned(), Value::from(index));
+    attributes.insert("spacecraft".to_owned(), Value::from(spacecraft));
+    if let Some(name) = inner {
+        let at = time_value(time(cells[3])?).ok_or_else(|| format!("bad {name} in {line}"))?;
+        attributes.insert(name.to_owned(), at);
+    }
+    let flag = cells[width - 1];
+    if flag != "NaN" {
+        let flag: u8 = number(flag, "Cluster quality flag")?;
+        attributes.insert("quality_flag".to_owned(), Value::from(flag));
+    }
+    Ok(Item {
+        id: format!("{spacecraft}|{}|{}", cells[2], cells[width - 2]),
+        start,
+        stop,
+        attributes,
+    })
 }
 
 /// Rewrites the attribute `name`, a time as text, in RFC 3339.
@@ -6545,6 +6654,78 @@ mod tests {
             json!("202104ev03"),
             "1.48 Earth radii"
         );
+    }
+
+    const CLUSTER_JETS: &str = "\
+#  Subsolar magnetosheath jets identified in Cluster
+#    column 6: minimal quality flag for jet interval
+#
+    1           1    2001-02-04/01:23:32    2001-02-04/01:23:37    2001-02-04/01:23:40    3
+    2           3    2001-02-04/01:23:36    2001-02-04/01:23:36    2001-02-04/01:23:41    1
+ 2771           1    2015-02-03/01:25:30    2015-02-03/01:25:33    2015-02-03/01:25:39    NaN
+";
+
+    #[test]
+    fn a_cluster_jet_runs_from_its_start_to_its_end_with_its_peak() {
+        let jets = cluster_jets(CLUSTER_JETS, "").unwrap();
+        assert_eq!(jets.len(), 3);
+        let first = &jets[0];
+        assert_eq!(
+            (first.start, first.stop),
+            (at("2001-02-04T01:23:32Z"), at("2001-02-04T01:23:40Z"))
+        );
+        assert_eq!(first.attributes["spacecraft"], json!("C1"));
+        assert_eq!(first.attributes["jet_number"], json!(1));
+        assert_eq!(
+            first.attributes["max_ratio_time"],
+            json!("2001-02-04T01:23:37Z")
+        );
+        assert_eq!(first.attributes["quality_flag"], json!(3));
+        assert_eq!(jets[1].attributes["spacecraft"], json!("C3"));
+        assert!(
+            !jets[2].attributes.contains_key("quality_flag"),
+            "NaN after 2014"
+        );
+        assert_ne!(jets[0].id, jets[1].id);
+    }
+
+    #[test]
+    fn a_cluster_magnetosheath_interval_has_no_peak() {
+        let text = "#  Subsolar magnetosheath intervals identified in Cluster\n    1           1    2001-02-04/00:41:26    2001-02-04/00:54:49    3\n";
+        let intervals = cluster_magnetosheath(text, "").unwrap();
+        assert_eq!(intervals.len(), 1);
+        assert_eq!(intervals[0].stop, at("2001-02-04T00:54:49Z"));
+        assert_eq!(intervals[0].attributes["interval_number"], json!(1));
+        assert!(!intervals[0].attributes.contains_key("max_ratio_time"));
+    }
+
+    #[test]
+    fn a_cluster_row_of_the_wrong_width_or_spacecraft_is_refused() {
+        assert!(cluster_jets("1 1 2001-02-04/01:23:32 2001-02-04/01:23:40 3\n", "").is_err());
+        assert!(cluster_magnetosheath(CLUSTER_JETS, "").is_err());
+        assert!(
+            cluster_jets(
+                "1 2 2001-02-04/01:23:32 2001-02-04/01:23:37 2001-02-04/01:23:40 3\n",
+                ""
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn the_cluster_lists_read_their_osf_files() {
+        for key in [
+            "cluster-magnetosheath-poppelwerth",
+            "cluster-jets-plaschke",
+            "cluster-jets-archer",
+            "cluster-jets-koller",
+        ] {
+            let list = LISTS.iter().find(|list| list.key == key).unwrap();
+            let Files::Remote([url]) = list.files else {
+                panic!("{key} is not one remote file");
+            };
+            assert!(url.starts_with("https://osf.io/download/"), "{key}");
+        }
     }
 
     #[test]
