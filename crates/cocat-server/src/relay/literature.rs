@@ -1941,7 +1941,9 @@ static LISTS: [List; 181] = [
         about: "The 2,233 intervals (780 hours) when Cluster 1 or 3 was in the subsolar magnetosheath: 7 to 18 Earth radii from the Earth, inside a 30-degree cone around the Sun direction, with an ion density above twice the solar wind's (OMNI) and more 1 keV than 10 keV ions, which keeps the magnetosphere out (as in Plaschke et al. 2013). The jet lists of this folder are found inside these intervals. The search covered 2000 to 2023; the intervals run from 4 February 2001 to 8 March 2017. Attributes: `interval_number`, the file's row; `spacecraft`, C1 or C3; and `quality_flag`, the lowest CIS-HIA quality flag in the interval (no flag after 2014). Read on each run from the authors' OSF project.",
         credit: CLUSTER_JETS,
         url: "https://osf.io/xvdy6",
-        files: Files::Remote(&["https://osf.io/download/4hpm7/"]),
+        files: Files::Remote(&[
+            "https://files.de-1.osf.io/v1/resources/xvdy6/providers/osfstorage/659bcd13f8bd910a6be4a6ab",
+        ]),
         read: cluster_magnetosheath,
         part: "",
     },
@@ -1952,7 +1954,9 @@ static LISTS: [List; 181] = [
         about: "The 1,408 jets that Cluster saw in its subsolar magnetosheath intervals by the Plaschke et al. (2013) criterion: the dynamic pressure along GSE X rises above half the solar wind's, and the jet lasts while it stays above a quarter of it; the ion velocity along X stays negative through the jet. The search covered 2000 to 2023; the jets run from 4 February 2001 to 8 March 2017. Each event runs from the jet's start to its end. Attributes: `jet_number`, the file's row; `spacecraft`, C1 or C3 (only they carried a working CIS-HIA ion instrument); `max_ratio_time`, the time of the jet's largest dynamic pressure ratio; and `quality_flag`, the lowest CIS-HIA quality flag in the jet (see the Cluster Science Archive's documentation; no flag after 2014). Like the intervals, a jet must last longer than the mean proton cyclotron period, and the minute before and after it must be in the magnetosheath. Read on each run from the authors' OSF project.",
         credit: CLUSTER_JETS,
         url: "https://osf.io/xvdy6",
-        files: Files::Remote(&["https://osf.io/download/2bytk/"]),
+        files: Files::Remote(&[
+            "https://files.de-1.osf.io/v1/resources/xvdy6/providers/osfstorage/659bcd112763ef0a817f41bf",
+        ]),
         read: cluster_jets,
         part: "",
     },
@@ -1963,7 +1967,9 @@ static LISTS: [List; 181] = [
         about: "The 2,771 jets that Cluster saw in its subsolar magnetosheath intervals by the Archer and Horbury (2013) criterion: the dynamic pressure rises above twice its 20-minute average. The search covered 2000 to 2023; the jets run from 4 February 2001 to 3 February 2015. Each event runs from the jet's start to its end. Attributes: `jet_number`, the file's row; `spacecraft`, C1 or C3 (only they carried a working CIS-HIA ion instrument); `max_ratio_time`, the time of the jet's largest dynamic pressure ratio; and `quality_flag`, the lowest CIS-HIA quality flag in the jet (see the Cluster Science Archive's documentation; no flag after 2014). Like the intervals, a jet must last longer than the mean proton cyclotron period, and the minute before and after it must be in the magnetosheath. Read on each run from the authors' OSF project.",
         credit: CLUSTER_JETS,
         url: "https://osf.io/xvdy6",
-        files: Files::Remote(&["https://osf.io/download/z53vd/"]),
+        files: Files::Remote(&[
+            "https://files.de-1.osf.io/v1/resources/xvdy6/providers/osfstorage/659bcd0e523af909e10b425f",
+        ]),
         read: cluster_jets,
         part: "",
     },
@@ -1974,7 +1980,9 @@ static LISTS: [List; 181] = [
         about: "The 864 jets that Cluster saw in its subsolar magnetosheath intervals by the Koller et al. (2022) criterion: the dynamic pressure along GSE X rises above three times its 20-minute average, and the jet lasts while it stays above twice that average; the ion velocity along X stays negative through the jet. The search covered 2000 to 2023; the jets run from 22 March 2003 to 3 February 2015. Each event runs from the jet's start to its end. Attributes: `jet_number`, the file's row; `spacecraft`, C1 or C3 (only they carried a working CIS-HIA ion instrument); `max_ratio_time`, the time of the jet's largest dynamic pressure ratio; and `quality_flag`, the lowest CIS-HIA quality flag in the jet (see the Cluster Science Archive's documentation; no flag after 2014). Like the intervals, a jet must last longer than the mean proton cyclotron period, and the minute before and after it must be in the magnetosheath. Read on each run from the authors' OSF project.",
         credit: CLUSTER_JETS,
         url: "https://osf.io/xvdy6",
-        files: Files::Remote(&["https://osf.io/download/69dc3/"]),
+        files: Files::Remote(&[
+            "https://files.de-1.osf.io/v1/resources/xvdy6/providers/osfstorage/659bcd0f31cc240a18ae5982",
+        ]),
         read: cluster_jets,
         part: "",
     },
@@ -6892,7 +6900,14 @@ mod tests {
             let Files::Remote([url]) = list.files else {
                 panic!("{key} is not one remote file");
             };
-            assert!(url.starts_with("https://osf.io/download/"), "{key}");
+            // osf.io/download redirects to files.de-1.osf.io, another host, which the relay
+            // does not follow: the file server's own link is the one that downloads.
+            assert!(
+                url.starts_with(
+                    "https://files.de-1.osf.io/v1/resources/xvdy6/providers/osfstorage/"
+                ),
+                "{key}: {url}"
+            );
         }
     }
 
