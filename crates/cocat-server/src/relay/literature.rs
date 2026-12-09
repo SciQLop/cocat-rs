@@ -193,7 +193,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 173] = [
+static LISTS: [List; 174] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -1895,6 +1895,17 @@ static LISTS: [List; 173] = [
         credit: "Gu, S. (2024), Observational Properties of Harmonic EMIC waves: Statistical Study, Zenodo, https://doi.org/10.5281/zenodo.13858410, licence CC-BY-4.0; Gu, Liu, Chen, Usanova, Gu and Xia (2025), Observational Properties of Harmonic EMIC Waves: Statistical Study, GRL 52, e2025GL115485, https://doi.org/10.1029/2025GL115485, licence CC-BY-4.0; survey of Chen, Zhu and Zhang (2019), Wavenumber analysis of EMIC waves, GRL 46, 5689-5697, https://doi.org/10.1029/2019GL082686.",
         url: "https://doi.org/10.5281/zenodo.13858410",
         files: Files::Kept(include_str!("data/chen_2019_gu_2025_rbsp_emic.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-magnetosheath-jets-raptis",
+        folder: "Literature/Earth",
+        name: "MMS magnetosheath jets by class, 2015-2019 (Raptis et al. 2020)",
+        about: "1,282 magnetosheath jets seen by MMS1 from September 2015 to March 2019: the final cases of the four classes of Raptis et al. (2020), as counted in their Table 3. Each event is a moment: the time of the jet's maximum dynamic pressure, to the second. `class` is quasi-parallel (860), found downstream of the quasi-parallel bow shock; quasi-perpendicular (211), downstream of the quasi-perpendicular shock; boundary (154), at the boundary between the two; or encapsulated (57), plasma like a quasi-parallel jet's inside quasi-perpendicular surroundings. The other jets of the paper's 8,499 are not in the file: the unclassified ones, those close to the bow shock or the magnetopause, those in data gaps, and the class members left out of the final cases. The Zenodo title says 5/2015 - 6/2019; the jets run from 7 September 2015 to 26 March 2019. Converted once from the Zenodo file.",
+        credit: "Raptis, Karlsson, Plaschke, Kullen and Lindqvist (2020), Magnetosheath Jets MMS (5/2015 - 6/2019), Zenodo, https://doi.org/10.5281/zenodo.3739553, licence CC-BY-4.0; see Raptis et al. (2020), Classifying Magnetosheath Jets Using MMS: Statistical Properties, JGR Space Physics 125, e2019JA027754, https://doi.org/10.1029/2019JA027754.",
+        url: "https://doi.org/10.5281/zenodo.3739553",
+        files: Files::Kept(include_str!("data/raptis_2020_mms_jets.csv")),
         read: kept_table,
         part: "",
     },
@@ -6452,6 +6463,31 @@ mod tests {
             .filter_map(|event| event.attributes["event_number"].as_f64())
             .fold(0.0, f64::max);
         assert_eq!(last, 932.0, "classified up to 26 January 2017");
+    }
+
+    #[test]
+    fn the_mms_magnetosheath_jets_are_the_papers_final_cases() {
+        let list = LISTS
+            .iter()
+            .find(|list| list.key == "mms-magnetosheath-jets-raptis")
+            .unwrap();
+        let Files::Kept(table) = list.files else {
+            panic!("the Raptis jets are not kept");
+        };
+        let jets = (list.read)(table, list.part).unwrap();
+        assert_eq!(jets.len(), 1282);
+        assert!(jets.iter().all(|jet| jet.start == jet.stop));
+        let classes = count_by(&jets, "class");
+        let finals = [
+            "quasi-parallel",
+            "quasi-perpendicular",
+            "boundary",
+            "encapsulated",
+        ]
+        .map(|class| classes[class]);
+        assert_eq!(finals, [860, 211, 154, 57], "Table 3's final cases");
+        let last = starting_at(&jets, "2019-03-26T15:58:13Z");
+        assert_eq!(last.attributes["class"], json!("quasi-perpendicular"));
     }
 
     #[test]
