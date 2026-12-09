@@ -193,7 +193,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 174] = [
+static LISTS: [List; 175] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -1906,6 +1906,19 @@ static LISTS: [List; 174] = [
         credit: "Raptis, Karlsson, Plaschke, Kullen and Lindqvist (2020), Magnetosheath Jets MMS (5/2015 - 6/2019), Zenodo, https://doi.org/10.5281/zenodo.3739553, licence CC-BY-4.0; see Raptis et al. (2020), Classifying Magnetosheath Jets Using MMS: Statistical Properties, JGR Space Physics 125, e2019JA027754, https://doi.org/10.1029/2019JA027754.",
         url: "https://doi.org/10.5281/zenodo.3739553",
         files: Files::Kept(include_str!("data/raptis_2020_mms_jets.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cluster-mms-magnetosheath-munteanu",
+        folder: "Literature/Earth",
+        name: "Magnetosheath crossings seen by both Cluster 4 and MMS 4, 2017-2021 (Munteanu et al. 2024)",
+        about: "The 117 times when Cluster 4 and MMS 4 were both in the magnetosheath, January to April of 2017 to 2021: the TWISTER catalogue. Each crossing was found in the missions' quicklook plots and checked in magnetic field data; an interval runs about an hour beyond each boundary crossing, to the hour, and the two must share at least an hour. Each event is that shared time, from the later start to the earlier end. Attributes: `event`, the catalogue's name (201701ev01 to 202104ev05), and `event_number`; c4_start/c4_end and m4_start/m4_end, each spacecraft's own interval; the bow shock geometry seen by each spacecraft, quasi-perpendicular or quasi-parallel, from a minimum variance analysis of the crossing (`c4_bow_shock_mvab`, `m4_bow_shock_mvab`; missing when no clear crossing was seen, 17 MMS events of 2017) and from a model over the whole interval (`c4_bow_shock_model`, `m4_bow_shock_model`; mixed when neither dominates); each spacecraft's GSE position at the start and end of its interval (Earth radii), and the distance between them at the start, middle and end (separation_re_*). The counts match the paper's Tables 1 and 2. Converted once from the catalogue's three spreadsheets on Zenodo.",
+        credit: "Munteanu and Teodorescu (2024), TWISTER_Catalogue_20240305, Zenodo, https://doi.org/10.5281/zenodo.10782134, licence CC-BY-4.0; see Munteanu, Teodorescu, Echim, Dumitru, Voitcu, Teodorescu and Negrea (2024), A Database for Simultaneous Observations of the Earth's Magnetosheath by Cluster and MMS Between 2017 and 2021, Earth and Space Science 11, e2024EA003638, https://doi.org/10.1029/2024EA003638.",
+        url: "https://doi.org/10.5281/zenodo.10782134",
+        files: Files::Kept(include_str!(
+            "data/munteanu_2024_cluster_mms_magnetosheath.csv"
+        )),
         read: kept_table,
         part: "",
     },
@@ -6488,6 +6501,50 @@ mod tests {
         assert_eq!(finals, [860, 211, 154, 57], "Table 3's final cases");
         let last = starting_at(&jets, "2019-03-26T15:58:13Z");
         assert_eq!(last.attributes["class"], json!("quasi-perpendicular"));
+    }
+
+    #[test]
+    fn the_cluster_mms_magnetosheath_crossings_match_the_papers_tables() {
+        let list = LISTS
+            .iter()
+            .find(|list| list.key == "cluster-mms-magnetosheath-munteanu")
+            .unwrap();
+        let Files::Kept(table) = list.files else {
+            panic!("the TWISTER catalogue is not kept");
+        };
+        let crossings = (list.read)(table, list.part).unwrap();
+        assert_eq!(crossings.len(), 117);
+        let geometry = |key: &str| {
+            let counts = count_by(&crossings, key);
+            [
+                counts.get("quasi-perpendicular"),
+                counts.get("quasi-parallel"),
+            ]
+            .map(|count| count.copied().unwrap_or(0))
+        };
+        assert_eq!(geometry("c4_bow_shock_mvab"), [76, 41], "Table 2");
+        assert_eq!(geometry("c4_bow_shock_model"), [72, 31], "Table 2");
+        assert_eq!(geometry("m4_bow_shock_mvab"), [62, 38], "Table 2");
+        assert_eq!(geometry("m4_bow_shock_model"), [56, 50], "Table 2");
+        let first = &crossings[0];
+        assert_eq!(first.attributes["event"], json!("201701ev01"));
+        assert_eq!(
+            (first.start, first.stop),
+            (at("2017-01-03T01:00:00Z"), at("2017-01-03T08:00:00Z"))
+        );
+        assert_eq!(first.attributes["c4_start"], json!("2017-01-02T20:00:00Z"));
+        let closest = crossings
+            .iter()
+            .min_by(|a, b| {
+                let mid = |c: &Item| c.attributes["separation_re_mid"].as_f64().unwrap();
+                mid(a).total_cmp(&mid(b))
+            })
+            .unwrap();
+        assert_eq!(
+            closest.attributes["event"],
+            json!("202104ev03"),
+            "1.48 Earth radii"
+        );
     }
 
     #[test]
