@@ -193,7 +193,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 172] = [
+static LISTS: [List; 173] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -1884,6 +1884,17 @@ static LISTS: [List; 172] = [
         credit: STORM_EMIC,
         url: "https://doi.org/10.5281/zenodo.24181300",
         files: Files::Kept(include_str!("data/whitney_aegerter_2026_emic_themis.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "rbsp-emic-harmonics-gu",
+        folder: "Literature/Earth",
+        name: "EMIC waves of the Van Allen Probes, with their harmonics, 2012-2019 (Chen et al. 2019; Gu et al. 2025)",
+        about: "The 1,561 EMIC wave events of the Van Allen Probes survey of Chen, Zhu and Zhang (2019), September 2012 to October 2019, with the harmonic types that Gu et al. (2025) gave 202 of them. Each event runs from the start to the end the survey gives. `probe` is RBSP-A or RBSP-B; `event_number` is the event's row in the survey, the number the paper's event plots carry. `harmonics` is set on the events Gu et al. picked (a strong, narrow-band fundamental mode lasting at least 5 min): fundamental only (72), ES harmonics (77), EM harmonics (45), or ES and EM harmonics (8). The paper counts those 8 both as ES (85 in all) and as EM (53 in all). A wave has a harmonic when the power at the second harmonic is at least a tenth of the fundamental's. The paper says it used 2012 to 2019, but its typed events stop at event 932, on 26 January 2017. The survey's fourth column (mostly a running number of a probe's events in a day) is left out. Converted once from version 13858410 of the Zenodo dataset, the version the paper cites: its survey file and its three typed lists, matched to survey rows through the event numbers of the plot listings in version 13351233.",
+        credit: "Gu, S. (2024), Observational Properties of Harmonic EMIC waves: Statistical Study, Zenodo, https://doi.org/10.5281/zenodo.13858410, licence CC-BY-4.0; Gu, Liu, Chen, Usanova, Gu and Xia (2025), Observational Properties of Harmonic EMIC Waves: Statistical Study, GRL 52, e2025GL115485, https://doi.org/10.1029/2025GL115485, licence CC-BY-4.0; survey of Chen, Zhu and Zhang (2019), Wavenumber analysis of EMIC waves, GRL 46, 5689-5697, https://doi.org/10.1029/2019GL082686.",
+        url: "https://doi.org/10.5281/zenodo.13858410",
+        files: Files::Kept(include_str!("data/chen_2019_gu_2025_rbsp_emic.csv")),
         read: kept_table,
         part: "",
     },
@@ -6416,6 +6427,31 @@ mod tests {
         assert_eq!(first.stop, at("2015-09-07T08:21:16Z"));
         assert_eq!(first.attributes["wave_id"], json!("GOES15-1"));
         assert_eq!(first.attributes["peaks"].as_f64(), Some(6.0));
+    }
+
+    #[test]
+    fn the_harmonic_emic_waves_mark_the_chen_survey() {
+        let events = kept_table(include_str!("data/chen_2019_gu_2025_rbsp_emic.csv"), "").unwrap();
+        assert_eq!(events.len(), 1561);
+        let probes = count_by(&events, "probe");
+        assert_eq!((probes["RBSP-A"], probes["RBSP-B"]), (767, 794));
+        let kinds = count_by(&events, "harmonics");
+        let [fundamental, es, em, both] = [
+            "fundamental only",
+            "ES harmonics",
+            "EM harmonics",
+            "ES and EM harmonics",
+        ]
+        .map(|kind| kinds[kind]);
+        assert_eq!(fundamental, 72, "the paper's 72 fundamental events");
+        assert_eq!(es + both, 85, "the paper's 85 ES harmonic events");
+        assert_eq!(em + both, 53, "the paper's 53 EM harmonic events");
+        let last = events
+            .iter()
+            .filter(|event| event.attributes.contains_key("harmonics"))
+            .filter_map(|event| event.attributes["event_number"].as_f64())
+            .fold(0.0, f64::max);
+        assert_eq!(last, 932.0, "classified up to 26 January 2017");
     }
 
     #[test]
