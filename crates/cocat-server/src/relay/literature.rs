@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 225] = [
+static LISTS: [List; 226] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2184,6 +2184,17 @@ static LISTS: [List; 225] = [
         credit: "Liu and Chen (2026), The Scale Length of Electron Cyclotron Harmonic Wave Power by MMS satellites (figure data), Zenodo, https://doi.org/10.5281/zenodo.23022629, licence CC-BY-4.0; see Liu and Chen (2026), The Scale Length of Electron Cyclotron Harmonic Wave Power by MMS Satellites, GRL 53, e2026GL125997, https://doi.org/10.1029/2026GL125997.",
         url: "https://doi.org/10.5281/zenodo.23022629",
         files: Files::Kept(include_str!("data/liu_2026_mms_ech.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-slow-electron-holes-shaikh",
+        folder: "Literature/Earth",
+        name: "Slow electron holes in the magnetosheath, MMS, 2 November 2016 (Shaikh et al. 2024)",
+        about: "657 electrostatic solitary waves seen in the electric field waveforms of the four MMS spacecraft in the Earth's magnetosheath, all within 85 s on 2 November 2016 (09:31:15 to 09:32:41 UT). Shaikh et al. (2024) show that such solitary waves are slow electron holes: Debye-scale structures of positive potential moving well below the electron thermal speed. Each event runs from the solitary wave's start to its end, to the microsecond (0.6 to 11 ms); `spacecraft` is MMS1 to MMS4 (176, 220, 188 and 73 events). The counts differ from the paper's, and the deposit does not say which selection it holds: the paper collected more than 2,000 solitary waves by eye, could apply interferometry to 645, and studies the 630 of positive polarity; the four files hold 662 rows, 5 of which repeat a row of the same spacecraft (3 on MMS1, 2 on MMS4) and are kept once here. A few holes overlap the next one in the same file. Converted once from the Zenodo spreadsheets.",
+        credit: "Shaikh, Vasko, Hutchinson, Kamaletdinov, Holmes, Newman and Mozer (2023), Slow Electron Holes in the Earth's Magnetosheath (data), Zenodo, https://doi.org/10.5281/zenodo.8317584, licence CC-BY-4.0; see Shaikh et al. (2024), Slow Electron Holes in the Earth's Magnetosheath, JGR Space Physics 129, e2023JA032059, https://doi.org/10.1029/2023JA032059.",
+        url: "https://doi.org/10.5281/zenodo.8317584",
+        files: Files::Kept(include_str!("data/shaikh_2024_mms_slow_electron_holes.csv")),
         read: kept_table,
         part: "",
     },
@@ -7921,6 +7932,20 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             intervals[0].attributes,
             json!({"probe": "mms1"}).as_object().unwrap().clone()
         );
+    }
+
+    #[test]
+    fn the_slow_electron_holes_are_millisecond_structures_of_one_interval() {
+        let holes = kept_table(
+            include_str!("data/shaikh_2024_mms_slow_electron_holes.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(holes.len(), 657, "662 rows, 5 repeated");
+        assert!(holes.iter().all(|hole| {
+            let micros = hole.stop.unix_micros() - hole.start.unix_micros();
+            hole.start >= at("2016-11-02T09:31:15Z") && (500..12_000).contains(&micros)
+        }));
     }
 
     #[test]
