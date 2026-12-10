@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 231] = [
+static LISTS: [List; 232] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2241,6 +2241,17 @@ static LISTS: [List; 231] = [
         credit: "Krueger, H. et al., Ulysses Dust Detection System impact data, PDS data set ULY-D-UDDS-5-DUST-V3.1, NASA Planetary Data System, Planetary Plasma Interactions node, volume ULY_5001, https://pds-ppi.igpp.ucla.edu/volume/ULY_5001/DATA/DDS/; see Gruen et al. (1995) and Krueger et al. (1999, 2006, 2009), as the PDS label cites. NASA PDS data, no licence stated.",
         url: "https://pds-ppi.igpp.ucla.edu/volume/ULY_5001/DATA/DDS/",
         files: Files::Kept(include_str!("data/ulysses_dds_impacts.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "wind-dust-impacts-waves",
+        folder: "Literature/Dust",
+        name: "Dust impacts on Wind seen by WAVES, 1995-2023 (Malaspina and Wilson)",
+        about: "All 140,021 dust impacts of the CDAWeb data set WI_L3-DUSTIMPACT_WAVES (version 5), 1 February 1995 to 31 August 2023: impacts on the Wind spacecraft found in the snapshots of the WAVES fast time domain sampler (TDSF) by cross-correlating each waveform with typical impact shapes (Malaspina and Wilson 2016). Each event is the snapshot that holds the impact: it starts at the snapshot's start, to the millisecond, as the minor frame clock gives it (the files say this time is not yet corrected for the clock's rounding), and lasts the snapshot's duration, `duration_ms` (17.07 ms for 137,134 impacts, 68.27 ms for 2,887). **Blind intervals.** Since April 2011 the TDSF sampling rate drops to 30 kS/s every six days, and for 45 h 36 min no dust impact can be measured (Baalmann et al. 2024); the impacts here show these gaps from 4 April 2011. From 1 February to 8 July 2013 the Z dipole triggered the TDS and only spurious events were measured (40 events here), and from 25 October to 24 November 2014 an upset stopped the measurement (34 events here). So no impact in an interval does not mean no dust. The files themselves don't state these intervals. Attributes: `ch1_type` and `ch2_type`, the waveform type on each channel (Types A to D as defined by Malaspina and Wilson 2016; channel 1 also has 12,097 of Type M, which the files don't define), with `ch1_cc_value` and `ch2_cc_value`, the cross-correlation with that type; Baalmann et al. use only Types A and B. `ch1_peak_amplitude_mv` and `ch2_peak_amplitude_mv` (signed, antenna length removed), `ch1_antenna` and `ch2_antenna` (the antenna nearest the impact; channel 1 is mostly the X dipole, channel 2 the Y dipole), `ch1_impact_antenna_angle_deg` and `ch2_impact_antenna_angle_deg` (clockwise from the Earth-Sun line, so negative), `x_antenna_cut` (0 before the X antenna was first cut, on 3 August 2000) and `location` (clear; magnetosphere, 843; moon, 1), the team's flag for Wind inside the magnetosphere or near the Moon. `tds_event_number` identifies the waveform within its day. Each day without an impact is one record of fill values in the files; those 1,417 records are left out. Converted once from the 10,471 daily CDF files at SPDF.",
+        credit: "Malaspina, Wilson III, Goetz and MacDowall (2021), Wind Plasma and Radio Waves (WAVES) Time Domain Sampler (TDS) Dust Impact, Level 3, 1 s Data, NASA Space Physics Data Facility, https://doi.org/10.48322/635a-nc73, licence CDLA-Permissive-1.0; please also cite Bougeret et al. (1995), Space Sci. Rev. 71, 231, https://doi.org/10.1007/BF00751331, Malaspina et al. (2014), GRL 41, 266, https://doi.org/10.1002/2013GL058786, and Malaspina and Wilson (2016), A Database of Interplanetary and Interstellar Dust Detected by the Wind Spacecraft, JGR 121, 9369, https://doi.org/10.1002/2016JA023209. Blind intervals from Baalmann et al. (2024), A&A 689, A329, https://doi.org/10.1051/0004-6361/202450069.",
+        url: "https://doi.org/10.48322/635a-nc73",
+        files: Files::Kept(include_str!("data/wind_waves_dust_impacts.csv")),
         read: kept_table,
         part: "",
     },
@@ -8013,6 +8024,32 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             .filter(|impact| impact.attributes["sounder_flag"] == json!(1.0))
             .count();
         assert_eq!(sounder_on, 29);
+    }
+
+    #[test]
+    fn the_wind_dust_impacts_are_every_impact_of_the_l3_dataset() {
+        let list = LISTS
+            .iter()
+            .find(|list| list.key == "wind-dust-impacts-waves")
+            .unwrap();
+        let Files::Kept(table) = list.files else {
+            panic!("the Wind dust impacts are not kept");
+        };
+        let impacts = (list.read)(table, list.part).unwrap();
+        assert_eq!(
+            impacts.len(),
+            140021,
+            "the 10,471 daily files, less 1,417 empty days"
+        );
+        assert_eq!(impacts[0].start, at("1995-02-01T23:36:33.691Z"));
+        assert_eq!(
+            impacts[0].stop,
+            at("1995-02-01T23:36:33.708Z"),
+            "one 17 ms snapshot"
+        );
+        assert_eq!(impacts[140020].start, at("2023-08-31T19:43:17.105Z"));
+        assert_eq!(count_by(&impacts, "location")["magnetosphere"], 843);
+        assert_eq!(count_by(&impacts, "ch1_type")["Type A"], 60501);
     }
 
     #[test]
