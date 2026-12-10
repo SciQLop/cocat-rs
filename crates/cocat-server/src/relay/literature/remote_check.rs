@@ -28,7 +28,7 @@ use Count::{AtLeast, Exact};
 /// which would only hide a provider that is down.
 const LIST_TIMEOUT: Duration = Duration::from_secs(180);
 
-const EXPECTED: [(&str, Count); 105] = [
+const EXPECTED: [(&str, Count); 127] = [
     ("juno-magnetopause", Exact(243)),
     ("juno-bow-shock", Exact(75)),
     ("cassini-magnetopause", Exact(2123)),
@@ -110,6 +110,28 @@ const EXPECTED: [(&str, Count); 105] = [
     ),
     ("solar-wind-structure-slow-wind-richardson", AtLeast(2443)),
     ("solar-wind-structure-unclear-richardson", AtLeast(349)),
+    ("bow-shock-double-star-tc1-nguyen", Exact(846)),
+    ("bow-shock-cluster-3-nguyen", Exact(2005)),
+    ("bow-shock-themis-a-nguyen", Exact(1590)),
+    ("bow-shock-themis-b-nguyen", Exact(1030)),
+    ("bow-shock-themis-c-nguyen", Exact(1238)),
+    ("bow-shock-themis-d-nguyen", Exact(1520)),
+    ("bow-shock-themis-e-nguyen", Exact(1511)),
+    ("magnetopause-double-star-tc1-nguyen", Exact(931)),
+    ("magnetopause-cluster-1-nguyen", Exact(1813)),
+    ("magnetopause-cluster-3-nguyen", Exact(1534)),
+    ("magnetopause-themis-a-nguyen", Exact(2824)),
+    ("magnetopause-themis-b-nguyen", Exact(373)),
+    ("magnetopause-themis-c-nguyen", Exact(658)),
+    ("magnetopause-themis-d-nguyen", Exact(2020)),
+    ("magnetopause-themis-e-nguyen", Exact(2726)),
+    ("magnetopause-flows-mms-nguyen", Exact(1511)),
+    ("magnetopause-flows-double-star-tc1-nguyen", Exact(806)),
+    ("magnetopause-flows-themis-a-nguyen", Exact(5245)),
+    ("magnetopause-flows-themis-b-nguyen", Exact(455)),
+    ("magnetopause-flows-themis-c-nguyen", Exact(1682)),
+    ("magnetopause-flows-themis-d-nguyen", Exact(3724)),
+    ("magnetopause-flows-themis-e-nguyen", Exact(5131)),
     ("soda-shocks-psp", AtLeast(88)),
     ("soda-shocks-solar-orbiter", AtLeast(171)),
     ("soda-shocks-stereo-a", AtLeast(288)),

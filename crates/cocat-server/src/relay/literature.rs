@@ -123,6 +123,10 @@ const RICHARDSON_FOLDER: &str =
 const RICHARDSON: &str = "Richardson (2023-2026), Solar Wind Structure List Since 1963, Harvard Dataverse, https://doi.org/10.7910/DVN/P4X3IZ, licence CC0-1.0; see Richardson and Cane (2012), Near-earth solar wind flows and related geomagnetic activity during more than four solar cycles (1963-2011), J. Space Weather Space Clim. 2, A02, https://doi.org/10.1051/swsc/2012003.";
 /// The whole deposit, zipped: its latest version, whatever the file's id in that version.
 const RICHARDSON_ZIP: &str = "https://dataverse.harvard.edu/api/access/dataset/:persistentId/?persistentId=doi:10.7910/DVN/P4X3IZ&format=original";
+const NGUYEN_FOLDER: &str =
+    "Literature/Earth/Bow shock, magnetopause and flows by machine learning (Nguyen)";
+const NGUYEN: &str = "Nguyen (2021), gautiernguyen/in-situ_Events_lists: In-situ Events list, v1.0, Zenodo, https://doi.org/10.5281/zenodo.5668298 (licence given as other, open; the repository has no licence file); see Nguyen, Aunai, Michotte de Welle, Jeandet, Lavraud and Fontaine (2022), Massive Multi-Mission Statistical Study and Analytical Modeling of the Earth's Magnetopause, parts 1 to 4, JGR Space Physics 127, https://doi.org/10.1029/2021JA029773, https://doi.org/10.1029/2021JA029774, https://doi.org/10.1029/2021JA030112 and https://doi.org/10.1029/2021JA029776.";
+const NGUYEN_ZIP: &str = "https://zenodo.org/api/records/5668298/files/gautiernguyen/in-situ_Events_lists-v1.0.zip/content";
 const KOLLER: &str = "Koller (2025), THEMIS Dayside Magnetosheath Intervals and detected Jets 2008 - 2023; SIR and HSS Event Lists 1995-2023, Zenodo, https://doi.org/10.5281/zenodo.13843752, licence CC-BY-4.0; see Koller et al. (2025), Stability of the Earth's Dayside Magnetosheath, JGR Space Physics 130, https://doi.org/10.1029/2025JA034098.";
 const TYPE_III: &str = "HELIO Heliophysics Feature Catalogue (Observatoire de Paris), feature TYPE III, code RABAT3 v2.03 (X. Bonnin), https://voparis-helio.obspm.fr/hfc-gui/; method of Lobzin et al. (2009), Space Weather 7, https://doi.org/10.1029/2008SW000425. No licence stated.";
 const TYPE_III_ABOUT: &str = "Type III radio bursts found automatically (not checked by hand) in the dynamic spectra by the HELIO Feature Catalogue's RABAT3 code: start and end, the frequency range of the burst's box, peak intensity above background, the code's trust level, and `multiple` when bursts overlap. The catalogue stops at the end of 2011. Converted once from the HFC query service.";
@@ -217,7 +221,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 195] = [
+static LISTS: [List; 217] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2146,6 +2150,314 @@ static LISTS: [List; 195] = [
         part: "0",
     },
     List {
+        key: "bow-shock-double-star-tc1-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Bow shock crossings, Double Star TC1, 2004-2007 (Nguyen et al.)",
+        about: "846 crossings of Earth's bow shock by Double Star TC1, 2004-2007, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1). Each event is the window around the crossing that the file gives (10 minutes). The Cluster 1 list of the same deposit is already published, from AMDA (Cluster1_BS_crossings_Nguyen2021), which puts the crossing in the middle of the window. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Bow_Shock/TC1_BS_Crossings.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "bow-shock-cluster-3-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Bow shock crossings, Cluster 3, 2001-2009 (Nguyen et al.)",
+        about: "2,005 crossings of Earth's bow shock by Cluster 3, 2001-2009, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1). Each event is the window around the crossing that the file gives (10 minutes). The Cluster 1 list of the same deposit is already published, from AMDA (Cluster1_BS_crossings_Nguyen2021), which puts the crossing in the middle of the window. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Bow_Shock/cluster3_bs_Crossings.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "bow-shock-themis-a-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Bow shock crossings, THEMIS A, 2007-2018 (Nguyen et al.)",
+        about: "1,590 crossings of Earth's bow shock by THEMIS A, 2007-2018, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1). Each event is the window around the crossing that the file gives (10 minutes to 54 minutes). The Cluster 1 list of the same deposit is already published, from AMDA (Cluster1_BS_crossings_Nguyen2021), which puts the crossing in the middle of the window. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Bow_Shock/THA_BS_crossings_2007_2019.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "bow-shock-themis-b-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Bow shock crossings, THEMIS B, 2007-2009 (Nguyen et al.)",
+        about: "1,030 crossings of Earth's bow shock by THEMIS B, 2007-2009, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1). Each event is the window around the crossing that the file gives (10 minutes to 62 minutes). The Cluster 1 list of the same deposit is already published, from AMDA (Cluster1_BS_crossings_Nguyen2021), which puts the crossing in the middle of the window. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Bow_Shock/THB_BS_crossings_2007_2009.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "bow-shock-themis-c-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Bow shock crossings, THEMIS C, 2007-2009 (Nguyen et al.)",
+        about: "1,238 crossings of Earth's bow shock by THEMIS C, 2007-2009, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1). Each event is the window around the crossing that the file gives (10 minutes to 47 minutes). The Cluster 1 list of the same deposit is already published, from AMDA (Cluster1_BS_crossings_Nguyen2021), which puts the crossing in the middle of the window. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Bow_Shock/THC_BS_crossings_2007_2009.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "bow-shock-themis-d-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Bow shock crossings, THEMIS D, 2007-2018 (Nguyen et al.)",
+        about: "1,520 crossings of Earth's bow shock by THEMIS D, 2007-2018, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1). Each event is the window around the crossing that the file gives (10 minutes to 82 minutes). The Cluster 1 list of the same deposit is already published, from AMDA (Cluster1_BS_crossings_Nguyen2021), which puts the crossing in the middle of the window. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Bow_Shock/THD_BS_crossings_2007_2019.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "bow-shock-themis-e-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Bow shock crossings, THEMIS E, 2007-2018 (Nguyen et al.)",
+        about: "1,511 crossings of Earth's bow shock by THEMIS E, 2007-2018, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1). Each event is the window around the crossing that the file gives (10 minutes to 68 minutes). The Cluster 1 list of the same deposit is already published, from AMDA (Cluster1_BS_crossings_Nguyen2021), which puts the crossing in the middle of the window. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Bow_Shock/THE_BS_crossings_2007_2019.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-double-star-tc1-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause crossings, Double Star TC1, 2004-2007 (Nguyen et al.)",
+        about: "931 crossings of Earth's magnetopause by Double Star TC1, 2004-2007, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1) and used for the magnetopause shape and location of Nguyen et al. (2022, parts 2 to 4). Each event is the window around the crossing that the file gives (1 hour). `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_Crossings/TC1_mp_Crossings.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-cluster-1-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause crossings, Cluster 1, 2001-2012 (Nguyen et al.)",
+        about: "1,813 crossings of Earth's magnetopause by Cluster 1, 2001-2012, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1) and used for the magnetopause shape and location of Nguyen et al. (2022, parts 2 to 4). Each event is the window around the crossing that the file gives (1 hour). `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_Crossings/cluster1Crossings(1).csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-cluster-3-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause crossings, Cluster 3, 2001-2009 (Nguyen et al.)",
+        about: "1,534 crossings of Earth's magnetopause by Cluster 3, 2001-2009, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1) and used for the magnetopause shape and location of Nguyen et al. (2022, parts 2 to 4). Each event is the window around the crossing that the file gives (1 hour). `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_Crossings/cluster3Crossings.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-themis-a-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause crossings, THEMIS A, 2007-2019 (Nguyen et al.)",
+        about: "2,824 crossings of Earth's magnetopause by THEMIS A, 2007-2019, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1) and used for the magnetopause shape and location of Nguyen et al. (2022, parts 2 to 4). Each event is the window around the crossing that the file gives (1 hour). `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_Crossings/themisACrossings.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-themis-b-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause crossings, THEMIS B, 2007-2009 (Nguyen et al.)",
+        about: "373 crossings of Earth's magnetopause by THEMIS B, 2007-2009, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1) and used for the magnetopause shape and location of Nguyen et al. (2022, parts 2 to 4). Each event is the window around the crossing that the file gives (1 hour). `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_Crossings/themisB_mp_Crossings.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-themis-c-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause crossings, THEMIS C, 2007-2009 (Nguyen et al.)",
+        about: "658 crossings of Earth's magnetopause by THEMIS C, 2007-2009, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1) and used for the magnetopause shape and location of Nguyen et al. (2022, parts 2 to 4). Each event is the window around the crossing that the file gives (1 hour). `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_Crossings/themisC_mp_Crossings.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-themis-d-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause crossings, THEMIS D, 2007-2016 (Nguyen et al.)",
+        about: "2,020 crossings of Earth's magnetopause by THEMIS D, 2007-2016, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1) and used for the magnetopause shape and location of Nguyen et al. (2022, parts 2 to 4). Each event is the window around the crossing that the file gives (1 hour). `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_Crossings/themisDCrossings.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-themis-e-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause crossings, THEMIS E, 2007-2019 (Nguyen et al.)",
+        about: "2,726 crossings of Earth's magnetopause by THEMIS E, 2007-2019, found by the gradient boosting classifier of near-Earth regions of Nguyen et al. (2022, part 1) and used for the magnetopause shape and location of Nguyen et al. (2022, parts 2 to 4). Each event is the window around the crossing that the file gives (1 hour). `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_Crossings/themisECrossings.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-flows-mms-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause plasma flow signatures, MMS, 2015-2019 (Nguyen et al.)",
+        about: "1,511 plasma flow signatures at Earth's magnetopause seen by MMS, 2015-2019, found by the authors' plasma flow classifier (8 s to 3 minutes each). The repository's README calls this list type magnetic reconnection jets; its folder calls them magnetopause plasma flow signatures. No paper in the repository describes this classifier. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_plasma_flow/MMS_mp_flow.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-flows-double-star-tc1-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause plasma flow signatures, Double Star TC1, 2004-2007 (Nguyen et al.)",
+        about: "806 plasma flow signatures at Earth's magnetopause seen by Double Star TC1, 2004-2007, found by the authors' plasma flow classifier (8 s to 3 minutes each). The repository's README calls this list type magnetic reconnection jets; its folder calls them magnetopause plasma flow signatures. No paper in the repository describes this classifier. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_plasma_flow/TC_mp_flow.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-flows-themis-a-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause plasma flow signatures, THEMIS A, 2007-2018 (Nguyen et al.)",
+        about: "5,245 plasma flow signatures at Earth's magnetopause seen by THEMIS A, 2007-2018, found by the authors' plasma flow classifier (10 s to 15 minutes each). The repository's README calls this list type magnetic reconnection jets; its folder calls them magnetopause plasma flow signatures. No paper in the repository describes this classifier. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_plasma_flow/themisA_mp_flow.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-flows-themis-b-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause plasma flow signatures, THEMIS B, 2007-2009 (Nguyen et al.)",
+        about: "455 plasma flow signatures at Earth's magnetopause seen by THEMIS B, 2007-2009, found by the authors' plasma flow classifier (10 s to 20 minutes each). The repository's README calls this list type magnetic reconnection jets; its folder calls them magnetopause plasma flow signatures. No paper in the repository describes this classifier. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_plasma_flow/themisB_mp_flow.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-flows-themis-c-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause plasma flow signatures, THEMIS C, 2007-2009 (Nguyen et al.)",
+        about: "1,682 plasma flow signatures at Earth's magnetopause seen by THEMIS C, 2007-2009, found by the authors' plasma flow classifier (10 s to 5 minutes each). The repository's README calls this list type magnetic reconnection jets; its folder calls them magnetopause plasma flow signatures. No paper in the repository describes this classifier. `probability` is not given in this file. `row` is the file's row (from 0). The file repeats 22 rows; a repeated row is one event here. Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_plasma_flow/themisC_mp_flow.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-flows-themis-d-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause plasma flow signatures, THEMIS D, 2007-2016 (Nguyen et al.)",
+        about: "3,724 plasma flow signatures at Earth's magnetopause seen by THEMIS D, 2007-2016, found by the authors' plasma flow classifier (10 s to 16 minutes each). The repository's README calls this list type magnetic reconnection jets; its folder calls them magnetopause plasma flow signatures. No paper in the repository describes this classifier. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_plasma_flow/themisD_mp_flow.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
+        key: "magnetopause-flows-themis-e-nguyen",
+        folder: NGUYEN_FOLDER,
+        name: "Magnetopause plasma flow signatures, THEMIS E, 2007-2018 (Nguyen et al.)",
+        about: "5,131 plasma flow signatures at Earth's magnetopause seen by THEMIS E, 2007-2018, found by the authors' plasma flow classifier (10 s to 16 minutes each). The repository's README calls this list type magnetic reconnection jets; its folder calls them magnetopause plasma flow signatures. No paper in the repository describes this classifier. `probability` is the classifier's probability for the event. `row` is the file's row (from 0). Read on each run from version 1.0 of the authors' Zenodo deposit.",
+        credit: NGUYEN,
+        url: "https://doi.org/10.5281/zenodo.5668298",
+        files: Files::Zipped {
+            url: NGUYEN_ZIP,
+            pattern: "*/Magnetopause_plasma_flow/themisE_mp_flow.csv",
+        },
+        read: nguyen_events,
+        part: "",
+    },
+    List {
         key: "mms-dayside-solar-wind-toy-edens",
         folder: TOY_EDENS_FOLDER,
         name: "MMS dayside solar wind intervals, 2015-2026 (Toy-Edens et al. 2024)",
@@ -3074,6 +3386,32 @@ fn richardson_structures(text: &str, part: &str) -> Result<Vec<Item>, String> {
             attributes: Map::new(),
         })
         .collect())
+}
+
+/// Nguyen et al.'s event lists: a pandas index, `begin`, `end` and `proba`. The index becomes
+/// `row`; a row repeating another but for its index is one event.
+fn nguyen_events(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    let mut events = timed_csv(text, "begin", "end")?;
+    for event in &mut events {
+        let row = event.attributes.remove("");
+        let probability = event.attributes.remove("proba");
+        event.id = format!(
+            "{}|{}|{}",
+            event.start.rfc3339().unwrap_or_default(),
+            event.stop.rfc3339().unwrap_or_default(),
+            probability
+                .as_ref()
+                .map(Value::to_string)
+                .unwrap_or_default()
+        );
+        event
+            .attributes
+            .extend(row.map(|row| ("row".to_owned(), row)));
+        event
+            .attributes
+            .extend(probability.map(|value| ("probability".to_owned(), value)));
+    }
+    Ok(events)
 }
 
 /// Toy-Edens et al.'s region intervals: `start`, `stop` and `probe`; `region` names the list.
@@ -7300,6 +7638,26 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn a_nguyen_row_repeated_but_for_its_index_is_one_event() {
+        let text = ",begin,end,proba\n\
+                    0,2007-05-03 11:18:40,2007-05-03 11:19:25,\n\
+                    1,2007-05-03 11:18:40,2007-05-03 11:19:25,\n\
+                    2,2007-04-09 01:19:00,2007-04-09 01:29:00,0.8174355881643369\n";
+        let events = nguyen_events(text, "").unwrap();
+        assert_eq!(events[0].id, events[1].id);
+        assert_ne!(events[0].id, events[2].id);
+        assert_eq!(
+            events[0].attributes,
+            json!({"row": 0.0}).as_object().unwrap().clone()
+        );
+        assert_eq!(
+            events[2].attributes["probability"],
+            json!(0.8174355881643369)
+        );
+        assert_eq!(events[2].stop, at("2007-04-09T01:29:00Z"));
     }
 
     #[test]
