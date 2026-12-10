@@ -113,6 +113,8 @@ const LLAMAICE_SOURCES: &str = "https://osprei.space/llamadata/otherCats_1.0.dat
 
 /// The description of a region list from our own run of the Olshevsky et al. (2021) classifier:
 /// it must say first that this is our version, with how the run differs from the paper.
+const TOY_EDENS_FOLDER: &str = "Literature/Earth/MMS dayside regions by clustering (Toy-Edens)";
+const TOY_EDENS: &str = "Toy-Edens, Mo, Raptis and Turner (2026), 8 years of dayside Magnetospheric Multiscale (MMS) unsupervised clustering plasma regions classifications, Zenodo, https://doi.org/10.5281/zenodo.24281436, licence CC-BY-4.0; see Toy-Edens, Mo, Raptis and Turner (2024), Classifying 8 Years of MMS Dayside Plasma Regions via Unsupervised Machine Learning, JGR Space Physics 129, e2024JA032431, https://doi.org/10.1029/2024JA032431.";
 const KOLLER: &str = "Koller (2025), THEMIS Dayside Magnetosheath Intervals and detected Jets 2008 - 2023; SIR and HSS Event Lists 1995-2023, Zenodo, https://doi.org/10.5281/zenodo.13843752, licence CC-BY-4.0; see Koller et al. (2025), Stability of the Earth's Dayside Magnetosheath, JGR Space Physics 130, https://doi.org/10.1029/2025JA034098.";
 const TYPE_III: &str = "HELIO Heliophysics Feature Catalogue (Observatoire de Paris), feature TYPE III, code RABAT3 v2.03 (X. Bonnin), https://voparis-helio.obspm.fr/hfc-gui/; method of Lobzin et al. (2009), Space Weather 7, https://doi.org/10.1029/2008SW000425. No licence stated.";
 const TYPE_III_ABOUT: &str = "Type III radio bursts found automatically (not checked by hand) in the dynamic spectra by the HELIO Feature Catalogue's RABAT3 code: start and end, the frequency range of the burst's box, peak intensity above background, the code's trust level, and `multiple` when bursts overlap. The catalogue stops at the end of 2011. Converted once from the HFC query service.";
@@ -207,7 +209,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 182] = [
+static LISTS: [List; 186] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2025,6 +2027,62 @@ static LISTS: [List; 182] = [
         part: "",
     },
     List {
+        key: "mms-dayside-solar-wind-toy-edens",
+        folder: TOY_EDENS_FOLDER,
+        name: "MMS dayside solar wind intervals, 2015-2026 (Toy-Edens et al. 2024)",
+        about: "19,576 intervals of 15 minutes or more when an MMS spacecraft was in the solar wind on the dayside, September 2015 to March 2026: 13,472 from the paper's release and 6,104 added in November 2026. Each region comes from the authors' unsupervised clustering of 1-minute MMS data on the dayside (features of the FPI ion energy spectrum, the magnetic field strength normalised to 50 nT and the ion temperature), with its labels then cleaned; an interval is a stretch of at least 15 minutes when the spacecraft stayed in the region. The authors warn that only changes of region end an interval, so a data gap inside one can make it look longer than it is; their 1-minute table on Zenodo gives the exact timing. `probe` is mms1 to mms4. That 1-minute table (1.4 GB, with positions and the name of each transition, such as bow shock or magnetopause) is not read here. Read on each run from Zenodo.",
+        credit: TOY_EDENS,
+        url: "https://doi.org/10.5281/zenodo.24281436",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/24281436/files/solar_wind_region_list.csv/content",
+            "https://zenodo.org/api/records/24281436/files/solar_wind_region_list_additions_20261116..csv/content",
+        ]),
+        read: toy_edens_regions,
+        part: "",
+    },
+    List {
+        key: "mms-dayside-ion-foreshock-toy-edens",
+        folder: TOY_EDENS_FOLDER,
+        name: "MMS dayside ion foreshock intervals, 2015-2026 (Toy-Edens et al. 2024)",
+        about: "10,993 intervals of 15 minutes or more when an MMS spacecraft was in the ion foreshock on the dayside, October 2015 to March 2026: 7,782 from the paper's release and 3,211 added in November 2026. Each region comes from the authors' unsupervised clustering of 1-minute MMS data on the dayside (features of the FPI ion energy spectrum, the magnetic field strength normalised to 50 nT and the ion temperature), with its labels then cleaned; an interval is a stretch of at least 15 minutes when the spacecraft stayed in the region. The authors warn that only changes of region end an interval, so a data gap inside one can make it look longer than it is; their 1-minute table on Zenodo gives the exact timing. `probe` is mms1 to mms4. That 1-minute table (1.4 GB, with positions and the name of each transition, such as bow shock or magnetopause) is not read here. Read on each run from Zenodo.",
+        credit: TOY_EDENS,
+        url: "https://doi.org/10.5281/zenodo.24281436",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/24281436/files/ion_foreshock_region_list.csv/content",
+            "https://zenodo.org/api/records/24281436/files/ion_foreshock_region_list_additions_20261116.csv/content",
+        ]),
+        read: toy_edens_regions,
+        part: "",
+    },
+    List {
+        key: "mms-dayside-magnetosheath-toy-edens",
+        folder: TOY_EDENS_FOLDER,
+        name: "MMS dayside magnetosheath intervals, 2015-2026 (Toy-Edens et al. 2024)",
+        about: "12,767 intervals of 15 minutes or more when an MMS spacecraft was in the magnetosheath on the dayside, September 2015 to March 2026: 10,450 from the paper's release and 2,317 added in November 2026. Each region comes from the authors' unsupervised clustering of 1-minute MMS data on the dayside (features of the FPI ion energy spectrum, the magnetic field strength normalised to 50 nT and the ion temperature), with its labels then cleaned; an interval is a stretch of at least 15 minutes when the spacecraft stayed in the region. The authors warn that only changes of region end an interval, so a data gap inside one can make it look longer than it is; their 1-minute table on Zenodo gives the exact timing. `probe` is mms1 to mms4. That 1-minute table (1.4 GB, with positions and the name of each transition, such as bow shock or magnetopause) is not read here. Read on each run from Zenodo.",
+        credit: TOY_EDENS,
+        url: "https://doi.org/10.5281/zenodo.24281436",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/24281436/files/magnetosheath_region_list.csv/content",
+            "https://zenodo.org/api/records/24281436/files/magnetosheath_region_list_additions_20261116..csv/content",
+        ]),
+        read: toy_edens_regions,
+        part: "",
+    },
+    List {
+        key: "mms-dayside-magnetosphere-toy-edens",
+        folder: TOY_EDENS_FOLDER,
+        name: "MMS dayside magnetosphere intervals, 2015-2026 (Toy-Edens et al. 2024)",
+        about: "8,055 intervals of 15 minutes or more when an MMS spacecraft was in the magnetosphere on the dayside, September 2015 to March 2026: 7,036 from the paper's release and 1,019 added in November 2026. Each region comes from the authors' unsupervised clustering of 1-minute MMS data on the dayside (features of the FPI ion energy spectrum, the magnetic field strength normalised to 50 nT and the ion temperature), with its labels then cleaned; an interval is a stretch of at least 15 minutes when the spacecraft stayed in the region. The authors warn that only changes of region end an interval, so a data gap inside one can make it look longer than it is; their 1-minute table on Zenodo gives the exact timing. `probe` is mms1 to mms4. That 1-minute table (1.4 GB, with positions and the name of each transition, such as bow shock or magnetopause) is not read here. Read on each run from Zenodo.",
+        credit: TOY_EDENS,
+        url: "https://doi.org/10.5281/zenodo.24281436",
+        files: Files::Remote(&[
+            "https://zenodo.org/api/records/24281436/files/magnetosphere_region_list.csv/content",
+            "https://zenodo.org/api/records/24281436/files/magnetosphere_region_list_additions_20261116..csv/content",
+        ]),
+        read: toy_edens_regions,
+        part: "",
+    },
+    List {
         key: "type-iii-wind-hfc",
         folder: "Literature/Sun/Type III radio bursts (HELIO HFC)",
         name: "Type III radio bursts, Wind/WAVES RAD2, 1996-2011 (HELIO HFC)",
@@ -2856,6 +2914,15 @@ fn wso_tilts(text: &str, _part: &str) -> Result<Vec<Item>, String> {
             })
         })
         .collect()
+}
+
+/// Toy-Edens et al.'s region intervals: `start`, `stop` and `probe`; `region` names the list.
+fn toy_edens_regions(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    let mut intervals = timed_csv(text, "start", "stop")?;
+    for interval in &mut intervals {
+        interval.attributes.remove("region");
+    }
+    Ok(intervals)
 }
 
 /// A table kept in this crate: a header, `start` and `stop` in RFC 3339, then the attributes.
@@ -7032,6 +7099,20 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn a_toy_edens_region_interval_keeps_its_probe_not_its_region() {
+        let text =
+            "start,stop,probe,region\n2015-09-02 17:06:00,2015-09-02 17:25:59,mms1,magnetosheath\n";
+        let intervals = toy_edens_regions(text, "").unwrap();
+        assert_eq!(intervals.len(), 1);
+        assert_eq!(intervals[0].start, at("2015-09-02T17:06:00Z"));
+        assert_eq!(intervals[0].stop, at("2015-09-02T17:25:59Z"));
+        assert_eq!(
+            intervals[0].attributes,
+            json!({"probe": "mms1"}).as_object().unwrap().clone()
+        );
     }
 
     #[test]

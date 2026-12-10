@@ -28,7 +28,7 @@ use Count::{AtLeast, Exact};
 /// which would only hide a provider that is down.
 const LIST_TIMEOUT: Duration = Duration::from_secs(180);
 
-const EXPECTED: [(&str, Count); 97] = [
+const EXPECTED: [(&str, Count); 101] = [
     ("juno-magnetopause", Exact(243)),
     ("juno-bow-shock", Exact(75)),
     ("cassini-magnetopause", Exact(2123)),
@@ -99,6 +99,10 @@ const EXPECTED: [(&str, Count); 97] = [
     ("cluster-jets-archer", Exact(2771)),
     ("cluster-jets-koller", Exact(864)),
     ("maven-magnetosheath-jets-du", Exact(91965)),
+    ("mms-dayside-solar-wind-toy-edens", Exact(19576)),
+    ("mms-dayside-ion-foreshock-toy-edens", Exact(10993)),
+    ("mms-dayside-magnetosheath-toy-edens", Exact(12767)),
+    ("mms-dayside-magnetosphere-toy-edens", Exact(8055)),
     ("soda-shocks-psp", AtLeast(88)),
     ("soda-shocks-solar-orbiter", AtLeast(171)),
     ("soda-shocks-stereo-a", AtLeast(288)),
