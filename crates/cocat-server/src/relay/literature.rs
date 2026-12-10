@@ -127,6 +127,8 @@ const NGUYEN_FOLDER: &str =
     "Literature/Earth/Bow shock, magnetopause and flows by machine learning (Nguyen)";
 const NGUYEN: &str = "Nguyen (2021), gautiernguyen/in-situ_Events_lists: In-situ Events list, v1.0, Zenodo, https://doi.org/10.5281/zenodo.5668298 (licence given as other, open; the repository has no licence file); see Nguyen, Aunai, Michotte de Welle, Jeandet, Lavraud and Fontaine (2022), Massive Multi-Mission Statistical Study and Analytical Modeling of the Earth's Magnetopause, parts 1 to 4, JGR Space Physics 127, https://doi.org/10.1029/2021JA029773, https://doi.org/10.1029/2021JA029774, https://doi.org/10.1029/2021JA030112 and https://doi.org/10.1029/2021JA029776.";
 const NGUYEN_ZIP: &str = "https://zenodo.org/api/records/5668298/files/gautiernguyen/in-situ_Events_lists-v1.0.zip/content";
+const BELAKHOVSKY_FOLDER: &str = "Literature/Earth/Extreme GICs in north-west Russia (Belakhovsky)";
+const BELAKHOVSKY: &str = "Belakhovsky, Pilipenko, Selivanov, Sakharov, Zhang and Kolobov (2026), The Extreme GIC Occurrence During 11 years of Observations in the North-West of Russia, Space Weather 24, e2025SW004575, https://doi.org/10.1029/2025SW004575, Supporting Information S1, Tables 1 and 2; licence CC-BY-NC-ND-4.0: the event times and values are given here with this citation.";
 const KOLLER: &str = "Koller (2025), THEMIS Dayside Magnetosheath Intervals and detected Jets 2008 - 2023; SIR and HSS Event Lists 1995-2023, Zenodo, https://doi.org/10.5281/zenodo.13843752, licence CC-BY-4.0; see Koller et al. (2025), Stability of the Earth's Dayside Magnetosheath, JGR Space Physics 130, https://doi.org/10.1029/2025JA034098.";
 const TYPE_III: &str = "HELIO Heliophysics Feature Catalogue (Observatoire de Paris), feature TYPE III, code RABAT3 v2.03 (X. Bonnin), https://voparis-helio.obspm.fr/hfc-gui/; method of Lobzin et al. (2009), Space Weather 7, https://doi.org/10.1029/2008SW000425. No licence stated.";
 const TYPE_III_ABOUT: &str = "Type III radio bursts found automatically (not checked by hand) in the dynamic spectra by the HELIO Feature Catalogue's RABAT3 code: start and end, the frequency range of the burst's box, peak intensity above background, the code's trust level, and `multiple` when bursts overlap. The catalogue stops at the end of 2011. Converted once from the HFC query service.";
@@ -221,7 +223,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 218] = [
+static LISTS: [List; 220] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2101,6 +2103,28 @@ static LISTS: [List; 218] = [
         credit: "Wang, Hadid, Aizawa and Sahraoui (2025), Mercury's low-latitude boundary layer: MESSENGER LLBL interval dataset, Zenodo, https://doi.org/10.5281/zenodo.17957319, licence CC-BY-4.0; see Wang, Hadid, Aizawa, Sahraoui, Raines and Lavraud (2026), Mercury's Low-Latitude Boundary Layer: Identification of Distinct Proton Populations Using MESSENGER Spacecraft Data, JGR Planets 131, e2025JE009617, https://doi.org/10.1029/2025JE009617.",
         url: "https://doi.org/10.5281/zenodo.17957319",
         files: Files::Kept(include_str!("data/wang_2025_messenger_llbl.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "extreme-gic-vykhodnoy-belakhovsky",
+        folder: BELAKHOVSKY_FOLDER,
+        name: "Extreme geomagnetically induced currents at Vykhodnoy, Kola Peninsula, 2012-2022 (Belakhovsky et al. 2026)",
+        about: "The 92 extreme GIC bursts recorded in the power line at the auroral Vykhodnoy (VKH) sub-station, Murmansk region, from March 2012 to November 2022: the current exceeded 20 A (the largest is 71.5 A, 2 September 2016). Each event is the moment of the burst's maximum, to the minute. Attributes: `event_number` in the table; `gic_a`, the signed amplitude (A); `duration_min`, how long the current stays above 5 A around the maximum; `db_dt_nt_per_min`; `symh_nt` at the burst and `symh_storm_min_nt`, the storm's lowest SYM-H; `bz_nt`, the IMF Bz; `storm_type`, the solar wind driver from the catalogue of Yermolaev et al. (2023) (CME with its sheath SH, magnetic cloud MC or ejecta EJ, fast wind, CIR, or No below the -40 nT storm threshold); `ae_nt`; `ie_nt` and `ie_max_nt`, the IMAGE electrojet index at the burst and its maximum; and `disturbance`, the local geomagnetic disturbance (WAEJ or EAEJ, the westward or eastward auroral electrojet, saw for a sawtooth event, rec for a substorm recovery, SC or SI, Pc5 or Pi3 pulsations). When several bursts come within a few hours, only the strongest is listed. The GIC recordings themselves are open only to EURISGIC members. Converted once from the paper's Supporting Information S1 (decimal commas read as points). Events 18 and 19 carry a star in the table that it does not explain; `starred` is yes for them.",
+        credit: BELAKHOVSKY,
+        url: "https://doi.org/10.1029/2025SW004575",
+        files: Files::Kept(include_str!("data/belakhovsky_2026_extreme_gic_vkh.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "extreme-gic-kondopoga-belakhovsky",
+        folder: BELAKHOVSKY_FOLDER,
+        name: "Extreme geomagnetically induced currents at Kondopoga, Karelia, 2012-2022 (Belakhovsky et al. 2026)",
+        about: "The 32 extreme GIC bursts recorded in the power line at the subauroral Kondopoga (KND) sub-station, Karelia, from February 2012 to April 2022: the current exceeded 5 A (the largest is 27.49 A, 7 October 2015). Each event is the moment of the burst's maximum, to the minute. Attributes: `event_number` in the table; `gic_a`, the signed amplitude (A); `duration_min`, how long the current stays above 1 A around the maximum; `db_dt_nt_per_min`; `symh_nt` at the burst and `symh_storm_min_nt`, the storm's lowest SYM-H; `bz_nt`, the IMF Bz; `storm_type`, the solar wind driver from the catalogue of Yermolaev et al. (2023) (CME with its sheath SH, magnetic cloud MC or ejecta EJ, fast wind, CIR, or No below the -40 nT storm threshold); `ae_nt`; `ie_nt` and `ie_max_nt`, the IMAGE electrojet index at the burst and its maximum; and `disturbance`, the local geomagnetic disturbance (WAEJ or EAEJ, the westward or eastward auroral electrojet, saw for a sawtooth event, rec for a substorm recovery, SC or SI, Pc5 or Pi3 pulsations). When several bursts come within a few hours, only the strongest is listed. The GIC recordings themselves are open only to EURISGIC members. Converted once from the paper's Supporting Information S1 (decimal commas read as points).",
+        credit: BELAKHOVSKY,
+        url: "https://doi.org/10.1029/2025SW004575",
+        files: Files::Kept(include_str!("data/belakhovsky_2026_extreme_gic_knd.csv")),
         read: kept_table,
         part: "",
     },
@@ -7649,6 +7673,32 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn the_extreme_gics_pass_each_stations_threshold() {
+        for (table, count, threshold, largest) in [
+            (
+                include_str!("data/belakhovsky_2026_extreme_gic_vkh.csv"),
+                92,
+                20.0,
+                71.5,
+            ),
+            (
+                include_str!("data/belakhovsky_2026_extreme_gic_knd.csv"),
+                32,
+                5.0,
+                27.49,
+            ),
+        ] {
+            let bursts = kept_table(table, "").unwrap();
+            assert_eq!(bursts.len(), count);
+            let amplitudes = bursts
+                .iter()
+                .map(|burst| burst.attributes["gic_a"].as_f64().unwrap().abs());
+            assert!(amplitudes.clone().all(|amplitude| amplitude >= threshold));
+            assert_eq!(amplitudes.fold(0.0, f64::max), largest);
+        }
     }
 
     #[test]
