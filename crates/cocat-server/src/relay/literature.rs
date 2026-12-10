@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 223] = [
+static LISTS: [List; 224] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2162,6 +2162,17 @@ static LISTS: [List; 223] = [
         credit: WIKIPEDIA_SOLAR_STORMS,
         url: "https://en.wikipedia.org/w/index.php?title=List_of_solar_storms&oldid=1390421296",
         files: Files::Kept(include_str!("data/wikipedia_missed_cmes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "artemis-ech-waves-poppe",
+        folder: "Literature/Moon",
+        name: "Electron cyclotron harmonic waves near the Moon, ARTEMIS, 2011-2024 (Poppe et al. 2025)",
+        about: "2,002 intervals when ARTEMIS saw electron cyclotron harmonic (ECH) waves, electrostatic emissions between harmonics of the electron gyrofrequency, in the plasma around the Moon: 1,082 by P1 (THEMIS-B) and 920 by P2 (THEMIS-C), 16 July 2011 to 14 December 2024. Each event runs from the interval's start to its end, to the second (25 s to 110 minutes). `probe` names the spacecraft. One P1 interval, 6 November 2022, is listed with its end (21:05:35) before its start (21:15:01); it is kept with the two times swapped, and `times_swapped` is yes. Converted once from the Zenodo file.",
+        credit: "Poppe (2025), Dataset for \"ARTEMIS observations of electron cyclotron harmonic waves in the lunar plasma environment\", Zenodo, https://doi.org/10.5281/zenodo.15832734, licence CC-BY-4.0; see Poppe, Halekas, Malaspina, Zhang and Angelopoulos (2025), ARTEMIS Observations of Electron Cyclotron Harmonic Waves in the Lunar Plasma Environment, GRL 52, e2025GL116971, https://doi.org/10.1029/2025GL116971.",
+        url: "https://doi.org/10.5281/zenodo.15832734",
+        files: Files::Kept(include_str!("data/poppe_2025_artemis_ech.csv")),
         read: kept_table,
         part: "",
     },
@@ -7899,6 +7910,27 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             intervals[0].attributes,
             json!({"probe": "mms1"}).as_object().unwrap().clone()
         );
+    }
+
+    #[test]
+    fn the_artemis_ech_waves_are_both_probes_intervals() {
+        let list = LISTS
+            .iter()
+            .find(|list| list.key == "artemis-ech-waves-poppe")
+            .unwrap();
+        let Files::Kept(table) = list.files else {
+            panic!("not kept");
+        };
+        let waves = (list.read)(table, list.part).unwrap();
+        assert_eq!(waves.len(), 2002);
+        let p1 = waves
+            .iter()
+            .filter(|wave| wave.attributes["probe"] == json!("THEMIS-B (ARTEMIS P1)"))
+            .count();
+        assert_eq!(p1, 1082);
+        let swapped = starting_at(&waves, "2022-11-06T21:05:35Z");
+        assert_eq!(swapped.stop, at("2022-11-06T21:15:01Z"));
+        assert_eq!(swapped.attributes["times_swapped"], json!("yes"));
     }
 
     #[test]
