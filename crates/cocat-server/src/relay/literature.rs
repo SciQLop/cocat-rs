@@ -121,8 +121,10 @@ const RADHAKRISHNAN: &str = "Radhakrishnan, Fuselier, Petrinec, Rice, Nykyri, Tr
 const RICHARDSON_FOLDER: &str =
     "Literature/Heliosphere/Solar wind structures since 1963 (Richardson)";
 const RICHARDSON: &str = "Richardson (2023-2026), Solar Wind Structure List Since 1963, Harvard Dataverse, https://doi.org/10.7910/DVN/P4X3IZ, licence CC0-1.0; see Richardson and Cane (2012), Near-earth solar wind flows and related geomagnetic activity during more than four solar cycles (1963-2011), J. Space Weather Space Clim. 2, A02, https://doi.org/10.1051/swsc/2012003.";
-/// The whole deposit, zipped: its latest version, whatever the file's id in that version.
-const RICHARDSON_ZIP: &str = "https://dataverse.harvard.edu/api/access/dataset/:persistentId/?persistentId=doi:10.7910/DVN/P4X3IZ&format=original";
+/// The deposit's file index, whose link leads to the latest version of the list: each version
+/// gives the file a new id. Its zip of the whole deposit is slow (about a minute) and has
+/// answered with an empty body.
+const RICHARDSON_INDEX: &str = "https://dataverse.harvard.edu/api/datasets/:persistentId/dirindex?persistentId=doi:10.7910/DVN/P4X3IZ";
 const NGUYEN_FOLDER: &str =
     "Literature/Earth/Bow shock, magnetopause and flows by machine learning (Nguyen)";
 const NGUYEN: &str = "Nguyen (2021), gautiernguyen/in-situ_Events_lists: In-situ Events list, v1.0, Zenodo, https://doi.org/10.5281/zenodo.5668298 (licence given as other, open; the repository has no licence file); see Nguyen, Aunai, Michotte de Welle, Jeandet, Lavraud and Fontaine (2022), Massive Multi-Mission Statistical Study and Analytical Modeling of the Earth's Magnetopause, parts 1 to 4, JGR Space Physics 127, https://doi.org/10.1029/2021JA029773, https://doi.org/10.1029/2021JA029774, https://doi.org/10.1029/2021JA030112 and https://doi.org/10.1029/2021JA029776.";
@@ -2146,9 +2148,9 @@ static LISTS: [List; 221] = [
         about: "1,031 intervals of flows from coronal mass ejections: interplanetary CMEs with their upstream shocks and sheaths. Occasionally such a structure starts at the passage of its shock, from Richardson's classification of near-Earth solar wind since the start of OMNI in November 1963 (category 1; count of version 3, which runs to January 2026). The classification is mainly from the solar wind plasma and magnetic field, as described in Richardson and Cane (2012); in data gaps it also uses cosmic ray intensities and geomagnetic indices. The list gives only the start of each structure, to about the hour: each event runs until the next structure starts, and the last until the list's end mark. The classification was made in stages since 1999, so its criteria may not be uniform, and the transitions to and from slow wind can be subjective. On 14 April 2004 a start is listed twice; it is one structure here. Read on each run from the deposit's latest version at Harvard Dataverse, which grows.",
         credit: RICHARDSON,
         url: "https://doi.org/10.7910/DVN/P4X3IZ",
-        files: Files::Zipped {
-            url: RICHARDSON_ZIP,
-            pattern: "SWSTRUC.csv",
+        files: Files::Linked {
+            index: RICHARDSON_INDEX,
+            pattern: "/api/access/datafile/*",
         },
         read: richardson_structures,
         part: "1",
@@ -2160,9 +2162,9 @@ static LISTS: [List; 221] = [
         about: "2,148 intervals of corotating high-speed streams from coronal holes, typically faster than about 450 km/s, with the stream interaction region at their leading edge, from Richardson's classification of near-Earth solar wind since the start of OMNI in November 1963 (category 2; count of version 3, which runs to January 2026). The classification is mainly from the solar wind plasma and magnetic field, as described in Richardson and Cane (2012); in data gaps it also uses cosmic ray intensities and geomagnetic indices. The list gives only the start of each structure, to about the hour: each event runs until the next structure starts, and the last until the list's end mark. The classification was made in stages since 1999, so its criteria may not be uniform, and the transitions to and from slow wind can be subjective. On 14 April 2004 a start is listed twice; it is one structure here. Read on each run from the deposit's latest version at Harvard Dataverse, which grows.",
         credit: RICHARDSON,
         url: "https://doi.org/10.7910/DVN/P4X3IZ",
-        files: Files::Zipped {
-            url: RICHARDSON_ZIP,
-            pattern: "SWSTRUC.csv",
+        files: Files::Linked {
+            index: RICHARDSON_INDEX,
+            pattern: "/api/access/datafile/*",
         },
         read: richardson_structures,
         part: "2",
@@ -2174,9 +2176,9 @@ static LISTS: [List; 221] = [
         about: "2,443 intervals of slower interstream solar wind, typically from the streamer belt, from Richardson's classification of near-Earth solar wind since the start of OMNI in November 1963 (category 3; count of version 3, which runs to January 2026). The classification is mainly from the solar wind plasma and magnetic field, as described in Richardson and Cane (2012); in data gaps it also uses cosmic ray intensities and geomagnetic indices. The list gives only the start of each structure, to about the hour: each event runs until the next structure starts, and the last until the list's end mark. The classification was made in stages since 1999, so its criteria may not be uniform, and the transitions to and from slow wind can be subjective. On 14 April 2004 a start is listed twice; it is one structure here. Read on each run from the deposit's latest version at Harvard Dataverse, which grows.",
         credit: RICHARDSON,
         url: "https://doi.org/10.7910/DVN/P4X3IZ",
-        files: Files::Zipped {
-            url: RICHARDSON_ZIP,
-            pattern: "SWSTRUC.csv",
+        files: Files::Linked {
+            index: RICHARDSON_INDEX,
+            pattern: "/api/access/datafile/*",
         },
         read: richardson_structures,
         part: "3",
@@ -2188,9 +2190,9 @@ static LISTS: [List; 221] = [
         about: "349 intervals of solar wind whose classification is unclear or uncertain, for instance because of data gaps, from Richardson's classification of near-Earth solar wind since the start of OMNI in November 1963 (category 0; count of version 3, which runs to January 2026). The classification is mainly from the solar wind plasma and magnetic field, as described in Richardson and Cane (2012); in data gaps it also uses cosmic ray intensities and geomagnetic indices. The list gives only the start of each structure, to about the hour: each event runs until the next structure starts, and the last until the list's end mark. The classification was made in stages since 1999, so its criteria may not be uniform, and the transitions to and from slow wind can be subjective. On 14 April 2004 a start is listed twice; it is one structure here. Read on each run from the deposit's latest version at Harvard Dataverse, which grows.",
         credit: RICHARDSON,
         url: "https://doi.org/10.7910/DVN/P4X3IZ",
-        files: Files::Zipped {
-            url: RICHARDSON_ZIP,
-            pattern: "SWSTRUC.csv",
+        files: Files::Linked {
+            index: RICHARDSON_INDEX,
+            pattern: "/api/access/datafile/*",
         },
         read: richardson_structures,
         part: "0",
@@ -3394,7 +3396,7 @@ fn wso_tilts(text: &str, _part: &str) -> Result<Vec<Item>, String> {
 }
 
 /// Richardson's solar wind structures: a header, then rows `year, day of year, hour, minute,
-/// type` giving when each structure starts; it lasts until the next row, and the type -1 marks
+/// type`, separated by commas or tabs, giving when each structure starts; it lasts until the next row, and the type -1 marks
 /// where the list ends. `part` is the type of the list's structures. A row repeating the one
 /// before it is one structure.
 fn richardson_structures(text: &str, part: &str) -> Result<Vec<Item>, String> {
@@ -3403,7 +3405,7 @@ fn richardson_structures(text: &str, part: &str) -> Result<Vec<Item>, String> {
         .skip(1)
         .filter(|line| !line.trim().is_empty())
         .map(|line| {
-            let cells: Vec<&str> = line.split(',').map(str::trim).collect();
+            let cells: Vec<&str> = line.split([',', '\t']).map(str::trim).collect();
             let [year, day, hour, minute, kind] = cells[..] else {
                 return Err(format!("not five fields: {line:?}"));
             };
@@ -7788,6 +7790,11 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         assert_eq!(cmes.len(), 1);
         assert_eq!(cmes[0].stop, at("2004-04-16T00:00:00Z"));
         assert!(richardson_structures("header\n2004 , 104 , 00 , 00 , 7\n", "1").is_err());
+        let tabbed = "Year \t day\n2004 \t 105 \t 12 \t 30 \t 1\n2004 \t 107 \t 00 \t 00 \t 3\n";
+        assert_eq!(
+            richardson_structures(tabbed, "1").unwrap()[0].stop,
+            at("2004-04-16T00:00:00Z")
+        );
     }
 
     #[test]

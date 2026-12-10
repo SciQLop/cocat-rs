@@ -64,8 +64,8 @@ const STORAGE: [(&str, &str); 5] = [
         "files.de-1.osf.io",
         "objectstorage.eu-frankfurt-1.oraclecloud.com",
     ),
-    // Harvard Dataverse zips a whole dataset on its own zip server, a link valid once.
-    ("dataverse.harvard.edu", "rserve.dataverse.harvard.edu"),
+    // Harvard Dataverse hands each file download to a signed URL in its S3 bucket.
+    ("dataverse.harvard.edu", "dvn-cloud-iqss.s3.amazonaws.com"),
 ];
 
 /// One list a provider publishes: a public catalogue `public.<provider>.<key>` holding one
@@ -691,20 +691,19 @@ mod tests {
     }
 
     #[test]
-    fn harvard_dataverse_hands_a_dataset_zip_to_its_zip_server() {
-        let asked = url(
-            "https://dataverse.harvard.edu/api/access/dataset/:persistentId/?persistentId=doi:10.7910/DVN/P4X3IZ&format=original",
+    fn harvard_dataverse_hands_its_downloads_to_its_s3_bucket() {
+        let asked = url("https://dataverse.harvard.edu/api/access/datafile/14314990");
+        let bucket = url(
+            "https://dvn-cloud-iqss.s3.amazonaws.com/10.7910/DVN/P4X3IZ/1a1126fcabe-4892e71c713e?X-Amz-Expires=3600",
         );
-        let zipped =
-            url("https://rserve.dataverse.harvard.edu/cgi-bin/zipdownload?9e8-094f61d1d5b5");
 
-        assert!(follows(&zipped, std::slice::from_ref(&asked)));
+        assert!(follows(&bucket, std::slice::from_ref(&asked)));
         assert!(!follows(
-            &url("https://dvn-cloud-iqss.s3.amazonaws.com/10.7910/DVN/P4X3IZ/a"),
+            &url("https://another-bucket.s3.amazonaws.com/a"),
             std::slice::from_ref(&asked)
         ));
         assert!(!follows(
-            &zipped,
+            &bucket,
             &[url("https://zenodo.org/api/records/1/files/a/content")]
         ));
     }
