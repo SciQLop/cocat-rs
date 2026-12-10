@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 230] = [
+static LISTS: [List; 231] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2230,6 +2230,17 @@ static LISTS: [List; 230] = [
         credit: "Krueger, H. et al., Galileo Dust Detection System impact data, PDS data set GO-D-GDDS-5-DUST-V4.1, NASA Planetary Data System, Planetary Plasma Interactions node, volume GOMW_5003, https://pds-ppi.igpp.ucla.edu/volume/GOMW_5003/DATA/DDS/; see Gruen et al. (1995) and Krueger et al. (1999, 2001, 2006, 2009), as the PDS label cites. NASA PDS data, no licence stated.",
         url: "https://pds-ppi.igpp.ucla.edu/volume/GOMW_5003/DATA/DDS/",
         files: Files::Kept(include_str!("data/galileo_dds_impacts.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "ulysses-dust-impacts-dds",
+        folder: "Literature/Dust",
+        name: "Dust impacts on Ulysses' Dust Detection System, 1990-2007 (PDS)",
+        about: "All 6,719 events of the impact table of the Ulysses Dust Detection System (DDS), 28 October 1990 to 30 November 2007, along Ulysses' polar orbit around the Sun (1.03 to 5.4 AU, ecliptic latitudes up to 79 degrees; 588 impacts within 0.5 AU of Jupiter), from the PDS data set ULY-D-UDDS-5-DUST-V3.1 (2010). Each event is the moment of one impact, to the minute, as the table gives it. `event_class` is the instrument team's class, 0 to 3 (1,240, 463, 3,042 and 1,974 events): class 0 holds the events not put in a higher class, and class 3 is generally dust impacts only. `ion_amplitude_range` (1 to 6) bins the impact charge, roughly a decade each. `speed_km_s` and `mass_g` are the derived impact speed and particle mass, with `speed_error_factor` and `mass_error_factor` (multiply and divide for the upper and lower estimates); they are left out for the 354 impacts whose speed could not be determined. `sounder_flag` says whether the URAP radio sounder, which disturbs the DDS, was off (0, 6,636 impacts), on (1, 29) or switching within the minute (2, 54). Also kept: the spacecraft's distance to the Sun and to Jupiter (AU), its heliocentric ecliptic longitude and latitude, and the detector axis's ecliptic longitude and latitude (degrees, equinox 1950). The other columns are the instrument's raw codes, documented in the PDS table. Converted once from ulyddust.tab at the PDS Planetary Plasma Interactions node.",
+        credit: "Krueger, H. et al., Ulysses Dust Detection System impact data, PDS data set ULY-D-UDDS-5-DUST-V3.1, NASA Planetary Data System, Planetary Plasma Interactions node, volume ULY_5001, https://pds-ppi.igpp.ucla.edu/volume/ULY_5001/DATA/DDS/; see Gruen et al. (1995) and Krueger et al. (1999, 2006, 2009), as the PDS label cites. NASA PDS data, no licence stated.",
+        url: "https://pds-ppi.igpp.ucla.edu/volume/ULY_5001/DATA/DDS/",
+        files: Files::Kept(include_str!("data/ulysses_dds_impacts.csv")),
         read: kept_table,
         part: "",
     },
@@ -7989,6 +8000,19 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             .filter(|storm| storm.attributes["driver"] != json!("Undefined"))
             .count();
         assert_eq!(driven, 609, "the storms of Marchezi et al. (2026)");
+    }
+
+    #[test]
+    fn the_ulysses_dust_impacts_are_the_pds_table() {
+        let impacts = kept_table(include_str!("data/ulysses_dds_impacts.csv"), "").unwrap();
+        assert_eq!(impacts.len(), 6719, "ROWS of the PDS label");
+        assert_eq!(impacts[0].start, at("1990-10-28T13:53:00Z"));
+        assert_eq!(impacts[6718].start, at("2007-11-30T08:17:00Z"));
+        let sounder_on = impacts
+            .iter()
+            .filter(|impact| impact.attributes["sounder_flag"] == json!(1.0))
+            .count();
+        assert_eq!(sounder_on, 29);
     }
 
     #[test]
