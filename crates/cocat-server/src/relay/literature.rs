@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 226] = [
+static LISTS: [List; 227] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2195,6 +2195,19 @@ static LISTS: [List; 226] = [
         credit: "Shaikh, Vasko, Hutchinson, Kamaletdinov, Holmes, Newman and Mozer (2023), Slow Electron Holes in the Earth's Magnetosheath (data), Zenodo, https://doi.org/10.5281/zenodo.8317584, licence CC-BY-4.0; see Shaikh et al. (2024), Slow Electron Holes in the Earth's Magnetosheath, JGR Space Physics 129, e2023JA032059, https://doi.org/10.1029/2023JA032059.",
         url: "https://doi.org/10.5281/zenodo.8317584",
         files: Files::Kept(include_str!("data/shaikh_2024_mms_slow_electron_holes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "rosetta-mirror-modes-tello-fallau",
+        folder: "Literature/Comets",
+        name: "Mirror modes at comet 67P, Rosetta, 2014-2016 (Tello Fallau et al. 2023)",
+        about: "The 565 mirror-mode signatures that Tello Fallau et al. (2023) found in the Rosetta magnetic field around comet 67P/Churyumov-Gerasimenko, 14 December 2014 to 28 February 2016: compressional, quasi-linearly polarised structures, found with the magnetic-field-only method, a magnetic field / plasma density anticorrelation and a peak/dip identification. They are mostly single events; the paper finds only one mirror-mode train. Each event runs from its beginning to its end, to the second (30 to 79 s). `pearson_b_n` is the Pearson coefficient of the field strength / density anticorrelation (-0.70 to -0.99). The file's two array indices are left out. Converted once from the Zenodo file.",
+        credit: "Tello Fallau, Goetz, Simon Wedlund and Volwerk (2023), Rosetta's Mission Mirror Mode Events, Zenodo, https://doi.org/10.5281/zenodo.7685489, licence CC-BY-4.0; see Tello Fallau, Goetz, Simon Wedlund, Volwerk and Moeslinger (2023), Revisiting mirror modes in the plasma environment of comet 67P/Churyumov-Gerasimenko, Ann. Geophys. 41, 569-587, https://doi.org/10.5194/angeo-41-569-2023.",
+        url: "https://doi.org/10.5281/zenodo.7685489",
+        files: Files::Kept(include_str!(
+            "data/tello_fallau_2023_rosetta_mirror_modes.csv"
+        )),
         read: kept_table,
         part: "",
     },
@@ -7931,6 +7944,21 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         assert_eq!(
             intervals[0].attributes,
             json!({"probe": "mms1"}).as_object().unwrap().clone()
+        );
+    }
+
+    #[test]
+    fn the_rosetta_mirror_modes_are_the_papers_565() {
+        let modes = kept_table(
+            include_str!("data/tello_fallau_2023_rosetta_mirror_modes.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(modes.len(), 565);
+        assert!(
+            modes
+                .iter()
+                .all(|mode| mode.attributes["pearson_b_n"].as_f64() < Some(-0.7))
         );
     }
 
