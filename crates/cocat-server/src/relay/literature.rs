@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 228] = [
+static LISTS: [List; 229] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2219,6 +2219,17 @@ static LISTS: [List; 228] = [
         credit: "Jorgensen, Benn, Connerney, Denver, Jorgensen, Andersen and Bolton (2020), Distribution of interplanetary dust detected by the Juno spacecraft and its contribution to the Zodiacal Light (IDP list), Zenodo, https://doi.org/10.5281/zenodo.3780602, licence CC-BY-4.0; see Jorgensen et al. (2021), JGR Planets 126, e2020JE006509, https://doi.org/10.1029/2020JE006509, and, against the impact interpretation, Pokorny, Szalay, Horanyi and Kuchner (2022), Modeling Meteoroid Impacts on the Juno Spacecraft, PSJ 3, 14, https://doi.org/10.3847/PSJ/ac4019. UTC from NAIF SPICE kernels JNO_SCLKSCET.00213.tsc and naif0012.tls.",
         url: "https://doi.org/10.5281/zenodo.3780602",
         files: Files::Kept(include_str!("data/jorgensen_2021_juno_idp_detections.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "galileo-dust-impacts-dds",
+        folder: "Literature/Dust",
+        name: "Dust impacts on Galileo's Dust Detection System, 1989-2003 (PDS)",
+        about: "All 21,250 events of the impact table of the Galileo Dust Detection System (DDS), 31 December 1989 to 21 September 2003, during the cruise and around Jupiter (20,026 impacts within 0.5 AU of Jupiter), from the PDS data set GO-D-GDDS-5-DUST-V4.1 (2010). Each event is the moment of one impact, to the second; `time_error_min` is the uncertainty of that time in minutes (0 means 2/3 s): mostly 8 or 22 minutes, and 259 or 260 minutes for 3,468 impacts. `event_class` is the instrument team's class, 1 to 3 (259, 10,656 and 10,335 events): the higher the class, the more restricted the measured signals, and class 3 is generally dust impacts only. `ion_amplitude_range` (1 to 6) bins the impact charge, roughly a decade each. `speed_km_s` and `mass_g` are the derived impact speed and particle mass, with `speed_error_factor` and `mass_error_factor` (multiply and divide for the upper and lower estimates); they are left out for the 2,138 impacts whose speed could not be determined. Also kept: the spacecraft's distance to the Sun and to Jupiter (AU), its heliocentric ecliptic longitude and latitude, and the detector axis's ecliptic longitude and latitude (degrees, equinox 1950). The other columns (amplitude and rise-time codes, thresholds) are the instrument's raw codes, documented in the PDS table. Impact numbers run in order; twice (August and December 1995) the next impact's time is earlier, as listed. Converted once from galddust.tab at the PDS Planetary Plasma Interactions node.",
+        credit: "Krueger, H. et al., Galileo Dust Detection System impact data, PDS data set GO-D-GDDS-5-DUST-V4.1, NASA Planetary Data System, Planetary Plasma Interactions node, volume GOMW_5003, https://pds-ppi.igpp.ucla.edu/volume/GOMW_5003/DATA/DDS/; see Gruen et al. (1995) and Krueger et al. (1999, 2001, 2006, 2009), as the PDS label cites. NASA PDS data, no licence stated.",
+        url: "https://pds-ppi.igpp.ucla.edu/volume/GOMW_5003/DATA/DDS/",
+        files: Files::Kept(include_str!("data/galileo_dds_impacts.csv")),
         read: kept_table,
         part: "",
     },
@@ -7956,6 +7967,18 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             intervals[0].attributes,
             json!({"probe": "mms1"}).as_object().unwrap().clone()
         );
+    }
+
+    #[test]
+    fn the_galileo_dust_impacts_are_the_pds_table() {
+        let impacts = kept_table(include_str!("data/galileo_dds_impacts.csv"), "").unwrap();
+        assert_eq!(impacts.len(), 21250, "ROWS of the PDS label");
+        let without_speed = impacts
+            .iter()
+            .filter(|impact| !impact.attributes.contains_key("speed_km_s"))
+            .count();
+        assert_eq!(without_speed, 2138, "99.9 means no speed");
+        assert_eq!(impacts[0].start, at("1989-12-31T10:08:47Z"));
     }
 
     #[test]
