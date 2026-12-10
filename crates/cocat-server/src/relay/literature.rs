@@ -221,7 +221,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 217] = [
+static LISTS: [List; 218] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2090,6 +2090,17 @@ static LISTS: [List; 217] = [
         credit: RADHAKRISHNAN,
         url: "https://doi.org/10.1029/2024JA032869",
         files: Files::Kept(include_str!("data/radhakrishnan_2024_nonlinear_khi.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "messenger-llbl-wang",
+        folder: "Literature/Mercury",
+        name: "Low-latitude boundary layer intervals at Mercury, MESSENGER, 2011-2015 (Wang et al. 2026)",
+        about: "The low-latitude boundary layer (LLBL) intervals of Mercury's magnetosphere that Wang et al. (2026) found in MESSENGER MAG and FIPS data over the whole orbital mission, 22 April 2011 to 29 April 2015: 202 LLBL crossings out of 5,009 low-latitude magnetopause crossings. The Zenodo file has 202 rows, one of them twice (6 February 2012, 07:18-07:20), so 201 events here. Each event runs from the LLBL's start to its end, to the minute (1 to 22 minutes). `population` is the proton population type the paper gives from the energy spectra: single-population (35, magnetosheath-like, mostly near noon), double-population (19, a magnetosheath and a magnetospheric component, noon to dusk), energy-shifted (37, a smooth rise from magnetosheath to magnetospheric energies, on the far dawnside) or undetermined (110). `type` is the file's code, 0 to 3. The file does not name the codes: 0 and 2 follow from the paper's shares (54% undetermined, 10% double); 1 and 3 have the same share (18%) and were told apart by local time, from MESSENGER's orbit: code 3 is on the dawnside (36 of 37 before 10 MLT), code 1 near noon. Converted once from the Zenodo spreadsheet.",
+        credit: "Wang, Hadid, Aizawa and Sahraoui (2025), Mercury's low-latitude boundary layer: MESSENGER LLBL interval dataset, Zenodo, https://doi.org/10.5281/zenodo.17957319, licence CC-BY-4.0; see Wang, Hadid, Aizawa, Sahraoui, Raines and Lavraud (2026), Mercury's Low-Latitude Boundary Layer: Identification of Distinct Proton Populations Using MESSENGER Spacecraft Data, JGR Planets 131, e2025JE009617, https://doi.org/10.1029/2025JE009617.",
+        url: "https://doi.org/10.5281/zenodo.17957319",
+        files: Files::Kept(include_str!("data/wang_2025_messenger_llbl.csv")),
         read: kept_table,
         part: "",
     },
@@ -7638,6 +7649,28 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn the_llbl_intervals_are_both_blocks_of_the_spreadsheet() {
+        let intervals = kept_table(include_str!("data/wang_2025_messenger_llbl.csv"), "").unwrap();
+        assert_eq!(intervals.len(), 201);
+        let unexplained = intervals
+            .iter()
+            .filter(|interval| interval.attributes["population"] == json!("undetermined"))
+            .count();
+        assert_eq!(unexplained, 110);
+        let shifted = intervals
+            .iter()
+            .filter(|interval| interval.attributes["population"] == json!("energy-shifted"));
+        assert!(
+            shifted
+                .clone()
+                .all(|interval| interval.attributes["type"] == json!(3.0))
+        );
+        assert_eq!(shifted.count(), 37);
+        assert_eq!(intervals[0].start, at("2011-04-22T05:20:00Z"));
+        assert_eq!(intervals[200].stop, at("2015-04-29T01:25:00Z"));
     }
 
     #[test]
