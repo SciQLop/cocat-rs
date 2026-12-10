@@ -131,6 +131,8 @@ const NGUYEN: &str = "Nguyen (2021), gautiernguyen/in-situ_Events_lists: In-situ
 const NGUYEN_ZIP: &str = "https://zenodo.org/api/records/5668298/files/gautiernguyen/in-situ_Events_lists-v1.0.zip/content";
 const BELAKHOVSKY_FOLDER: &str = "Literature/Earth/Extreme GICs in north-west Russia (Belakhovsky)";
 const BELAKHOVSKY: &str = "Belakhovsky, Pilipenko, Selivanov, Sakharov, Zhang and Kolobov (2026), The Extreme GIC Occurrence During 11 years of Observations in the North-West of Russia, Space Weather 24, e2025SW004575, https://doi.org/10.1029/2025SW004575, Supporting Information S1, Tables 1 and 2; licence CC-BY-NC-ND-4.0: the event times and values are given here with this citation.";
+const WIKIPEDIA_SOLAR_STORMS_FOLDER: &str = "Literature/Sun/Wikipedia, List of solar storms";
+const WIKIPEDIA_SOLAR_STORMS: &str = "Wikipedia contributors, List of solar storms, revision 1390421296 (9 December 2026), https://en.wikipedia.org/w/index.php?title=List_of_solar_storms&oldid=1390421296, licence CC-BY-SA-4.0: adaptations must keep the same licence. Each event lists the article's sources for it.";
 const KOLLER: &str = "Koller (2025), THEMIS Dayside Magnetosheath Intervals and detected Jets 2008 - 2023; SIR and HSS Event Lists 1995-2023, Zenodo, https://doi.org/10.5281/zenodo.13843752, licence CC-BY-4.0; see Koller et al. (2025), Stability of the Earth's Dayside Magnetosheath, JGR Space Physics 130, https://doi.org/10.1029/2025JA034098.";
 const TYPE_III: &str = "HELIO Heliophysics Feature Catalogue (Observatoire de Paris), feature TYPE III, code RABAT3 v2.03 (X. Bonnin), https://voparis-helio.obspm.fr/hfc-gui/; method of Lobzin et al. (2009), Space Weather 7, https://doi.org/10.1029/2008SW000425. No licence stated.";
 const TYPE_III_ABOUT: &str = "Type III radio bursts found automatically (not checked by hand) in the dynamic spectra by the HELIO Feature Catalogue's RABAT3 code: start and end, the frequency range of the burst's box, peak intensity above background, the code's trust level, and `multiple` when bursts overlap. The catalogue stops at the end of 2011. Converted once from the HFC query service.";
@@ -225,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 221] = [
+static LISTS: [List; 223] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2138,6 +2140,28 @@ static LISTS: [List; 221] = [
         credit: "Guo, Yao, Dunn, Palmaerts, Sergis, Grodent, Badman, Ye, Pu, Mitchell, Zhang, Achilleos, Coates, Wei, Waite, Krupp and Dougherty (2021), A Rotating Azimuthally Distributed Auroral Current System on Saturn Revealed by the Cassini Spacecraft, ApJL 919, L25, https://doi.org/10.3847/2041-8213/ac26b5, Table 1; copyright AAS (no open licence): the event days and values are given here with this citation.",
         url: "https://doi.org/10.3847/2041-8213/ac26b5",
         files: Files::Kept(include_str!("data/guo_2021_saturn_rmaps.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "largest-soft-x-ray-flares-wikipedia",
+        folder: WIKIPEDIA_SOLAR_STORMS_FOLDER,
+        name: "Largest soft X-ray solar flares since 1996 (Wikipedia, List of solar storms)",
+        about: "The 10 largest solar flares by GOES soft X-ray peak flux since June 1996, the start of solar cycle 23, from the table of the Wikipedia article \"List of solar storms\", revision 1390421296 (9 December 2026). Each event runs from the flare's start to its end, to the minute (UTC). Attributes: `rank` in the table, `sxr_class` as printed (the largest is >X28+, 4 November 2003), `peak_time`, `solar_cycle`, `active_region` (NOAA number) and `notes`; `references` are the two sources the article gives for the table (SpaceWeatherLive's top 50 and spaceweather.com's top flares). The article's other lists are left out: its storms that reached Earth mostly have only a month (\"Mar 1582\"), and its proxy events, from radionuclides in tree rings and ice cores, are years, most of them BCE. Converted once from that revision; later edits of the article are not followed.",
+        credit: WIKIPEDIA_SOLAR_STORMS,
+        url: "https://en.wikipedia.org/w/index.php?title=List_of_solar_storms&oldid=1390421296",
+        files: Files::Kept(include_str!("data/wikipedia_largest_flares.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cmes-missing-earth-wikipedia",
+        folder: WIKIPEDIA_SOLAR_STORMS_FOLDER,
+        name: "Large CMEs that missed Earth, 2012-2025 (Wikipedia, List of solar storms)",
+        about: "The 5 events of the table \"Events not affecting Earth\" of the Wikipedia article \"List of solar storms\", revision 1390421296 (9 December 2026): coronal mass ejections directed elsewhere in the Solar System and seen by spacecraft, on 23 July 2012 (the July 2012 solar storm, which might have been Carrington-class), 1 September 2014, 23 July 2017, 15 February 2022 and 21 October 2025. The table gives only the day, so each event covers that UTC day. Attributes: `event`, the article it links to (2012 only); `significance`, its text, empty for 2022 and 2025; and `references`, the row's sources as DOIs or URLs (several spaceweather.com archive pages are of the day after). The article's storms that reached Earth (mostly with a month only) and its proxy events (years, most of them BCE) are left out. Converted once from that revision; later edits of the article are not followed.",
+        credit: WIKIPEDIA_SOLAR_STORMS,
+        url: "https://en.wikipedia.org/w/index.php?title=List_of_solar_storms&oldid=1390421296",
+        files: Files::Kept(include_str!("data/wikipedia_missed_cmes.csv")),
         read: kept_table,
         part: "",
     },
@@ -7875,6 +7899,28 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             intervals[0].attributes,
             json!({"probe": "mms1"}).as_object().unwrap().clone()
         );
+    }
+
+    #[test]
+    fn the_wikipedia_lists_are_its_two_tables_with_their_references() {
+        let kept = |key: &str| {
+            let list = LISTS.iter().find(|list| list.key == key).unwrap();
+            let Files::Kept(table) = list.files else {
+                panic!("{key} is not kept");
+            };
+            assert!(list.about.contains("1390421296"), "names the page revision");
+            (list.read)(table, list.part).unwrap()
+        };
+        let flares = kept("largest-soft-x-ray-flares-wikipedia");
+        assert_eq!(flares.len(), 10);
+        assert_eq!(flares[0].attributes["sxr_class"], json!(">X28+"));
+        assert_eq!(flares[0].start, at("2003-11-04T19:29:00Z"));
+        assert_eq!(flares[0].stop, at("2003-11-04T20:06:00Z"));
+        let missed = kept("cmes-missing-earth-wikipedia");
+        assert_eq!(missed.len(), 5);
+        let july_2012 = starting_at(&missed, "2012-07-23T00:00:00Z");
+        let references = july_2012.attributes["references"].as_str().unwrap();
+        assert!(references.contains("https://doi.org/10.1002/swe.20097"));
     }
 
     #[test]
