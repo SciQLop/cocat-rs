@@ -23,10 +23,19 @@ where
     F: FnOnce() -> T + Send + 'static,
     T: Send + 'static,
 {
+    in_slot(&SLOTS, work).await
+}
+
+/// Runs `work` on the blocking pool once `slots` gives it a slot.
+async fn in_slot<T, F>(slots: &Arc<Semaphore>, work: F) -> Result<T, JoinError>
+where
+    F: FnOnce() -> T + Send + 'static,
+    T: Send + 'static,
+{
     // The slot moves into the run, so a request dropped mid-run (a client that disconnects)
     // still holds it until the hash ends. The semaphore is never closed, so a refused permit
     // cannot happen; if it did, the work would still run.
-    let slot = Arc::clone(&SLOTS).acquire_owned().await.ok();
+    let slot = Arc::clone(slots).acquire_owned().await.ok();
     tokio::task::spawn_blocking(move || {
         let _slot = slot;
         work()
@@ -42,21 +51,27 @@ mod tests {
 
     use super::*;
 
-    /// Both tests count the one process-wide semaphore, so they take turns.
-    static SERIAL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    /// Each test has its own semaphore: the process-wide one is also taken by every password
+    /// hash of the other tests, so counting it races with them.
+    fn own_slots(permits: usize) -> Arc<Semaphore> {
+        Arc::new(Semaphore::new(permits))
+    }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
     async fn only_one_password_work_runs_per_slot() {
-        let _serial = SERIAL.lock().await;
-        let permits = slots();
+        let permits = 2;
+        let slots = own_slots(permits);
         let in_flight = Arc::new(AtomicUsize::new(0));
         let peak = Arc::new(AtomicUsize::new(0));
         let mut tasks = Vec::new();
         for _ in 0..permits * 4 {
-            let in_flight = Arc::clone(&in_flight);
-            let peak = Arc::clone(&peak);
+            let (slots, in_flight, peak) = (
+                Arc::clone(&slots),
+                Arc::clone(&in_flight),
+                Arc::clone(&peak),
+            );
             tasks.push(tokio::spawn(async move {
-                off_worker(move || {
+                in_slot(&slots, move || {
                     let now = in_flight.fetch_add(1, Ordering::SeqCst) + 1;
                     peak.fetch_max(now, Ordering::SeqCst);
                     thread::sleep(Duration::from_millis(50));
@@ -80,27 +95,26 @@ mod tests {
     /// the slot must stay taken until that run ends, or dropped requests bypass the bound.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_dropped_request_keeps_its_slot_until_the_run_ends() {
-        let _serial = SERIAL.lock().await;
+        let slots = own_slots(1);
         let (started, on_start) = std::sync::mpsc::channel();
         let (release, on_release) = std::sync::mpsc::channel::<()>();
-        let before = SLOTS.available_permits();
-        let request = tokio::spawn(off_worker(move || {
-            started.send(()).unwrap();
-            on_release.recv().ok();
-        }));
+        let run = Arc::clone(&slots);
+        let request = tokio::spawn(async move {
+            in_slot(&run, move || {
+                started.send(()).unwrap();
+                on_release.recv().ok();
+            })
+            .await
+        });
         tokio::task::spawn_blocking(move || on_start.recv().unwrap())
             .await
             .unwrap();
         request.abort();
         let _ = request.await;
-        assert_eq!(
-            SLOTS.available_permits(),
-            before - 1,
-            "the slot came back early"
-        );
+        assert_eq!(slots.available_permits(), 0, "the slot came back early");
         release.send(()).unwrap();
-        for _ in 0..100 {
-            if SLOTS.available_permits() == before {
+        for _ in 0..500 {
+            if slots.available_permits() == 1 {
                 return;
             }
             tokio::time::sleep(Duration::from_millis(10)).await;
