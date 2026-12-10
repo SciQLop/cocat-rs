@@ -50,7 +50,7 @@ const CACHE_FOLDER: &str = "relay-cache";
 const MAX_REDIRECTS: usize = 5;
 /// The other host a provider's host may redirect to: a data repository serving its files
 /// from its own storage, as Recherche Data Gouv sends ONERA's to an S3 bucket.
-const STORAGE: [(&str, &str); 4] = [
+const STORAGE: [(&str, &str); 5] = [
     (
         "entrepot.recherche.data.gouv.fr",
         "prod-onera.opens3r-tls.stockage.inrae.fr",
@@ -64,6 +64,8 @@ const STORAGE: [(&str, &str); 4] = [
         "files.de-1.osf.io",
         "objectstorage.eu-frankfurt-1.oraclecloud.com",
     ),
+    // Harvard Dataverse zips a whole dataset on its own zip server, a link valid once.
+    ("dataverse.harvard.edu", "rserve.dataverse.harvard.edu"),
 ];
 
 /// One list a provider publishes: a public catalogue `public.<provider>.<key>` holding one
@@ -684,6 +686,25 @@ mod tests {
         ));
         assert!(!follows(
             &storage,
+            &[url("https://zenodo.org/api/records/1/files/a/content")]
+        ));
+    }
+
+    #[test]
+    fn harvard_dataverse_hands_a_dataset_zip_to_its_zip_server() {
+        let asked = url(
+            "https://dataverse.harvard.edu/api/access/dataset/:persistentId/?persistentId=doi:10.7910/DVN/P4X3IZ&format=original",
+        );
+        let zipped =
+            url("https://rserve.dataverse.harvard.edu/cgi-bin/zipdownload?9e8-094f61d1d5b5");
+
+        assert!(follows(&zipped, std::slice::from_ref(&asked)));
+        assert!(!follows(
+            &url("https://dvn-cloud-iqss.s3.amazonaws.com/10.7910/DVN/P4X3IZ/a"),
+            std::slice::from_ref(&asked)
+        ));
+        assert!(!follows(
+            &zipped,
             &[url("https://zenodo.org/api/records/1/files/a/content")]
         ));
     }

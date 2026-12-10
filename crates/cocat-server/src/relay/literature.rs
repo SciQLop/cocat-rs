@@ -118,6 +118,11 @@ const TOY_EDENS: &str = "Toy-Edens, Mo, Raptis and Turner (2026), 8 years of day
 const RADHAKRISHNAN_FOLDER: &str =
     "Literature/Earth/MMS Kelvin-Helmholtz instability events (Radhakrishnan)";
 const RADHAKRISHNAN: &str = "Radhakrishnan, Fuselier, Petrinec, Rice, Nykyri, Trattner, Gershman and Burch (2024), Evidence of Plasma Mixing at the Earth's Magnetopause Due To Kelvin Helmholtz Vortices, JGR Space Physics 129, e2024JA032869, https://doi.org/10.1029/2024JA032869, Tables 1 and 2 as corrected on 20 November 2025; copyright AGU (no open licence): the event times and values are given here with this citation.";
+const RICHARDSON_FOLDER: &str =
+    "Literature/Heliosphere/Solar wind structures since 1963 (Richardson)";
+const RICHARDSON: &str = "Richardson (2023-2026), Solar Wind Structure List Since 1963, Harvard Dataverse, https://doi.org/10.7910/DVN/P4X3IZ, licence CC0-1.0; see Richardson and Cane (2012), Near-earth solar wind flows and related geomagnetic activity during more than four solar cycles (1963-2011), J. Space Weather Space Clim. 2, A02, https://doi.org/10.1051/swsc/2012003.";
+/// The whole deposit, zipped: its latest version, whatever the file's id in that version.
+const RICHARDSON_ZIP: &str = "https://dataverse.harvard.edu/api/access/dataset/:persistentId/?persistentId=doi:10.7910/DVN/P4X3IZ&format=original";
 const KOLLER: &str = "Koller (2025), THEMIS Dayside Magnetosheath Intervals and detected Jets 2008 - 2023; SIR and HSS Event Lists 1995-2023, Zenodo, https://doi.org/10.5281/zenodo.13843752, licence CC-BY-4.0; see Koller et al. (2025), Stability of the Earth's Dayside Magnetosheath, JGR Space Physics 130, https://doi.org/10.1029/2025JA034098.";
 const TYPE_III: &str = "HELIO Heliophysics Feature Catalogue (Observatoire de Paris), feature TYPE III, code RABAT3 v2.03 (X. Bonnin), https://voparis-helio.obspm.fr/hfc-gui/; method of Lobzin et al. (2009), Space Weather 7, https://doi.org/10.1029/2008SW000425. No licence stated.";
 const TYPE_III_ABOUT: &str = "Type III radio bursts found automatically (not checked by hand) in the dynamic spectra by the HELIO Feature Catalogue's RABAT3 code: start and end, the frequency range of the burst's box, peak intensity above background, the code's trust level, and `multiple` when bursts overlap. The catalogue stops at the end of 2011. Converted once from the HFC query service.";
@@ -212,7 +217,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 191] = [
+static LISTS: [List; 195] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2085,6 +2090,62 @@ static LISTS: [List; 191] = [
         part: "",
     },
     List {
+        key: "solar-wind-structure-cme-richardson",
+        folder: RICHARDSON_FOLDER,
+        name: "CME-related flows at Earth since 1963 (Richardson)",
+        about: "1,031 intervals of flows from coronal mass ejections: interplanetary CMEs with their upstream shocks and sheaths. Occasionally such a structure starts at the passage of its shock, from Richardson's classification of near-Earth solar wind since the start of OMNI in November 1963 (category 1; count of version 3, which runs to January 2026). The classification is mainly from the solar wind plasma and magnetic field, as described in Richardson and Cane (2012); in data gaps it also uses cosmic ray intensities and geomagnetic indices. The list gives only the start of each structure, to about the hour: each event runs until the next structure starts, and the last until the list's end mark. The classification was made in stages since 1999, so its criteria may not be uniform, and the transitions to and from slow wind can be subjective. On 14 April 2004 a start is listed twice; it is one structure here. Read on each run from the deposit's latest version at Harvard Dataverse, which grows.",
+        credit: RICHARDSON,
+        url: "https://doi.org/10.7910/DVN/P4X3IZ",
+        files: Files::Zipped {
+            url: RICHARDSON_ZIP,
+            pattern: "SWSTRUC.csv",
+        },
+        read: richardson_structures,
+        part: "1",
+    },
+    List {
+        key: "solar-wind-structure-corotating-streams-richardson",
+        folder: RICHARDSON_FOLDER,
+        name: "Corotating high-speed streams at Earth since 1963 (Richardson)",
+        about: "2,148 intervals of corotating high-speed streams from coronal holes, typically faster than about 450 km/s, with the stream interaction region at their leading edge, from Richardson's classification of near-Earth solar wind since the start of OMNI in November 1963 (category 2; count of version 3, which runs to January 2026). The classification is mainly from the solar wind plasma and magnetic field, as described in Richardson and Cane (2012); in data gaps it also uses cosmic ray intensities and geomagnetic indices. The list gives only the start of each structure, to about the hour: each event runs until the next structure starts, and the last until the list's end mark. The classification was made in stages since 1999, so its criteria may not be uniform, and the transitions to and from slow wind can be subjective. On 14 April 2004 a start is listed twice; it is one structure here. Read on each run from the deposit's latest version at Harvard Dataverse, which grows.",
+        credit: RICHARDSON,
+        url: "https://doi.org/10.7910/DVN/P4X3IZ",
+        files: Files::Zipped {
+            url: RICHARDSON_ZIP,
+            pattern: "SWSTRUC.csv",
+        },
+        read: richardson_structures,
+        part: "2",
+    },
+    List {
+        key: "solar-wind-structure-slow-wind-richardson",
+        folder: RICHARDSON_FOLDER,
+        name: "Slow solar wind at Earth since 1963 (Richardson)",
+        about: "2,443 intervals of slower interstream solar wind, typically from the streamer belt, from Richardson's classification of near-Earth solar wind since the start of OMNI in November 1963 (category 3; count of version 3, which runs to January 2026). The classification is mainly from the solar wind plasma and magnetic field, as described in Richardson and Cane (2012); in data gaps it also uses cosmic ray intensities and geomagnetic indices. The list gives only the start of each structure, to about the hour: each event runs until the next structure starts, and the last until the list's end mark. The classification was made in stages since 1999, so its criteria may not be uniform, and the transitions to and from slow wind can be subjective. On 14 April 2004 a start is listed twice; it is one structure here. Read on each run from the deposit's latest version at Harvard Dataverse, which grows.",
+        credit: RICHARDSON,
+        url: "https://doi.org/10.7910/DVN/P4X3IZ",
+        files: Files::Zipped {
+            url: RICHARDSON_ZIP,
+            pattern: "SWSTRUC.csv",
+        },
+        read: richardson_structures,
+        part: "3",
+    },
+    List {
+        key: "solar-wind-structure-unclear-richardson",
+        folder: RICHARDSON_FOLDER,
+        name: "Unclear solar wind intervals at Earth since 1963 (Richardson)",
+        about: "349 intervals of solar wind whose classification is unclear or uncertain, for instance because of data gaps, from Richardson's classification of near-Earth solar wind since the start of OMNI in November 1963 (category 0; count of version 3, which runs to January 2026). The classification is mainly from the solar wind plasma and magnetic field, as described in Richardson and Cane (2012); in data gaps it also uses cosmic ray intensities and geomagnetic indices. The list gives only the start of each structure, to about the hour: each event runs until the next structure starts, and the last until the list's end mark. The classification was made in stages since 1999, so its criteria may not be uniform, and the transitions to and from slow wind can be subjective. On 14 April 2004 a start is listed twice; it is one structure here. Read on each run from the deposit's latest version at Harvard Dataverse, which grows.",
+        credit: RICHARDSON,
+        url: "https://doi.org/10.7910/DVN/P4X3IZ",
+        files: Files::Zipped {
+            url: RICHARDSON_ZIP,
+            pattern: "SWSTRUC.csv",
+        },
+        read: richardson_structures,
+        part: "0",
+    },
+    List {
         key: "mms-dayside-solar-wind-toy-edens",
         folder: TOY_EDENS_FOLDER,
         name: "MMS dayside solar wind intervals, 2015-2026 (Toy-Edens et al. 2024)",
@@ -2972,6 +3033,47 @@ fn wso_tilts(text: &str, _part: &str) -> Result<Vec<Item>, String> {
             })
         })
         .collect()
+}
+
+/// Richardson's solar wind structures: a header, then rows `year, day of year, hour, minute,
+/// type` giving when each structure starts; it lasts until the next row, and the type -1 marks
+/// where the list ends. `part` is the type of the list's structures. A row repeating the one
+/// before it is one structure.
+fn richardson_structures(text: &str, part: &str) -> Result<Vec<Item>, String> {
+    let mut starts = text
+        .lines()
+        .skip(1)
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| {
+            let cells: Vec<&str> = line.split(',').map(str::trim).collect();
+            let [year, day, hour, minute, kind] = cells[..] else {
+                return Err(format!("not five fields: {line:?}"));
+            };
+            let start = utc_doy(
+                number(year, "year")?,
+                number(day, "day")?,
+                number(hour, "hour")?,
+                number(minute, "minute")?,
+                0.0,
+            )
+            .ok_or_else(|| format!("bad time in {line:?}"))?;
+            match kind {
+                "-1" | "0" | "1" | "2" | "3" => Ok((start, kind)),
+                _ => Err(format!("unknown structure type in {line:?}")),
+            }
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    starts.dedup();
+    Ok(starts
+        .windows(2)
+        .filter(|pair| pair[0].1 == part)
+        .map(|pair| Item {
+            id: pair[0].0.rfc3339().unwrap_or_default(),
+            start: pair[0].0,
+            stop: pair[1].0,
+            attributes: Map::new(),
+        })
+        .collect())
 }
 
 /// Toy-Edens et al.'s region intervals: `start`, `stop` and `probe`; `region` names the list.
@@ -4746,8 +4848,12 @@ async fn fetch(web: &Web<'_>, url: &str) -> Result<Vec<u8>, String> {
 }
 
 async fn download(web: &Web<'_>, url: &str) -> Result<String, String> {
-    // Lenient: some headers carry a name in another encoding (Wang's list at CDAWeb).
-    Ok(String::from_utf8_lossy(&fetch(web, url).await?).into_owned())
+    Ok(lossy(&fetch(web, url).await?))
+}
+
+/// Lenient: some headers carry a name in another encoding (Wang's list at CDAWeb).
+fn lossy(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
 }
 
 /// The text of each file in `archive` whose name fits `pattern`, in name order.
@@ -4808,11 +4914,15 @@ fn linked_pages(index: &str, html: &str, pattern: &str) -> Result<Vec<String>, S
     }
 }
 
-/// The list's files; a file several lists share (SHARP's) is downloaded once a run.
+/// What a run has downloaded so far, by URL: the bytes, or why they could not be had.
+type Downloaded = HashMap<&'static str, Result<Vec<u8>, String>>;
+
+/// The list's files; a file several lists share (SHARP's, a zip archive) is downloaded once a
+/// run.
 async fn texts(
     web: &Web<'_>,
     files: &Files,
-    downloaded: &mut HashMap<&'static str, Result<String, String>>,
+    downloaded: &mut Downloaded,
 ) -> Result<Vec<String>, String> {
     match files {
         Files::Kept(text) => Ok(vec![(*text).to_owned()]),
@@ -4827,41 +4937,42 @@ async fn texts(
             mirrored(web, urls, *answered).await.map(|text| vec![text])
         }
         Files::Remote(urls) => remote(web, urls, downloaded).await,
-        Files::Zipped { url, pattern } => unzipped(&fetch(web, url).await?, pattern),
+        Files::Zipped { url, pattern } => unzipped(&once(web, url, downloaded).await?, pattern),
         Files::Together(urls) => {
             let texts = remote(web, urls, downloaded).await?;
             Ok(vec![texts.join(FILE_BREAK)])
         }
         Files::Posted { url, form } => {
             if !downloaded.contains_key(url) {
-                downloaded.insert(url, posted(web.http, url, form).await);
+                let answer = super::patient::post_form(web.http, url, form, BUSY_PAUSE).await;
+                downloaded.insert(url, answer);
             }
-            Ok(vec![downloaded[url].clone()?])
+            Ok(vec![lossy(&downloaded[url].clone()?)])
         }
     }
 }
 
-async fn posted(
-    http: &reqwest::Client,
-    url: &str,
-    form: &[(&str, &str)],
-) -> Result<String, String> {
-    let bytes = super::patient::post_form(http, url, form, BUSY_PAUSE).await?;
-    Ok(String::from_utf8_lossy(&bytes).into_owned())
+/// `url`'s bytes, downloaded once per run however many lists read them.
+async fn once(
+    web: &Web<'_>,
+    url: &'static str,
+    downloaded: &mut Downloaded,
+) -> Result<Vec<u8>, String> {
+    if !downloaded.contains_key(url) {
+        downloaded.insert(url, fetch(web, url).await);
+    }
+    downloaded[url].clone()
 }
 
 /// Each of `urls`, downloaded once per run however many lists read it.
 async fn remote(
     web: &Web<'_>,
     urls: &[&'static str],
-    downloaded: &mut HashMap<&'static str, Result<String, String>>,
+    downloaded: &mut Downloaded,
 ) -> Result<Vec<String>, String> {
     let mut texts = Vec::with_capacity(urls.len());
     for url in urls {
-        if !downloaded.contains_key(url) {
-            downloaded.insert(url, download(web, url).await);
-        }
-        texts.push(downloaded[url].clone()?);
+        texts.push(lossy(&once(web, url, downloaded).await?));
     }
     Ok(texts)
 }
@@ -4893,11 +5004,7 @@ async fn mirrored(
 }
 
 /// One list read from its files.
-async fn read(
-    web: &Web<'_>,
-    list: &List,
-    downloaded: &mut HashMap<&'static str, Result<String, String>>,
-) -> Fetched {
+async fn read(web: &Web<'_>, list: &List, downloaded: &mut Downloaded) -> Fetched {
     let events = match texts(web, &list.files, downloaded).await {
         Ok(texts) => events(list, &texts),
         Err(error) => Err(error),
@@ -5453,6 +5560,42 @@ mod tests {
 
         assert_eq!(first, [r#"[("export", "CSV")]"#]);
         assert_eq!(first, second);
+        assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn a_zip_archive_is_downloaded_once_however_many_lists_read_it() {
+        let asked = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let seen = asked.clone();
+        let archive = zip_of(&[("lists/a.csv", "a"), ("lists/b.csv", "b")]);
+        let app = axum::Router::new().route(
+            "/",
+            axum::routing::get(move || {
+                seen.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let archive = archive.clone();
+                async move { archive }
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url: &'static str = format!("http://{}/", listener.local_addr().unwrap()).leak();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let (http, mut downloaded) = (reqwest::Client::new(), HashMap::new());
+        let web = Web {
+            http: &http,
+            cache: None,
+        };
+
+        let a = Files::Zipped {
+            url,
+            pattern: "lists/a.csv",
+        };
+        let b = Files::Zipped {
+            url,
+            pattern: "lists/b.csv",
+        };
+
+        assert_eq!(texts(&web, &a, &mut downloaded).await.unwrap(), ["a"]);
+        assert_eq!(texts(&web, &b, &mut downloaded).await.unwrap(), ["b"]);
         assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1);
     }
 
@@ -7157,6 +7300,29 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn a_solar_wind_structure_lasts_until_the_next_one_starts() {
+        let text = "Year , day of year, hour, minutes of structure start time, structure type: 0=unclear;1=CME-related;2=corotating stream;3=slow solar wind\n\
+                    2004 , 104 , 00 , 00 ,   3\n\
+                    2004 , 104 , 00 , 00 ,   3\n\
+                    2004 , 105 , 12 , 30 ,   1\n\
+                    2004 , 107 , 00 , 00 ,   3\n\
+                    2004 , 110 , 06 , 00 ,  -1\n";
+        let slow = richardson_structures(text, "3").unwrap();
+        assert_eq!(slow.len(), 2, "a repeated row is one structure");
+        assert_eq!(slow[0].start, at("2004-04-13T00:00:00Z"));
+        assert_eq!(slow[0].stop, at("2004-04-14T12:30:00Z"));
+        assert_eq!(
+            slow[1].stop,
+            at("2004-04-19T06:00:00Z"),
+            "until the end mark"
+        );
+        let cmes = richardson_structures(text, "1").unwrap();
+        assert_eq!(cmes.len(), 1);
+        assert_eq!(cmes[0].stop, at("2004-04-16T00:00:00Z"));
+        assert!(richardson_structures("header\n2004 , 104 , 00 , 00 , 7\n", "1").is_err());
     }
 
     #[test]
