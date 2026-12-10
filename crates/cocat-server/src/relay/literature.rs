@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 227] = [
+static LISTS: [List; 228] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2208,6 +2208,17 @@ static LISTS: [List; 227] = [
         files: Files::Kept(include_str!(
             "data/tello_fallau_2023_rosetta_mirror_modes.csv"
         )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "juno-star-camera-dust-detections-jorgensen",
+        folder: "Literature/Heliosphere",
+        name: "Interplanetary dust detections by Juno's star camera, 2013-2016 (Jorgensen et al. 2021)",
+        about: "The 21,156 detections that Jorgensen et al. (2021) attribute to debris from interplanetary dust impacts on Juno's solar arrays, seen by camera D of the star tracker during the cruise, 1 January 2013 to 28 June 2016. The interpretation is disputed: Pokorny et al. (2022) find that meteoroid models match neither the event rates nor their changes along the orbit, and conclude that the events are unlikely to be instantaneous impacts from the zodiacal cloud. Each event is the moment of one detection, to the millisecond. The file gives the time in Juno's on-board clock (SCLK); it is converted to UTC with NAIF's JNO_SCLKSCET.00213.tsc and naif0012.tls, and kept as `sclk_seconds`. One event per detection, not per particle: the tracking process gives each tracked object an ID (`track_id`, with `track_step` counting its detections), but the IDs are 16-bit and reused over the mission, so grouping detections into particles depends on a gap rule (15,327 to 15,700 tracks for gaps of 10 minutes to 5 s). Other attributes: `camera`, `intensity` (the centroid's CCD integral), `ra_deg` and `dec_deg` (J2000 pointing) and `angular_velocity_arcsec_s` of the tracked object. The file repeats 4 rows, kept once. Converted once from the Zenodo file.",
+        credit: "Jorgensen, Benn, Connerney, Denver, Jorgensen, Andersen and Bolton (2020), Distribution of interplanetary dust detected by the Juno spacecraft and its contribution to the Zodiacal Light (IDP list), Zenodo, https://doi.org/10.5281/zenodo.3780602, licence CC-BY-4.0; see Jorgensen et al. (2021), JGR Planets 126, e2020JE006509, https://doi.org/10.1029/2020JE006509, and, against the impact interpretation, Pokorny, Szalay, Horanyi and Kuchner (2022), Modeling Meteoroid Impacts on the Juno Spacecraft, PSJ 3, 14, https://doi.org/10.3847/PSJ/ac4019. UTC from NAIF SPICE kernels JNO_SCLKSCET.00213.tsc and naif0012.tls.",
+        url: "https://doi.org/10.5281/zenodo.3780602",
+        files: Files::Kept(include_str!("data/jorgensen_2021_juno_idp_detections.csv")),
         read: kept_table,
         part: "",
     },
@@ -7944,6 +7955,25 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         assert_eq!(
             intervals[0].attributes,
             json!({"probe": "mms1"}).as_object().unwrap().clone()
+        );
+    }
+
+    #[test]
+    fn the_juno_dust_detections_are_in_utc_from_the_juno_clock() {
+        let detections = kept_table(
+            include_str!("data/jorgensen_2021_juno_idp_detections.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(detections.len(), 21156, "21,160 rows, 4 repeated");
+        let first = &detections[0];
+        assert_eq!(first.start, at("2013-01-01T02:04:03.819Z"));
+        assert_eq!(first.attributes["sclk_seconds"], json!(410277909.03186035));
+        assert!(
+            detections
+                .iter()
+                .all(|detection| detection.start < at("2016-07-05T00:00:00Z")),
+            "cruise only, before Jupiter orbit insertion"
         );
     }
 
