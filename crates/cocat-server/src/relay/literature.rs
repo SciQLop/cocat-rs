@@ -209,7 +209,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 187] = [
+static LISTS: [List; 188] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2034,6 +2034,17 @@ static LISTS: [List; 187] = [
         credit: "Seo (2026), Saturn Magnetopause Crossing Event List, Zenodo, https://doi.org/10.5281/zenodo.23862653, licence CC-BY-4.0; the boundary speed is from Masters et al. (2011), as the file's header cites it.",
         url: "https://doi.org/10.5281/zenodo.23862653",
         files: Files::Kept(include_str!("data/seo_2026_cassini_magnetopause.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "pc5-wave-storms-ojuva",
+        folder: "Literature/Earth",
+        name: "Pc5 ULF wave storms on the dayside, 1996-2023 (Ojuva 2026)",
+        about: "813 wave storms from January 1996 to December 2023: periods of continuous, elevated Pc5 ULF wave activity in near-Earth space, from solar cycles 23 and 24 and the start of cycle 25. `class` is moderate (704) or intense (109). The definition, as the deposit gives it: wave activity is the horizontal (H) component of the ground-based Pc5 ULF index of Lipsanen et al. (2025), from magnetic latitudes 60-70, over magnetic local times 6-18 (the dayside). The thresholds come from the distribution of that index in solar cycle 23: moderate is its 80th percentile (20.5 nT²) and intense its 95th (111.5 nT²); cycle 24 is left out of the thresholds because it was much weaker and would have let many weak events in. When the index stays above the moderate threshold for at least 4 hours, the interval is a storm; points above that threshold less than 1 hour away from the storm extend it; when the index stays above the intense threshold for at least 4 hours, the storm is intense. Each event runs from the storm's start to its end, to the minute (4.2 hours to 10.1 days). The deposit has three files, all storms, only moderate and only intense; the first is exactly the other two together. No paper is published with the list yet. Converted once from the Zenodo files.",
+        credit: "Ojuva (2026), Pc5 wave storms, Zenodo, https://doi.org/10.5281/zenodo.23916708, licence CC-BY-4.0; index of Lipsanen, Turc, Hoilijoki, Oliveira, Dahani, Tao, Kalliokoski, Ojuva and Kilpua (2025), Local Time Dependence of High-Latitude Pc5 Wave Activity Driven by Interplanetary Shocks and Foreshock Transients, Using a New ULF Index, JGR Space Physics 130, e2025JA034378, https://doi.org/10.1029/2025JA034378.",
+        url: "https://doi.org/10.5281/zenodo.23916708",
+        files: Files::Kept(include_str!("data/ojuva_2026_pc5_wave_storms.csv")),
         read: kept_table,
         part: "",
     },
@@ -7110,6 +7121,23 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn the_wave_storms_last_at_least_4_hours() {
+        let storms = kept_table(include_str!("data/ojuva_2026_pc5_wave_storms.csv"), "").unwrap();
+        assert_eq!(storms.len(), 813);
+        let intense = storms
+            .iter()
+            .filter(|storm| storm.attributes["class"] == json!("intense"))
+            .count();
+        assert_eq!(intense, 109);
+        let four_hours = 4 * 3_600_000_000;
+        assert!(
+            storms
+                .iter()
+                .all(|storm| storm.stop.unix_micros() - storm.start.unix_micros() >= four_hours)
+        );
     }
 
     #[test]
