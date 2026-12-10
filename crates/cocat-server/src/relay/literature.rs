@@ -209,7 +209,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 186] = [
+static LISTS: [List; 187] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2023,6 +2023,17 @@ static LISTS: [List; 186] = [
         credit: "Hajra, Franco, Echer and Bolzan (2021), Geomagnetic storms and HILDCAA database, Version 1.0, Astromaterials Data Archive (IEDA), https://doi.org/10.26022/IEDA/111826, licence CC-BY-SA-4.0; see Hajra, Franco, Echer and Bolzan (2021), Long-Term Variations of the Geomagnetic Activity: A Comparison Between the Strong and Weak Solar Activity Cycles and Implications for the Space Climate, JGR Space Physics 126, e2020JA028695, https://doi.org/10.1029/2020JA028695.",
         url: "https://doi.org/10.26022/IEDA/111826",
         files: Files::Kept(include_str!("data/hajra_2021_storms.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cassini-magnetopause-seo",
+        folder: "Literature/Saturn",
+        name: "Saturn magnetopause crossings with their duration, Cassini, 2004-2016 (Seo 2026)",
+        about: "652 crossings of Saturn's magnetopause by Cassini, 28 June 2004 to 29 August 2016: 332 inbound, from the magnetosheath into the magnetosphere, and 320 outbound. Each event runs from the time Cassini entered the magnetopause to the time it left it, 91 s to 5.9 min. Attributes: `direction`, inbound or outbound, and `thickness_km`, the duration times 100 km/s, the boundary speed of Masters et al. (2011). On 23 February 2005 an outbound crossing starts 9 s before the inbound one before it ends, as listed. The list goes with the manuscript \"Effects of Magnetopause Boundary Conditions on Energetic Particle Loss from Saturn's Magnetosphere\" by Jiwoo Seo, not published yet. Converted once from the Zenodo text file.",
+        credit: "Seo (2026), Saturn Magnetopause Crossing Event List, Zenodo, https://doi.org/10.5281/zenodo.23862653, licence CC-BY-4.0; the boundary speed is from Masters et al. (2011), as the file's header cites it.",
+        url: "https://doi.org/10.5281/zenodo.23862653",
+        files: Files::Kept(include_str!("data/seo_2026_cassini_magnetopause.csv")),
         read: kept_table,
         part: "",
     },
@@ -7099,6 +7110,24 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn the_seo_crossings_last_their_thickness_at_100_km_per_second() {
+        let crossings =
+            kept_table(include_str!("data/seo_2026_cassini_magnetopause.csv"), "").unwrap();
+        assert_eq!(crossings.len(), 652);
+        let inbound = crossings
+            .iter()
+            .filter(|crossing| crossing.attributes["direction"] == json!("inbound"))
+            .count();
+        assert_eq!(inbound, 332);
+        for crossing in &crossings {
+            let seconds = (crossing.stop.unix_micros() - crossing.start.unix_micros()) as f64 / 1e6;
+            let thickness = crossing.attributes["thickness_km"].as_f64().unwrap();
+            assert!((seconds * 100.0 - thickness).abs() <= 100.0, "{seconds} s");
+        }
+        assert_eq!(crossings[0].start, at("2004-06-28T20:41:35Z"));
     }
 
     #[test]
