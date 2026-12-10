@@ -1,0 +1,7 @@
+start,stop,day_of_year,separated_hiss,non_dispersive_energetic_electrons,rotating_ena_patch
+2008-07-15T00:00:00Z,2008-07-16T00:00:00Z,2008-197,yes,yes,yes
+2008-08-25T00:00:00Z,2008-08-26T00:00:00Z,2008-238,yes,yes,yes
+2016-08-16T00:00:00Z,2016-08-17T00:00:00Z,2016-229,yes,no,yes
+2016-08-18T00:00:00Z,2016-08-19T00:00:00Z,2016-231,yes,yes,no data
+2016-10-01T00:00:00Z,2016-10-02T00:00:00Z,2016-275,yes,no,yes
+2017-08-20T00:00:00Z,2017-08-21T00:00:00Z,2017-232,yes,yes,yes

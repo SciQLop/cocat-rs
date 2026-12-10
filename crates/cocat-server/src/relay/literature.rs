@@ -223,7 +223,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 220] = [
+static LISTS: [List; 221] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2125,6 +2125,17 @@ static LISTS: [List; 220] = [
         credit: BELAKHOVSKY,
         url: "https://doi.org/10.1029/2025SW004575",
         files: Files::Kept(include_str!("data/belakhovsky_2026_extreme_gic_knd.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "saturn-patchy-aurora-guo",
+        folder: "Literature/Saturn",
+        name: "Patchy or bead-like aurora events at Saturn, Cassini, 2008-2017 (Guo et al. 2021)",
+        about: "The 6 events of Table 1: days when Cassini UVIS saw rotating multiple auroral patches (RMAPs), patchy or bead-like aurora, in Saturn's ionosphere, and what Cassini saw at the same time further out. The table gives only the day (year and day of year), so each event covers that whole UTC day; for 15 July 2008, the paper's main case, the UVIS sequence lasts about 6 hours and the field-aligned currents are crossed between 07:00 and 10:00 UT. The table's three regions are attributes: in the ionosphere, the RMAPs themselves (every event); in the mid-latitude magnetosphere, within one period before and after the RMAPs, `separated_hiss` (separated hiss, as in the paper's Figure 1g; every event) and `non_dispersive_energetic_electrons` (yes or no); at the equator, `rotating_ena_patch`, a rotating patch in INCA energetic neutral atom images (yes, or no data for 18 August 2016). `day_of_year` is the table's date. Converted once from the article.",
+        credit: "Guo, Yao, Dunn, Palmaerts, Sergis, Grodent, Badman, Ye, Pu, Mitchell, Zhang, Achilleos, Coates, Wei, Waite, Krupp and Dougherty (2021), A Rotating Azimuthally Distributed Auroral Current System on Saturn Revealed by the Cassini Spacecraft, ApJL 919, L25, https://doi.org/10.3847/2041-8213/ac26b5, Table 1; copyright AAS (no open licence): the event days and values are given here with this citation.",
+        url: "https://doi.org/10.3847/2041-8213/ac26b5",
+        files: Files::Kept(include_str!("data/guo_2021_saturn_rmaps.csv")),
         read: kept_table,
         part: "",
     },
@@ -7673,6 +7684,19 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn the_saturn_patchy_aurora_events_are_whole_days_of_table_1() {
+        let days = kept_table(include_str!("data/guo_2021_saturn_rmaps.csv"), "").unwrap();
+        assert_eq!(days.len(), 6);
+        assert_eq!(
+            days[0].start,
+            at("2008-07-15T00:00:00Z"),
+            "2008-197, the paper's case"
+        );
+        assert_eq!(days[0].stop, at("2008-07-16T00:00:00Z"));
+        assert_eq!(days[3].attributes["rotating_ena_patch"], json!("no data"));
     }
 
     #[test]
