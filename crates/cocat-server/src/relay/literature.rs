@@ -207,7 +207,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 181] = [
+static LISTS: [List; 182] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2010,6 +2010,17 @@ static LISTS: [List; 181] = [
         credit: "Hajra, Franco, Echer and Bolzan (2021), Geomagnetic storms and HILDCAA database, Version 1.0, Astromaterials Data Archive (IEDA), https://doi.org/10.26022/IEDA/111826, licence CC-BY-SA-4.0; see Hajra, Franco, Echer and Bolzan (2021), Long-Term Variations of the Geomagnetic Activity: A Comparison Between the Strong and Weak Solar Activity Cycles and Implications for the Space Climate, JGR Space Physics 126, e2020JA028695, https://doi.org/10.1029/2020JA028695, and Hajra, Echer, Tsurutani and Gonzalez (2013), Solar cycle dependence of High-Intensity Long-Duration Continuous AE Activity (HILDCAA) events, relativistic electron predictors?, JGR Space Physics 118, 5626-5638, https://doi.org/10.1002/jgra.50530; definition of Tsurutani and Gonzalez (1987), Planet. Space Sci. 35, 405-412, https://doi.org/10.1016/0032-0633(87)90097-3.",
         url: "https://doi.org/10.26022/IEDA/111826",
         files: Files::Kept(include_str!("data/hajra_2021_hildcaas.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "geomagnetic-storms-hajra",
+        folder: "Literature/Earth",
+        name: "Geomagnetic storms from Dst, 1957-2019 (Hajra et al. 2021)",
+        about: "The 1,523 geomagnetic storms from January 1957 to September 2019 in the storm list of Hajra et al. (2021): every peak of the Dst index at or below -50 nT. `dst_peak_nt` is the peak (405 storms reach -100 nT or below, 38 reach -250 nT or below; the lowest is -589 nT, 14 March 1989). The spreadsheet gives the peak in two ways. Up to 1963 it gives only the day: those 238 events run over that whole UTC day, and `peak_known_to` is day; two days hold two storms each. From 1964 it gives a decimal year, kept as `decimal_year`; it is (day of year + hour / 24) / (days in year + 1), and the event is that Dst hour (`peak_known_to` is hour). That reading was checked against Kyoto's hourly Dst: up to November 2014 the listed peak is Kyoto's value at that hour for all but one storm; from December 2014 the listed values differ by a few nT from Kyoto's current ones, which were revised after the list was made. The same deposit holds the HILDCAA list. Licence CC BY-SA 4.0: adaptations must keep the same licence. Converted once from the authors' spreadsheet at the Astromaterials Data Archive (IEDA), whose links are signed and expire.",
+        credit: "Hajra, Franco, Echer and Bolzan (2021), Geomagnetic storms and HILDCAA database, Version 1.0, Astromaterials Data Archive (IEDA), https://doi.org/10.26022/IEDA/111826, licence CC-BY-SA-4.0; see Hajra, Franco, Echer and Bolzan (2021), Long-Term Variations of the Geomagnetic Activity: A Comparison Between the Strong and Weak Solar Activity Cycles and Implications for the Space Climate, JGR Space Physics 126, e2020JA028695, https://doi.org/10.1029/2020JA028695.",
+        url: "https://doi.org/10.26022/IEDA/111826",
+        files: Files::Kept(include_str!("data/hajra_2021_storms.csv")),
         read: kept_table,
         part: "",
     },
@@ -7021,6 +7032,31 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn the_storms_are_a_day_up_to_1963_then_the_dst_hour() {
+        let list = LISTS
+            .iter()
+            .find(|list| list.key == "geomagnetic-storms-hajra")
+            .unwrap();
+        let Files::Kept(table) = list.files else {
+            panic!("the storms are not kept");
+        };
+        let storms = (list.read)(table, list.part).unwrap();
+        assert_eq!(storms.len(), 1523);
+        let hours =
+            |event: &&Item| (event.stop.unix_micros() - event.start.unix_micros()) / 3_600_000_000;
+        let (days, by_hour): (Vec<_>, Vec<_>) = storms
+            .iter()
+            .partition(|storm| storm.start < at("1964-01-01T00:00:00Z"));
+        assert_eq!(days.len(), 238);
+        assert!(days.iter().all(|storm| hours(storm) == 24));
+        assert!(by_hour.iter().all(|storm| hours(storm) == 1));
+        let march_1989 = starting_at(&storms, "1989-03-14T01:00:00Z");
+        assert_eq!(march_1989.attributes["dst_peak_nt"], json!(-589.0));
+        let first_decimal = starting_at(&storms, "1964-01-02T10:00:00Z");
+        assert_eq!(first_decimal.attributes["decimal_year"], json!(1964.00659));
     }
 
     #[test]
