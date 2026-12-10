@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 229] = [
+static LISTS: [List; 230] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2230,6 +2230,17 @@ static LISTS: [List; 229] = [
         credit: "Krueger, H. et al., Galileo Dust Detection System impact data, PDS data set GO-D-GDDS-5-DUST-V4.1, NASA Planetary Data System, Planetary Plasma Interactions node, volume GOMW_5003, https://pds-ppi.igpp.ucla.edu/volume/GOMW_5003/DATA/DDS/; see Gruen et al. (1995) and Krueger et al. (1999, 2001, 2006, 2009), as the PDS label cites. NASA PDS data, no licence stated.",
         url: "https://pds-ppi.igpp.ucla.edu/volume/GOMW_5003/DATA/DDS/",
         files: Files::Kept(include_str!("data/galileo_dds_impacts.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "storms-solar-wind-drivers-marchezi",
+        folder: "Literature/Earth",
+        name: "Geomagnetic storms with their solar wind driver, 1995-2024 (Marchezi and Pinto)",
+        about: "821 geomagnetic storms from January 1995 to November 2024, each with its phases from the SYM-H index and its solar wind driver. Each event runs from the start of the initial phase to the end of the recovery phase, to the minute. Attributes: `main_phase_start`, `symh_minimum_time`, `symh_minimum_nt` (every storm reaches -50 nT or below; the lowest is -518 nT), `driver` (ICME 304, HSS 305, Undefined 212) and `storm_number`, the catalogue's own number, with gaps (it starts at 2 and ends at 861). Marchezi et al. (2026) use the 609 ICME- and HSS-driven storms of this catalogue to study dB/dt spikes; the deposit itself gives no description of the method. Converted once from the Zenodo file classified_geomagnetic_storms_two_stage_3.csv.",
+        credit: "Marchezi and Pinto (2025), Catalog of Geomagnetic Storms, Associated Solar Wind Drivers (ICMEs and HSSs), and the Sym-H intensity, Zenodo, https://doi.org/10.5281/zenodo.17967225, licence CC-BY-4.0; see Marchezi, Keesee, Coughlan, Mukundan, Pinto, Da Silva, Alves, Connor and Hampton (2026), On the Effects of the Solar Wind Structure in the Global Distribution of dBH/dt Spikes During Geomagnetic Storms, JGR Space Physics 131, e2025JA034994, https://doi.org/10.1029/2025JA034994.",
+        url: "https://doi.org/10.5281/zenodo.17967225",
+        files: Files::Kept(include_str!("data/marchezi_2025_storm_drivers.csv")),
         read: kept_table,
         part: "",
     },
@@ -7967,6 +7978,17 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             intervals[0].attributes,
             json!({"probe": "mms1"}).as_object().unwrap().clone()
         );
+    }
+
+    #[test]
+    fn the_storm_drivers_are_609_icme_or_hss_storms_of_821() {
+        let storms = kept_table(include_str!("data/marchezi_2025_storm_drivers.csv"), "").unwrap();
+        assert_eq!(storms.len(), 821);
+        let driven = storms
+            .iter()
+            .filter(|storm| storm.attributes["driver"] != json!("Undefined"))
+            .count();
+        assert_eq!(driven, 609, "the storms of Marchezi et al. (2026)");
     }
 
     #[test]
