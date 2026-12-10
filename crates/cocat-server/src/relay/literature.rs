@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 224] = [
+static LISTS: [List; 225] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2173,6 +2173,17 @@ static LISTS: [List; 224] = [
         credit: "Poppe (2025), Dataset for \"ARTEMIS observations of electron cyclotron harmonic waves in the lunar plasma environment\", Zenodo, https://doi.org/10.5281/zenodo.15832734, licence CC-BY-4.0; see Poppe, Halekas, Malaspina, Zhang and Angelopoulos (2025), ARTEMIS Observations of Electron Cyclotron Harmonic Waves in the Lunar Plasma Environment, GRL 52, e2025GL116971, https://doi.org/10.1029/2025GL116971.",
         url: "https://doi.org/10.5281/zenodo.15832734",
         files: Files::Kept(include_str!("data/poppe_2025_artemis_ech.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-ech-waves-liu",
+        folder: "Literature/Earth",
+        name: "Electron cyclotron harmonic wave events, MMS, 2015-2021 (Liu and Chen 2026)",
+        about: "5,384 intervals of band-1 electron cyclotron harmonic (ECH) waves in the magnetosphere seen by all four MMS spacecraft, 3 September 2015 to 27 April 2021, the events of Liu and Chen (2026) on the scale length of ECH wave power. By the paper, an event is at least 96 s (6 points) of ECH power above the threshold across the four spacecraft, ends at a gap of more than two points below it, lies inside the magnetosphere by the magnetopause crossings of Case and Wild (2013), and was checked by eye. Each event runs from its start to its end, to the millisecond (96 s to 29 minutes). Attributes: `max_amplitude_mv_m`, the event's largest band-1 amplitude (the file's max_amp; threshold 0.01 mV/m), and `list`, 1 or 2: the deposit splits the events into two files of the same format and period, made on 2 and 15 September 2025, without saying why. The paper counts 5,387 events and calls the complete list the deposit's; the two files hold 5,384, none twice, and 132 events of one file overlap an event of the other by a few seconds. Converted once from the Zenodo .mat files.",
+        credit: "Liu and Chen (2026), The Scale Length of Electron Cyclotron Harmonic Wave Power by MMS satellites (figure data), Zenodo, https://doi.org/10.5281/zenodo.23022629, licence CC-BY-4.0; see Liu and Chen (2026), The Scale Length of Electron Cyclotron Harmonic Wave Power by MMS Satellites, GRL 53, e2026GL125997, https://doi.org/10.1029/2026GL125997.",
+        url: "https://doi.org/10.5281/zenodo.23022629",
+        files: Files::Kept(include_str!("data/liu_2026_mms_ech.csv")),
         read: kept_table,
         part: "",
     },
@@ -7910,6 +7921,23 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             intervals[0].attributes,
             json!({"probe": "mms1"}).as_object().unwrap().clone()
         );
+    }
+
+    #[test]
+    fn the_mms_ech_events_are_both_files_of_the_deposit() {
+        let events = kept_table(include_str!("data/liu_2026_mms_ech.csv"), "").unwrap();
+        assert_eq!(events.len(), 5384, "2,626 + 2,758");
+        let first_file = events
+            .iter()
+            .filter(|event| event.attributes["list"] == json!(1.0))
+            .count();
+        assert_eq!(first_file, 2626);
+        let shortest = events
+            .iter()
+            .map(|event| event.stop.unix_micros() - event.start.unix_micros())
+            .min()
+            .unwrap();
+        assert!(shortest >= 96_000_000, "at least 96 s by the paper");
     }
 
     #[test]
