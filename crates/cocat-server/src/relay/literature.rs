@@ -115,6 +115,9 @@ const LLAMAICE_SOURCES: &str = "https://osprei.space/llamadata/otherCats_1.0.dat
 /// it must say first that this is our version, with how the run differs from the paper.
 const TOY_EDENS_FOLDER: &str = "Literature/Earth/MMS dayside regions by clustering (Toy-Edens)";
 const TOY_EDENS: &str = "Toy-Edens, Mo, Raptis and Turner (2026), 8 years of dayside Magnetospheric Multiscale (MMS) unsupervised clustering plasma regions classifications, Zenodo, https://doi.org/10.5281/zenodo.24281436, licence CC-BY-4.0; see Toy-Edens, Mo, Raptis and Turner (2024), Classifying 8 Years of MMS Dayside Plasma Regions via Unsupervised Machine Learning, JGR Space Physics 129, e2024JA032431, https://doi.org/10.1029/2024JA032431.";
+const RADHAKRISHNAN_FOLDER: &str =
+    "Literature/Earth/MMS Kelvin-Helmholtz instability events (Radhakrishnan)";
+const RADHAKRISHNAN: &str = "Radhakrishnan, Fuselier, Petrinec, Rice, Nykyri, Trattner, Gershman and Burch (2024), Evidence of Plasma Mixing at the Earth's Magnetopause Due To Kelvin Helmholtz Vortices, JGR Space Physics 129, e2024JA032869, https://doi.org/10.1029/2024JA032869, Tables 1 and 2 as corrected on 20 November 2025; copyright AGU (no open licence): the event times and values are given here with this citation.";
 const KOLLER: &str = "Koller (2025), THEMIS Dayside Magnetosheath Intervals and detected Jets 2008 - 2023; SIR and HSS Event Lists 1995-2023, Zenodo, https://doi.org/10.5281/zenodo.13843752, licence CC-BY-4.0; see Koller et al. (2025), Stability of the Earth's Dayside Magnetosheath, JGR Space Physics 130, https://doi.org/10.1029/2025JA034098.";
 const TYPE_III: &str = "HELIO Heliophysics Feature Catalogue (Observatoire de Paris), feature TYPE III, code RABAT3 v2.03 (X. Bonnin), https://voparis-helio.obspm.fr/hfc-gui/; method of Lobzin et al. (2009), Space Weather 7, https://doi.org/10.1029/2008SW000425. No licence stated.";
 const TYPE_III_ABOUT: &str = "Type III radio bursts found automatically (not checked by hand) in the dynamic spectra by the HELIO Feature Catalogue's RABAT3 code: start and end, the frequency range of the burst's box, peak intensity above background, the code's trust level, and `multiple` when bursts overlap. The catalogue stops at the end of 2011. Converted once from the HFC query service.";
@@ -209,7 +212,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 189] = [
+static LISTS: [List; 191] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2056,6 +2059,28 @@ static LISTS: [List; 189] = [
         credit: "Wang, Bagenal, Wilson, Ebert, Valek, Allegrini and Szalay (2026), Plasma Parameters in Jupiter's Magnetosheath From Nine Years of Juno Observations (dataset, v2), Zenodo, https://doi.org/10.5281/zenodo.22758116, licence CC-BY-4.0; acknowledge the Juno JADE team.",
         url: "https://doi.org/10.5281/zenodo.22758116",
         files: Files::Kept(include_str!("data/wang_2026_juno_magnetosheath.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-linear-khi-radhakrishnan",
+        folder: RADHAKRISHNAN_FOLDER,
+        name: "Linear Kelvin-Helmholtz instability events at the magnetopause, MMS, 2015-2020 (Radhakrishnan et al. 2024)",
+        about: "The 20 linear Kelvin-Helmholtz instability events of Table 1, October 2015 to June 2020: magnetopause crossings with KHI signatures in MMS plasma and field data that pass the Chandrasekhar instability criterion, with a quasi-constant IMF. Linear is the paper's class for waves that have not rolled up into vortices. The authors warn that the selection may be biased and is not meant to give KHI occurrence rates. Each event runs over the table's time range, to the minute. Attributes: `event_number` in the table; `phase_velocity_km_s`; `dominant_period_s`, the average dominant period; `wavelength_re`; and x/y/z_gse_re, the position in Earth radii. The positions are those of the corrected version of 20 November 2025. Event 17's y is printed \"22, 43\"; it is read as 22.43 (the next event, 20 minutes later, is at 22.49). Converted once from the article.",
+        credit: RADHAKRISHNAN,
+        url: "https://doi.org/10.1029/2024JA032869",
+        files: Files::Kept(include_str!("data/radhakrishnan_2024_linear_khi.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-nonlinear-khi-radhakrishnan",
+        folder: RADHAKRISHNAN_FOLDER,
+        name: "Non-linear Kelvin-Helmholtz instability events at the magnetopause, MMS, 2015-2020 (Radhakrishnan et al. 2024)",
+        about: "The 23 non-linear Kelvin-Helmholtz instability events of Table 2, December 2015 to June 2020: magnetopause crossings with KHI signatures in MMS plasma and field data that pass the Chandrasekhar instability criterion, with a quasi-constant IMF, in the paper's class of waves rolled up into vortices, where it looks for mixed magnetosheath and magnetospheric plasma. The authors warn that the selection may be biased and is not meant to give KHI occurrence rates. Each event runs over the table's time range, to the minute. Attributes: `event_number` in the table; `phase_velocity_km_s`; `dominant_period_s`, the average dominant period; `wavelength_re`; and x/y/z_gse_re, the position in Earth radii. The positions are those of the corrected version of 20 November 2025. On 2 October 2019 the non-linear event 14 (16:35-16:55) sits between the linear events 17 and 18 and is given event 18's position. Converted once from the article.",
+        credit: RADHAKRISHNAN,
+        url: "https://doi.org/10.1029/2024JA032869",
+        files: Files::Kept(include_str!("data/radhakrishnan_2024_nonlinear_khi.csv")),
         read: kept_table,
         part: "",
     },
@@ -7132,6 +7157,22 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn the_kelvin_helmholtz_events_are_tables_1_and_2() {
+        let linear =
+            kept_table(include_str!("data/radhakrishnan_2024_linear_khi.csv"), "").unwrap();
+        let nonlinear = kept_table(
+            include_str!("data/radhakrishnan_2024_nonlinear_khi.csv"),
+            "",
+        )
+        .unwrap();
+        assert_eq!((linear.len(), nonlinear.len()), (20, 23));
+        let printed_with_a_comma = starting_at(&linear, "2019-10-02T16:00:00Z");
+        assert_eq!(printed_with_a_comma.attributes["y_gse_re"], json!(22.43));
+        let across_midnight = starting_at(&nonlinear, "2020-06-21T20:30:00Z");
+        assert_eq!(across_midnight.stop, at("2020-06-22T04:30:00Z"));
     }
 
     #[test]
