@@ -209,7 +209,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 188] = [
+static LISTS: [List; 189] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2045,6 +2045,17 @@ static LISTS: [List; 188] = [
         credit: "Ojuva (2026), Pc5 wave storms, Zenodo, https://doi.org/10.5281/zenodo.23916708, licence CC-BY-4.0; index of Lipsanen, Turc, Hoilijoki, Oliveira, Dahani, Tao, Kalliokoski, Ojuva and Kilpua (2025), Local Time Dependence of High-Latitude Pc5 Wave Activity Driven by Interplanetary Shocks and Foreshock Transients, Using a New ULF Index, JGR Space Physics 130, e2025JA034378, https://doi.org/10.1029/2025JA034378.",
         url: "https://doi.org/10.5281/zenodo.23916708",
         files: Files::Kept(include_str!("data/ojuva_2026_pc5_wave_storms.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "juno-magnetosheath-wang",
+        folder: "Literature/Jupiter",
+        name: "Jupiter magnetosheath intervals, Juno, 2016-2025 (Wang et al. 2026)",
+        about: "The 443 magnetosheath intervals of the Juno JADE-I magnetosheath dataset, 24 June 2016 to 8 October 2025: Juno's arrival at Jupiter to the end of the first extended mission, in the equatorial dawn sector and the mid- to high-latitude dusk sector. Each event runs from the segment's start to its end, as the list gives them (234 days in all). `segment` is the list's number, the one the dataset's per-segment files of proton moments use. The deposit says the intervals are longer than 1 hour; one, segment 150 on 21 July 2023, lasts 52 minutes. The deposit asks users to cite it and its paper and to thank the Juno JADE team; the paper, Plasma Parameters in Jupiter's Magnetosheath From Nine Years of Juno Observations, is not published yet. Converted once from list_magnetosheath_segments_v2.csv on Zenodo.",
+        credit: "Wang, Bagenal, Wilson, Ebert, Valek, Allegrini and Szalay (2026), Plasma Parameters in Jupiter's Magnetosheath From Nine Years of Juno Observations (dataset, v2), Zenodo, https://doi.org/10.5281/zenodo.22758116, licence CC-BY-4.0; acknowledge the Juno JADE team.",
+        url: "https://doi.org/10.5281/zenodo.22758116",
+        files: Files::Kept(include_str!("data/wang_2026_juno_magnetosheath.csv")),
         read: kept_table,
         part: "",
     },
@@ -7121,6 +7132,21 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             "12.4 days in Table 1: {longest}"
         );
         assert_eq!(events[0].start, at("1975-01-03T12:43:00Z"));
+    }
+
+    #[test]
+    fn the_juno_magnetosheath_segments_are_the_443_of_the_dataset() {
+        let segments =
+            kept_table(include_str!("data/wang_2026_juno_magnetosheath.csv"), "").unwrap();
+        assert_eq!(segments.len(), 443);
+        assert_eq!(segments[0].start, at("2016-06-24T08:16:30Z"), "2016-176");
+        assert_eq!(segments[442].attributes["segment"], json!(443.0));
+        let days = segments
+            .iter()
+            .map(|segment| (segment.stop.unix_micros() - segment.start.unix_micros()) as f64)
+            .sum::<f64>()
+            / 86.4e9;
+        assert!((234.0..234.3).contains(&days), "{days}");
     }
 
     #[test]
