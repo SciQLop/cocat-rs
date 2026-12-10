@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 232] = [
+static LISTS: [List; 233] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2252,6 +2252,17 @@ static LISTS: [List; 232] = [
         credit: "Malaspina, Wilson III, Goetz and MacDowall (2021), Wind Plasma and Radio Waves (WAVES) Time Domain Sampler (TDS) Dust Impact, Level 3, 1 s Data, NASA Space Physics Data Facility, https://doi.org/10.48322/635a-nc73, licence CDLA-Permissive-1.0; please also cite Bougeret et al. (1995), Space Sci. Rev. 71, 231, https://doi.org/10.1007/BF00751331, Malaspina et al. (2014), GRL 41, 266, https://doi.org/10.1002/2013GL058786, and Malaspina and Wilson (2016), A Database of Interplanetary and Interstellar Dust Detected by the Wind Spacecraft, JGR 121, 9369, https://doi.org/10.1002/2016JA023209. Blind intervals from Baalmann et al. (2024), A&A 689, A329, https://doi.org/10.1051/0004-6361/202450069.",
         url: "https://doi.org/10.48322/635a-nc73",
         files: Files::Kept(include_str!("data/wind_waves_dust_impacts.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "imap-idex-candidate-dust-impacts",
+        folder: "Literature/Dust",
+        name: "Candidate dust impacts on IMAP's IDEX, 2025-2026 (IDEX team, preliminary)",
+        about: "The 86 candidate dust impacts on IMAP's Interstellar Dust Experiment (IDEX), 26 November 2025 to 31 July 2026, from the manually curated list in the IMAP Calibration and Measurement Algorithms Document (CMAD, 29 October 2026). The CMAD says this list should supersede the events flagged by the pipeline's dust-hit classifier: the IDEX data are preliminary. In the L2A files, the dust-hit flag marks 75 events: 66 are on the list and 9 are not, and 2 listed events lack the flag. Each event is the moment of one impact, to the millisecond, as the list gives it. For the 68 candidates from 16 February 2026, the matching event of the CDAWeb data set IMAP_IDEX_L2A_SCI-10DAYS (version 3) is found within 5 ms, and its values are kept: `l2a_epoch`, its time (0.6 ms earlier to 2.5 ms later than the list's); the impact charge on the target low and high channels and the ion grid (`*_charge_pc`), with the velocity and mass estimates from each (`*_velocity_km_s`, `*_mass_kg`), left out where the pipeline suppresses them (saturated channels); `spin_phase_deg`; `longitude_deg` and `latitude_deg`, the direction of the event in ECLIPJ2000 as the files define it; `solar_longitude_deg` of IMAP; and `dust_hit_flag` (1 for 66, 0 for 2). The 18 candidates before 16 February 2026 have no L2A file at SPDF (the files start on 9 February 2026), so they have their time only. A snapshot: newer candidates need a new version of the list.",
+        credit: "IMAP IDEX team, Candidate Dust Event Times, IMAP Calibration and Measurement Algorithms Document (CMAD), 29 October 2026, https://spdf.gsfc.nasa.gov/pub/data/imap/documents/cmad/IMAP_CMAD_20261029.pdf; event values from the IMAP IDEX Level-2A 10-day data (IMAP_IDEX_L2A_SCI-10DAYS, version 3), NASA Space Physics Data Facility, https://spdf.gsfc.nasa.gov/pub/data/imap/idex/l2a/. IMAP Mission PI: D. J. McComas, Princeton University (contract 80GSFC19C0027). IMAP data are publicly released and citable; no licence stated.",
+        url: "https://spdf.gsfc.nasa.gov/pub/data/imap/idex/",
+        files: Files::Kept(include_str!("data/imap_idex_candidate_dust_events.csv")),
         read: kept_table,
         part: "",
     },
@@ -8024,6 +8035,29 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             .filter(|impact| impact.attributes["sounder_flag"] == json!(1.0))
             .count();
         assert_eq!(sounder_on, 29);
+    }
+
+    #[test]
+    fn the_idex_candidates_are_the_curated_list_with_their_l2a_values() {
+        let list = LISTS
+            .iter()
+            .find(|list| list.key == "imap-idex-candidate-dust-impacts")
+            .unwrap();
+        let Files::Kept(table) = list.files else {
+            panic!("the IDEX candidates are not kept");
+        };
+        let candidates = (list.read)(table, list.part).unwrap();
+        assert_eq!(candidates.len(), 86, "the CMAD's list");
+        assert_eq!(candidates[0].start, at("2025-11-26T12:13:02.034Z"));
+        assert_eq!(candidates[85].start, at("2026-07-31T21:10:45.485Z"));
+        let with_l2a = candidates
+            .iter()
+            .filter(|candidate| candidate.attributes.contains_key("l2a_epoch"))
+            .count();
+        assert_eq!(
+            with_l2a, 68,
+            "every candidate from 16 February 2026 has its record"
+        );
     }
 
     #[test]
