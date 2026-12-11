@@ -468,10 +468,11 @@ fn columns_of(named: &[String], events: &[EventRecord]) -> Vec<String> {
 }
 
 /// Makes public catalogue `room` the provider's list: its events, then what the index says,
-/// then one version named after the source when something changed. The events go first so
-/// a new catalogue never shows in the index empty while they are written. `None` when the
-/// list is empty and the catalogue holds events it would remove: an empty answer is more
-/// likely a glitch at the source than a list emptied, so the catalogue is left as it is.
+/// then one version named after the source when something is unsaved: changed now, or never
+/// saved, as a list written before version history or by a run cut short. The events go
+/// first so a new catalogue never shows in the index empty while they are written. `None`
+/// when the list is empty and the catalogue holds events it would remove: an empty answer is
+/// more likely a glitch at the source than a list emptied, so the catalogue is left as it is.
 async fn relay_list(
     state: &AppState,
     provider: &Arc<dyn Provider>,
@@ -491,15 +492,13 @@ async fn relay_list(
         return Ok(None);
     }
     let allowance = state.rooms.allowance(&state.pool, room).await?;
-    let changed = state
+    state
         .rooms
         .write_as(room, allowance, Author::Server, update)
         .await?;
     place(state, provider.as_ref(), room, list).await?;
-    if changed {
-        let name = format!("Refreshed from {}", provider.source());
-        save_newest_if_changed(state, room, None, Some(&name), None).await?;
-    }
+    let name = format!("Refreshed from {}", provider.source());
+    save_newest_if_changed(state, room, None, Some(&name), None).await?;
     store::refreshed(&state.pool, room).await?;
     Ok(Some(counts))
 }

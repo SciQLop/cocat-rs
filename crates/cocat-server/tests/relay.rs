@@ -404,6 +404,36 @@ async fn a_run_writes_one_version_per_changed_catalogue_authored_by_the_source()
     assert_eq!(world.versions(STORMS).await, storms_before);
 }
 
+/// The room's saved versions, as the database holds them.
+async fn commits(world: &World, room: &str) -> usize {
+    db::version_commits(&world.state.pool, room)
+        .await
+        .unwrap()
+        .len()
+}
+
+#[tokio::test]
+async fn a_relayed_catalogue_without_a_saved_version_gets_its_content_saved_once() {
+    let world = World::start().await;
+    world.run().await.unwrap();
+    sqlx::query("DELETE FROM version_commit WHERE room_id = ?")
+        .bind(SHOCKS)
+        .execute(&world.state.pool)
+        .await
+        .unwrap();
+    assert_eq!(commits(&world, SHOCKS).await, 0);
+    assert_eq!(commits(&world, STORMS).await, 1);
+
+    let report = world.run().await.unwrap();
+
+    assert!(report.counts.is_empty(), "{:?}", report.counts);
+    assert_eq!(commits(&world, SHOCKS).await, 1);
+    assert_eq!(commits(&world, STORMS).await, 1);
+    world.run().await.unwrap();
+    assert_eq!(commits(&world, SHOCKS).await, 1);
+    assert_eq!(commits(&world, STORMS).await, 1);
+}
+
 #[tokio::test]
 async fn a_failing_fetch_keeps_the_catalogues_and_records_the_error() {
     let world = World::start().await;
