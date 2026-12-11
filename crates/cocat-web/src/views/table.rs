@@ -7,7 +7,7 @@ use leptos::html::Div;
 use leptos::prelude::*;
 
 use crate::format::{duration_text, person_text, time_text, value_text};
-use crate::hits::{AUTHOR, Hits, START, STATUS, TAGS};
+use crate::hits::{AUTHOR, Found, Hits, START, STATUS, TAGS};
 use crate::layout::{tags_that_fit, window};
 use crate::presence::{Peer, editing};
 use crate::preview::sort_hint;
@@ -273,16 +273,24 @@ fn cell(row: &Row, key: &SortKey, hits: &Hits) -> AnyView {
     }
 }
 
-/// `text` with what the search found in it, in the column of `field`, inside `<mark>`.
+/// What a related mark says on hover.
+pub const RELATED_TIP: &str = "Related to your search: same acronym";
+
+/// `text` with what the search found in it, in the column of `field`, inside `<mark>`; a
+/// name found through the search's acronyms in a `<mark>` of its own colour.
 pub fn marked(hits: &Hits, field: &str, text: &str) -> AnyView {
     if hits.is_empty() {
         return text.to_owned().into_any();
     }
     hits.runs(field, text)
         .into_iter()
-        .map(|(run, hit)| match hit {
-            true => view! { <mark>{run.to_owned()}</mark> }.into_any(),
-            false => run.to_owned().into_any(),
+        .map(|(run, found)| match found {
+            Found::Exact => view! { <mark>{run.to_owned()}</mark> }.into_any(),
+            Found::Related => view! {
+                <mark class="related" title=RELATED_TIP>{run.to_owned()}</mark>
+            }
+            .into_any(),
+            Found::No => run.to_owned().into_any(),
         })
         .collect_view()
         .into_any()

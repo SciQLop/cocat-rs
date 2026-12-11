@@ -35,6 +35,8 @@
   --notice-ink: #a15c07;
   --hit: #fde68a;
   --hit-ink: inherit;
+  --hit-related: #c5ebf4;
+  --hit-related-ink: inherit;
   --role-owner: #8a5300;
   --role-owner-bg: #fdf1dc;
   --role-editor: #2753b8;
@@ -64,6 +66,8 @@
     --rule: #283041;
     --hit: #6b5512;
     --hit-ink: #fff7d6;
+    --hit-related: #154b58;
+    --hit-related-ink: #dcf6fc;
     --accent: #7c9ff2;
     --accent-ink: #0f1420;
     --accent-soft: #1f2a44;
@@ -522,6 +526,12 @@ a { color: var(--accent); text-underline-offset: 2px; }
 .events .tag.more { flex: none; background: var(--chip); color: var(--muted); }
 /* What the search found in a cell or a catalogue's name. */
 mark { background: var(--hit); color: var(--hit-ink); border-radius: 2px; padding: 0 1px; }
+/* A name found through the search's acronyms: its own colour, and dotted so it differs
+   without colour too. */
+mark.related {
+  background: var(--hit-related); color: var(--hit-related-ink);
+  text-decoration: underline dotted; text-underline-offset: 3px;
+}
 .tag { padding: 2px 8px; border-radius: 999px; background: var(--tag-bg); color: var(--accent); font-size: 12px; }
 
 .confidence { display: flex; align-items: center; gap: 8px; color: var(--muted); }
@@ -1297,6 +1307,7 @@ select.role-picker[class*="role-"] {
   font: inherit; background: var(--surface); color: var(--ink);
 }
 .public-page .public-search:focus-visible { outline: 0; box-shadow: var(--focus); }
+.public-page .search-legend { margin: -4px 0 0; font-size: 12px; color: var(--muted); }
 .public-shelf { display: flex; flex-direction: column; gap: 8px; }
 .public-shelf > summary {
   display: flex; align-items: baseline; gap: 8px; cursor: pointer; padding: 4px 0;

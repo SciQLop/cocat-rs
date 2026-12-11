@@ -18,7 +18,7 @@ use crate::views::sidebar::{PublicIcon, keep_current_in_view};
 use crate::views::submissions::{
     CopyForm, MySubmissionsPage, RequestForm, SubmissionPage, SubmissionsPage, waiting_submissions,
 };
-use crate::views::table::marked;
+use crate::views::table::{RELATED_TIP, marked};
 
 /// The index and the submissions pages. No project is open here, so no connection either.
 #[component]
@@ -344,6 +344,7 @@ fn PublicPage(folder: Option<String>, error: Error) -> impl IntoView {
             <input type="search" class="public-search" hidden=none_yet placeholder=placeholder.clone()
                 aria-label=placeholder
                 prop:value=move || search.get() on:input=move |event| search.set(event_target_value(&event))/>
+            {move || search.with(|search| legend(search))}
             {error_line(error)}
             {move || shown().map(|(empty, shelves)| match (empty, shelves.is_empty()) {
                 (true, _) => view! { <NoneYet/> }.into_any(),
@@ -362,6 +363,25 @@ fn PublicPage(folder: Option<String>, error: Error) -> impl IntoView {
             })}
         </main>
     }
+}
+
+/// What the two marks mean, when the search also finds names through its acronyms: "SIR"
+/// marks "CIR" too, in another colour.
+fn legend(search: &str) -> Option<AnyView> {
+    let names: Vec<String> = cocat_core::text_search::related(search)
+        .iter()
+        .map(|words| words.join(" "))
+        .collect();
+    (!names.is_empty()).then(|| {
+        view! {
+            <p class="search-legend">
+                <mark>"your words"</mark>" · "
+                <mark class="related" title=RELATED_TIP>"related names"</mark>
+                {format!(": {}", names.join(", "))}
+            </p>
+        }
+        .into_any()
+    })
 }
 
 /// What the index says before the first public catalogue: who adds them, and how to offer one.

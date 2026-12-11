@@ -29,14 +29,18 @@ struct Words;
 
 impl Tokenizer for Words {
     fn tokenize(&self, text: &str) -> Vec<String> {
-        let words: Vec<String> = text
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|word| !word.is_empty())
-            .map(|word| singular(&word.to_lowercase()).to_owned())
-            .collect();
+        let words = written(text);
         let acronyms = acronyms(&words);
         words.into_iter().chain(acronyms).collect()
     }
+}
+
+/// The words `text` writes, lowercase and singular.
+fn written(text: &str) -> Vec<String> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(|word| singular(&word.to_lowercase()).to_owned())
+        .collect()
 }
 
 /// Names the field writes both in full and as an acronym, in words as the tokenizer leaves them
@@ -78,6 +82,39 @@ fn acronyms(words: &[String]) -> Vec<String> {
         }
     }
     found
+}
+
+/// The names the search takes for some word or name of `query`, as words: each acronym the
+/// query holds or stands for, then every name the table gives it, but those the query
+/// writes itself. Searching "SIR" also finds "CIR" and "stream interaction region", so a page
+/// can show why a result came up.
+pub fn related(query: &str) -> Vec<Vec<&'static str>> {
+    let tokens = Words.tokenize(query);
+    let typed = written(query);
+    let mut named: Vec<&'static str> = Vec::new();
+    for (_, acronym) in ACRONYMS {
+        if tokens.iter().any(|token| token == acronym) && !named.contains(acronym) {
+            named.push(acronym);
+        }
+    }
+    named
+        .into_iter()
+        .flat_map(|acronym| {
+            let names = ACRONYMS
+                .iter()
+                .filter(move |(phrase, of)| *of == acronym && *phrase != [acronym])
+                .map(|(phrase, _)| phrase.to_vec());
+            std::iter::once(vec![acronym]).chain(names)
+        })
+        .filter(|name| !writes(&typed, name))
+        .collect()
+}
+
+/// Whether `tokens` hold the words of `name` in a row.
+fn writes(tokens: &[String], name: &[&str]) -> bool {
+    tokens
+        .windows(name.len())
+        .any(|run| run.iter().zip(name).all(|(token, word)| token == word))
 }
 
 // simplify: a final `s` dropped is all the stemming there is (`icmes` → `icme`, `mass` kept);
@@ -217,7 +254,7 @@ fn citing(all: &[Catalogue<'_>], doi: &str) -> Vec<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Catalogue, Fields, TextIndex, rank_catalogues};
+    use super::{Catalogue, Fields, TextIndex, rank_catalogues, related};
 
     fn ranked(documents: &[(&str, &str)], query: &str) -> Vec<usize> {
         let index = TextIndex::new(documents.iter().map(|(title, body)| Fields { title, body }));
@@ -297,6 +334,26 @@ mod tests {
             ranked(&documents, "solar").contains(&0),
             "the words written out still count"
         );
+    }
+
+    #[test]
+    fn the_names_related_to_a_query_are_those_its_acronyms_stand_for() {
+        let phrases = |query: &str| -> Vec<String> {
+            related(query).iter().map(|words| words.join(" ")).collect()
+        };
+        assert_eq!(
+            phrases("SIR"),
+            [
+                "stream interaction region",
+                "corotating interaction region",
+                "cir",
+                "sircat"
+            ]
+        );
+        assert_eq!(phrases("Coronal Mass Ejections"), ["cme"]);
+        assert_eq!(phrases("cir")[0], "sir");
+        assert!(!phrases("cir").contains(&"cir".to_owned()));
+        assert!(phrases("shock").is_empty());
     }
 
     fn sorted(mut found: Vec<usize>) -> Vec<usize> {
