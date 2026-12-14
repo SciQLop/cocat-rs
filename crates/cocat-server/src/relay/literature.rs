@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 250] = [
+static LISTS: [List; 251] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3186,6 +3186,19 @@ static LISTS: [List; 250] = [
         credit: "Neutron Monitor Database (NMDB), GLE list, https://www.nmdb.eu/nest/gle_list.php (no licence stated; acknowledge NMDB, founded under the European Union's FP7 programme, contract no. 213007); GLE database of the University of Oulu, https://gle.oulu.fi (\"please acknowledge this website\").",
         url: "https://www.nmdb.eu/nest/gle_list.php",
         files: Files::Kept(include_str!("data/nmdb_ground_level_enhancements.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "forbush-decreases-spearhead-dumbovic",
+        folder: "Literature/Heliosphere",
+        name: "Forbush decreases from flux ropes, Helios to Solar Orbiter, 1975-2024 (SPEARHEAD FDcat, Dumbović et al.)",
+        about: "The SPEARHEAD Forbush decrease catalogue (FDcat) of Dumbović, Remeshan, Martinić, Chikunova, Heber, Köberle, Hörlöck, Kühl and Papaioannou: drops of galactic cosmic rays measured inside interplanetary flux ropes, January 1975 to December 2024, each fitted with the ForbMod model. A row of the catalogue is one measurement or fit, not one event: several observers, and three choices of the flux rope's borders (`borders`: optimal, inner, extended, or test for entries an observer flags), can give several entries for the same flux rope. Filter `borders:optimal` for one entry per measured event. The 1,209 entries pair an in situ spacecraft with a cosmic ray detector: Wind with SOHO/EPHIN (544), OMNI with the South Pole neutron monitor (371), Ulysses/KET (147), Helios 1 and 2 (75), Solar Orbiter (55) and MAVEN with MSL/RAD (17). Each entry runs from the start to the end border of the flux rope; `fd_minimum_time` is the time of the decrease's minimum, often before the flux rope's start since the decrease begins at the shock or sheath. Attributes: the entry's id, spacecraft and detector, the heliocentric distance and Carrington position of the measurement, the plasma speed (average, median, spread, at the leading edge, centre and trailing edge, and upstream), the magnetic field (peak, average, median, spread), the observed and best-fit decrease amplitudes (%), the fit's mean square error, the observer's characterisation of the fit, notes (which catalogues list the event: C Cane et al. 1997, B Blanco et al. 2013, BS Bothmer and Schwenn 1998, R Richardson 2014, NC Nieves-Chinchilla et al. 2018, RC Richardson and Cane 2010; CS compound stream; SMFR small flux rope) and the quality index (1 single well-defined event, 2 interaction, 3 bad fit or data gap, 4 small flux rope, 5 exotic). The file holds 1,261 rows; 52 repeat another and are kept once. Converted once from the Zenodo file.",
+        credit: "Dumbović, Remeshan, Martinić, Chikunova, Heber, Köberle, Hörlöck, Kühl and Papaioannou (2026), SPEARHEAD Forbush decreases catalogue, Zenodo, https://doi.org/10.5281/zenodo.21277603, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.21277603",
+        files: Files::Kept(include_str!(
+            "data/dumbovic_spearhead_forbush_decreases.csv"
+        )),
         read: kept_table,
         part: "",
     },
@@ -8680,6 +8693,20 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         assert_eq!(numbers, (1..=77).collect());
         let january_2005 = starting_at(&gles, "2005-01-20T06:51:00Z");
         assert_eq!(january_2005.attributes["gle"], json!(69.0));
+    }
+
+    #[test]
+    fn the_spearhead_forbush_entries_are_the_zenodo_rows_once_each() {
+        let entries = kept_events("forbush-decreases-spearhead-dumbovic");
+        assert_eq!(entries.len(), 1_209, "1,261 rows, 52 repeated");
+        let optimal = entries
+            .iter()
+            .filter(|entry| entry.attributes["borders"] == json!("optimal"))
+            .count();
+        assert_eq!(optimal, 504);
+        let first = starting_at(&entries, "1975-01-07T00:00:00Z");
+        assert_eq!(first.attributes["spacecraft"], json!("Helios1"));
+        assert!(entries.iter().all(|entry| entry.stop > entry.start));
     }
 
     #[test]
