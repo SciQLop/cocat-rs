@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 233] = [
+static LISTS: [List; 234] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -2994,6 +2994,17 @@ static LISTS: [List; 233] = [
         "Upstream structures",
         "The few structures TUMS lists at Jupiter; `type` says which (TUMS's code: SLAMS, HFA hot flow anomaly)."
     ),
+    List {
+        key: "goes-xray-flares",
+        folder: "Literature/Sun",
+        name: "Solar X-ray flares seen by GOES, 1975-2026 (NOAA)",
+        about: "The 97,621 solar flares of NOAA's GOES soft X-ray event list, 1 September 1975 to 13 December 2026, as the HELIO Heliophysics Event Catalogue keeps it (table goes_sxr_flare, copied 14 December 2026). Each event runs from the flare's start to its end in the 1-8 Å channel; `peak_time` is the X-ray maximum. `xray_class` is the class as NOAA reported it (A to X), and `peak_flux_w_m2` is the flux that class stands for; NOAA's later rescaling of the GOES 1-15 fluxes is not applied. Where NOAA tied the flare to a region, `noaa_ar` is the active region number and `lat_hg_deg`, `long_hg_deg` and `long_carr_deg` its heliographic position; `optical_class` is the H-alpha importance. The 1975 flares carry a class letter without a magnitude (C0.0), and 27 later ones a class of 0.0: they have no flux. 507 flares have their peak outside start-end as reported, and one (16 March 1995) has no end: it is a moment at its start. HEC lists 161 rows twice; each is kept once. This copy is not refreshed: the list grows by about 3,000 flares a year.",
+        credit: "NOAA Space Weather Prediction Center and NCEI, GOES X-ray flare event reports (US government data, no licence stated), as compiled by the HELIO Heliophysics Event Catalogue (HEC), table goes_sxr_flare, Observatoire de Paris mirror https://voparis-helio.obspm.fr/hec/hec_gui.php; HELIO: Bentley et al. (2011), https://doi.org/10.1016/j.asr.2011.02.015.",
+        url: "https://voparis-helio.obspm.fr/hec/hec_gui.php",
+        files: Files::Kept(include_str!("data/goes_xray_flares.csv")),
+        read: kept_table,
+        part: "",
+    },
 ];
 
 /// Every list: those read from their own sources, then those VizieR keeps.
@@ -6819,6 +6830,15 @@ mod tests {
         assert_eq!(lists_of_batch, counts.len(), "every table has its list");
     }
 
+    /// The events of the kept list `key`, read as the relay reads them.
+    fn kept_events(key: &str) -> Vec<Item> {
+        let list = LISTS.iter().find(|list| list.key == key).unwrap();
+        let Files::Kept(table) = list.files else {
+            panic!("{key} is not kept");
+        };
+        (list.read)(table, list.part).unwrap()
+    }
+
     fn starting_at<'a>(items: &'a [Item], start: &str) -> &'a Item {
         items
             .iter()
@@ -8283,6 +8303,30 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let case = starting_at(&conjunctions, "2018-01-31T13:44:00Z");
         assert_eq!(case.attributes["bbf_spacecraft"], json!("THEMIS A"));
         assert_eq!(case.attributes["radar"], json!("Poker Flat (PFISR)"));
+    }
+
+    #[test]
+    fn the_goes_flares_are_the_hec_table_once_each() {
+        let flares = kept_events("goes-xray-flares");
+        assert_eq!(flares.len(), 97_621, "97,782 rows, 161 repeated");
+        let x_class = flares
+            .iter()
+            .filter(|flare| {
+                flare.attributes["xray_class"]
+                    .as_str()
+                    .is_some_and(|class| class.starts_with('X'))
+            })
+            .count();
+        assert_eq!(x_class, 601);
+        let halloween = starting_at(&flares, "2003-11-04T19:29:00Z");
+        assert_eq!(halloween.attributes["xray_class"], json!("X28.0"));
+        assert_eq!(halloween.attributes["peak_flux_w_m2"], json!(0.0028));
+        assert_eq!(
+            halloween.attributes["peak_time"],
+            json!("2003-11-04T19:50:00Z")
+        );
+        let no_end = starting_at(&flares, "1995-03-16T14:13:00Z");
+        assert_eq!(no_end.stop, no_end.start);
     }
 
     #[test]
