@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 242] = [
+static LISTS: [List; 243] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3092,6 +3092,17 @@ static LISTS: [List; 242] = [
         credit: "Fuller, Bagenal, Wilson, Kurth and Hospodarsky (2026), Magnetopause and Bow Shock Boundary Crossings at Jupiter, Zenodo, https://doi.org/10.5281/zenodo.24207956, licence CC-BY-4.0 (October 2026 file); it compiles Collier et al. (2020), https://doi.org/10.1029/2019JE006366, Louis et al. (2023), https://doi.org/10.1029/2022JA031155, Ranquist et al. (2019), https://doi.org/10.1029/2019JA027382, Ebert et al., Hospodarsky et al. (2017), https://doi.org/10.1002/2017GL073177, and the Juno Waves team.",
         url: "https://doi.org/10.5281/zenodo.24207956",
         files: Files::Kept(include_str!("data/fuller_2026_jupiter_bow_shock.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "steady-magnetospheric-convection-kissinger",
+        folder: "Literature/Earth",
+        name: "Steady magnetospheric convection events, 1997-2013 (Kissinger et al.)",
+        about: "The 3,444 steady magnetospheric convection (SMC) events that Kissinger, McPherron, Hsu and Angelopoulos selected from the auroral electrojet indices, 20 January 1997 to 25 December 2013: periods of steady, enhanced convection without substorm expansions, selected with the criteria of Kissinger et al. (2011, 2012). Each event runs from its start to its end (1.5 to 24.8 h); `duration_h` is its length in hours. The deposit's second file keeps the 314 events of at least 5 hours: `in_5h_list` marks them. One event longer than 5 hours, 5 August 2013 00:38-09:36, is not in that file. Converted once from the Zenodo files.",
+        credit: "Kissinger, McPherron, Hsu and Angelopoulos, Dataset of steady magnetospheric convection events in Earth's magnetosphere from 1997 to 2013, Zenodo, https://doi.org/10.5281/zenodo.6147689, licence CC-BY-4.0; see Kissinger et al. (2011), Steady magnetospheric convection and stream interfaces: Relationship over a solar cycle, JGR, https://doi.org/10.1029/2010JA015763, and Kissinger et al. (2012), Diversion of plasma due to high pressure in the inner magnetosphere during steady magnetospheric convection, JGR, https://doi.org/10.1029/2012JA017579.",
+        url: "https://doi.org/10.5281/zenodo.6147689",
+        files: Files::Kept(include_str!("data/kissinger_smc_events.csv")),
         read: kept_table,
         part: "",
     },
@@ -8515,6 +8526,19 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
                 .chain(&bow_shock)
                 .all(|crossing| crossing.stop == crossing.start)
         );
+    }
+
+    #[test]
+    fn the_smc_events_mark_the_authors_5_hour_subset() {
+        let events = kept_events("steady-magnetospheric-convection-kissinger");
+        assert_eq!(events.len(), 3_444);
+        let long = events
+            .iter()
+            .filter(|event| event.attributes.contains_key("in_5h_list"))
+            .count();
+        assert_eq!(long, 314);
+        let missing = starting_at(&events, "2013-08-05T00:38:00Z");
+        assert!(!missing.attributes.contains_key("in_5h_list"));
     }
 
     #[test]
