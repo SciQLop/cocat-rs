@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 253] = [
+static LISTS: [List; 254] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3221,6 +3221,19 @@ static LISTS: [List; 253] = [
         credit: "Fermi GBM solar flare list, NASA Goddard Space Flight Center, https://hesperia.gsfc.nasa.gov/fermi/gbm/qlook/fermi_gbm_flare_list.txt (NASA mission data, no licence stated); GBM: Meegan et al. (2009), ApJ 702, 791, https://doi.org/10.1088/0004-637X/702/1/791.",
         url: "https://hesperia.gsfc.nasa.gov/fermi_solar/",
         files: Files::Kept(include_str!("data/fermi_gbm_flares.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "rosetta-density-increases-goetz",
+        folder: "Literature/Comets",
+        name: "Density increases in the plasma around comet 67P, Rosetta, 2015-2016 (Goetz et al. 2026)",
+        about: "The 46,941 density increases that Goetz, Doyle-Morgan, Gunell, Krämer, Karlsson, Moeslinger, Simon Wedlund and Volwerk found in the Rosetta plasma density around comet 67P/Churyumov-Gerasimenko, 15 October 2015 to 23 March 2016, and compared with magnetosheath jets at Earth. Each event runs from the enhancement's start to its end, to the second (1 to 93 s); `peak_time` is the density peak. Attributes: the peak's height above the average and its full width at half maximum (s), the average magnetic field (nT) and plasma density (cm^-3) through the event, the peak density (cm^-3), and the times of a magnetic field peak (3,712 events) or dip (1,813) when there is one. 293 events have no field average, and 88 averages above 1,000 nT (up to 27,631 nT) are kept as the file gives them though they are not physical. The file holds 47,063 rows; 122 repeat another and are kept once. The deposit's background, position, ion flux and energy files are left out. Converted once from the Zenodo file long_jet_list_BpeakInWidthPlus6S.txt.",
+        credit: "Goetz, Doyle-Morgan, Gunell, Krämer, Karlsson, Moeslinger, Simon Wedlund and Volwerk (2026), Data for \"Density increases in the cometary plasma environment and their relation to magnetosheath jets\", Zenodo, https://doi.org/10.5281/zenodo.19706194, licence CC-BY-4.0; see Goetz et al. (2026), ApJ 1006, https://doi.org/10.3847/1538-4357/ae815a.",
+        url: "https://doi.org/10.5281/zenodo.19706194",
+        files: Files::Kept(include_str!(
+            "data/goetz_2026_rosetta_density_increases.csv"
+        )),
         read: kept_table,
         part: "",
     },
@@ -8758,6 +8771,18 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             .filter(|flare| flare.attributes.contains_key("trigger"))
             .count();
         assert_eq!(triggered, 2_503);
+    }
+
+    #[test]
+    fn the_rosetta_density_increases_are_the_zenodo_rows_once_each() {
+        let increases = kept_events("rosetta-density-increases-goetz");
+        assert_eq!(increases.len(), 46_941, "47,063 rows, 122 repeated");
+        let first = starting_at(&increases, "2015-10-15T12:17:28Z");
+        assert_eq!(first.attributes["peak_time"], json!("2015-10-15T12:17:38Z"));
+        assert_eq!(
+            first.attributes["b_peak_time"],
+            json!("2015-10-15T12:17:55Z")
+        );
     }
 
     #[test]
