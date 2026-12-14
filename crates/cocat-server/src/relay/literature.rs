@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 245] = [
+static LISTS: [List; 246] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3125,6 +3125,19 @@ static LISTS: [List; 245] = [
         credit: "DiMarco, Pulkkinen and Henderson (2026), Statistical and temporal characteristics of sawtooth events, Ann. Geophys. 44, 35-46, https://doi.org/10.5194/angeo-44-35-2026, supplement table, licence CC-BY-4.0.",
         url: "https://doi.org/10.5194/angeo-44-35-2026",
         files: Files::Kept(include_str!("data/dimarco_2026_sawtooth_onsets.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "polar-cap-patches-risrn-lamarche",
+        folder: "Literature/Earth",
+        name: "Polar cap patches over Resolute Bay, RISR-N, 2009-2024 (Lamarche et al. 2025)",
+        about: "The polar cap patches that Lamarche, Zou, Jonah and Perry found with the Ren et al. (2018) algorithm in the whole database of the north face of the Resolute Bay Incoherent Scatter Radar (RISR-N), 26 August 2009 to 13 December 2024: 11,998 patches of enhanced F-region electron density drifting across the polar cap. Each event runs from the patch's start to its end (2 min to 2 h); `peak_time` is its density maximum. `peak_log10_density` is the patch's peak electron density on a log10 scale (9.5 to 12.5; with `avg_ne` around 1e11, the unit is m^-3), and `prominence` its prominence over the background (left out when the file gives infinity, 9 patches). `avg_ne`, `avg_te_k` and `avg_ti_k` are the average electron density and electron and ion temperatures inside the patch, as the file gives them: 84 patches carry negative or unphysically large averages, and 7 none. The file's own description of avg_ne says \"electron temperature\" by mistake. The file holds 12,007 rows: 9 repeat another exactly and are kept once; five patches still appear two or three times with slightly different values (likely overlapping radar runs), and all are kept. The deposit's other product, the Perry and St. Maurice (2018) patch index, is a time series and is left out. Converted once from the Zenodo HDF5 file (version 4).",
+        credit: "Lamarche, Zou, Jonah and Perry (2025), Polar Cap Patches Detected with RISR-N, Zenodo, https://doi.org/10.5281/zenodo.15122675, licence CC-BY-4.0; detection algorithm of Ren et al. (2018), JGR, https://doi.org/10.1029/2018JA025621.",
+        url: "https://doi.org/10.5281/zenodo.15122675",
+        files: Files::Kept(include_str!(
+            "data/lamarche_2025_risrn_polar_cap_patches.csv"
+        )),
         read: kept_table,
         part: "",
     },
@@ -8577,6 +8590,16 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         assert_eq!(crossing.stop, at("2008-08-18T17:53:00Z"));
         let next_day = starting_at(&onsets, "2013-03-30T01:34:00Z");
         assert_eq!(next_day.attributes["tooth"], json!(3.0));
+    }
+
+    #[test]
+    fn the_risrn_patches_are_the_ren2018_table_once_each() {
+        let patches = kept_events("polar-cap-patches-risrn-lamarche");
+        assert_eq!(patches.len(), 11_998, "12,007 rows, 9 repeated");
+        let first = starting_at(&patches, "2009-08-26T07:35:26Z");
+        assert_eq!(first.attributes["peak_time"], json!("2009-08-26T07:56:52Z"));
+        assert_eq!(first.attributes["peak_log10_density"], json!(11.012));
+        assert!(patches.iter().all(|patch| patch.stop > patch.start));
     }
 
     #[test]
