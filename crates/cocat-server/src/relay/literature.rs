@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 243] = [
+static LISTS: [List; 245] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3103,6 +3103,28 @@ static LISTS: [List; 243] = [
         credit: "Kissinger, McPherron, Hsu and Angelopoulos, Dataset of steady magnetospheric convection events in Earth's magnetosphere from 1997 to 2013, Zenodo, https://doi.org/10.5281/zenodo.6147689, licence CC-BY-4.0; see Kissinger et al. (2011), Steady magnetospheric convection and stream interfaces: Relationship over a solar cycle, JGR, https://doi.org/10.1029/2010JA015763, and Kissinger et al. (2012), Diversion of plasma due to high pressure in the inner magnetosphere during steady magnetospheric convection, JGR, https://doi.org/10.1029/2012JA017579.",
         url: "https://doi.org/10.5281/zenodo.6147689",
         files: Files::Kept(include_str!("data/kissinger_smc_events.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "sawtooth-events-dimarco",
+        folder: "Literature/Earth",
+        name: "Magnetospheric sawtooth events, solar cycle 24, 2008-2016 (DiMarco et al. 2026)",
+        about: "The 81 magnetospheric sawtooth events of solar cycle 24 that DiMarco, Pulkkinen and Henderson listed, 19 January 2008 to 3 September 2016: series of quasi-periodic particle injections and dipolarizations seen together across many local times, mostly during geomagnetic storms. Each event runs from its first to its last tooth onset. `teeth` is the table's count of teeth, `onsets_listed` the number of onset times it gives (they differ once: 3 February 2008 counts 3 teeth but lists 4 onsets), `start_date` and `end_date` are the table's, and `event` is the row number. The table gives dates for each event's start and end but only clock times for the onsets: each onset takes the event's start date, and a new day each time an onset is earlier than the one before. For two events this runs past the table's end date (15-16 July 2012, 14 onsets, which would end on 17 July; 7 September 2015, whose last onset at 03:05 falls on 8 September): their onset times are kept as listed and flagged. Each tooth onset is a moment in the companion list. Converted once from the paper's supplement (PDF).",
+        credit: "DiMarco, Pulkkinen and Henderson (2026), Statistical and temporal characteristics of sawtooth events, Ann. Geophys. 44, 35-46, https://doi.org/10.5194/angeo-44-35-2026, supplement table, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5194/angeo-44-35-2026",
+        files: Files::Kept(include_str!("data/dimarco_2026_sawtooth_events.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "sawtooth-onsets-dimarco",
+        folder: "Literature/Earth",
+        name: "Tooth onsets of magnetospheric sawtooth events, 2008-2016 (DiMarco et al. 2026)",
+        about: "The 314 tooth onsets of the 81 sawtooth events of solar cycle 24 that DiMarco, Pulkkinen and Henderson listed, 2008 to 2016: each onset of a quasi-periodic injection is a moment, `event` is its event's row number in the table (the events are the companion list) and `tooth` its rank in the event. The table gives dates for each event's start and end but only clock times for the onsets: each onset takes the event's start date, and a new day each time an onset is earlier than the one before. For two events this runs past the table's end date (15-16 July 2012, 14 onsets, which would end on 17 July; 7 September 2015, whose last onset at 03:05 falls on 8 September): the 8 onsets past the end date carry `past_end_date`. Converted once from the paper's supplement (PDF).",
+        credit: "DiMarco, Pulkkinen and Henderson (2026), Statistical and temporal characteristics of sawtooth events, Ann. Geophys. 44, 35-46, https://doi.org/10.5194/angeo-44-35-2026, supplement table, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5194/angeo-44-35-2026",
+        files: Files::Kept(include_str!("data/dimarco_2026_sawtooth_onsets.csv")),
         read: kept_table,
         part: "",
     },
@@ -8539,6 +8561,22 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         assert_eq!(long, 314);
         let missing = starting_at(&events, "2013-08-05T00:38:00Z");
         assert!(!missing.attributes.contains_key("in_5h_list"));
+    }
+
+    #[test]
+    fn the_sawtooth_onsets_get_days_in_order() {
+        let events = kept_events("sawtooth-events-dimarco");
+        let onsets = kept_events("sawtooth-onsets-dimarco");
+        assert_eq!((events.len(), onsets.len()), (81, 314));
+        let flagged = events
+            .iter()
+            .filter(|event| event.attributes.contains_key("onsets_past_end_date"))
+            .count();
+        assert_eq!(flagged, 2);
+        let crossing = starting_at(&events, "2008-08-18T11:38:00Z");
+        assert_eq!(crossing.stop, at("2008-08-18T17:53:00Z"));
+        let next_day = starting_at(&onsets, "2013-03-30T01:34:00Z");
+        assert_eq!(next_day.attributes["tooth"], json!(3.0));
     }
 
     #[test]
