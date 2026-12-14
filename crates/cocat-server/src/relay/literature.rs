@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 246] = [
+static LISTS: [List; 249] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3137,6 +3137,43 @@ static LISTS: [List; 246] = [
         url: "https://doi.org/10.5281/zenodo.15122675",
         files: Files::Kept(include_str!(
             "data/lamarche_2025_risrn_polar_cap_patches.csv"
+        )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "gold-plasma-bubbles-equator-adkins",
+        folder: "Literature/Earth/Equatorial plasma bubbles seen by GOLD (Adkins)",
+        name: "Equatorial plasma bubble detections at the magnetic equator, GOLD, 2018-2022 (Adkins)",
+        about: "The 29,537 detections of equatorial plasma bubbles at the magnetic equator in the night-side far-ultraviolet (135.6 nm) images of NASA's GOLD imager, 5 October 2018 to 1 October 2022, from V. Adkins's detection database (Virginia Tech): depletions of the oxygen airglow along the magnetic equator, in quasi-dipole coordinates. A row is one detection in one pair of GOLD scans, not one bubble: a bubble seen in several image pairs is detected several times, and `track` is its tracking number from one image to the next. Each event runs from the first to the second scan time of the pair, to the minute; when the file gives both scans the same time (about half the rows) it is a moment. `first_scan` and `second_scan` say which hemisphere each scan covered. Attributes: the bubble's quasi-dipole latitude and longitude with its position error, the western and eastern quasi-dipole longitudes of its width at 75% of maximum, the radiance of the ionization anomaly where it is seen and the depletion's summed difference (Rayleighs), the filtered sum, the solar zenith angle, and the drift speed with its uncertainty (m/s; both are 0 when, likely, no drift was measured). The Gaussian fit coefficients and intensity uncertainties are left out. The database names no paper yet, so this list is built from the dataset alone. Converted once from the figshare file EquatorialQD_PB.csv.",
+        credit: "Adkins (2023), PB detection database, Virginia Tech, figshare, https://doi.org/10.7294/22148648.v1, licence CC0-1.0 (the related manuscript was not yet published).",
+        url: "https://doi.org/10.7294/22148648.v1",
+        files: Files::Kept(include_str!("data/adkins_gold_plasma_bubbles_equator.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "gold-plasma-bubbles-north-eia-adkins",
+        folder: "Literature/Earth/Equatorial plasma bubbles seen by GOLD (Adkins)",
+        name: "Equatorial plasma bubble detections in the northern equatorial ionization anomaly, GOLD, 2018-2022 (Adkins)",
+        about: "The 26,714 detections of equatorial plasma bubbles in the northern equatorial ionization anomaly in the night-side far-ultraviolet (135.6 nm) images of NASA's GOLD imager, 5 October 2018 to 1 October 2022, from V. Adkins's detection database (Virginia Tech): depletions of the oxygen airglow along the northern crest of the equatorial ionization anomaly. A row is one detection in one pair of GOLD scans, not one bubble: a bubble seen in several image pairs is detected several times, and `track` is its tracking number from one image to the next. Each event runs from the first to the second scan time of the pair, to the minute; when the file gives both scans the same time (about half the rows) it is a moment. `first_scan` and `second_scan` say which hemisphere each scan covered. Attributes: the bubble's quasi-dipole latitude and longitude with its position error, the western and eastern quasi-dipole longitudes of its width at 75% of maximum, the radiance of the ionization anomaly where it is seen and the depletion's summed difference (Rayleighs), the filtered sum, the solar zenith angle, and the drift speed with its uncertainty (m/s; both are 0 when, likely, no drift was measured). The Gaussian fit coefficients and intensity uncertainties are left out. The database names no paper yet, so this list is built from the dataset alone. Converted once from the figshare file NorthernEIA_PB.csv.",
+        credit: "Adkins (2023), PB detection database, Virginia Tech, figshare, https://doi.org/10.7294/22148648.v1, licence CC0-1.0 (the related manuscript was not yet published).",
+        url: "https://doi.org/10.7294/22148648.v1",
+        files: Files::Kept(include_str!(
+            "data/adkins_gold_plasma_bubbles_north_eia.csv"
+        )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "gold-plasma-bubbles-south-eia-adkins",
+        folder: "Literature/Earth/Equatorial plasma bubbles seen by GOLD (Adkins)",
+        name: "Equatorial plasma bubble detections in the southern equatorial ionization anomaly, GOLD, 2018-2022 (Adkins)",
+        about: "The 24,913 detections of equatorial plasma bubbles in the southern equatorial ionization anomaly in the night-side far-ultraviolet (135.6 nm) images of NASA's GOLD imager, 5 October 2018 to 1 October 2022, from V. Adkins's detection database (Virginia Tech): depletions of the oxygen airglow along the southern crest of the equatorial ionization anomaly. A row is one detection in one pair of GOLD scans, not one bubble: a bubble seen in several image pairs is detected several times, and `track` is its tracking number from one image to the next. Each event runs from the first to the second scan time of the pair, to the minute; when the file gives both scans the same time (about half the rows) it is a moment. `first_scan` and `second_scan` say which hemisphere each scan covered. Attributes: the bubble's quasi-dipole latitude and longitude with its position error, the western and eastern quasi-dipole longitudes of its width at 75% of maximum, the radiance of the ionization anomaly where it is seen and the depletion's summed difference (Rayleighs), the filtered sum, the solar zenith angle, and the drift speed with its uncertainty (m/s; both are 0 when, likely, no drift was measured). The Gaussian fit coefficients and intensity uncertainties are left out. The database names no paper yet, so this list is built from the dataset alone. Converted once from the figshare file SouthernEIA_PB.csv.",
+        credit: "Adkins (2023), PB detection database, Virginia Tech, figshare, https://doi.org/10.7294/22148648.v1, licence CC0-1.0 (the related manuscript was not yet published).",
+        url: "https://doi.org/10.7294/22148648.v1",
+        files: Files::Kept(include_str!(
+            "data/adkins_gold_plasma_bubbles_south_eia.csv"
         )),
         read: kept_table,
         part: "",
@@ -8600,6 +8637,25 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         assert_eq!(first.attributes["peak_time"], json!("2009-08-26T07:56:52Z"));
         assert_eq!(first.attributes["peak_log10_density"], json!(11.012));
         assert!(patches.iter().all(|patch| patch.stop > patch.start));
+    }
+
+    #[test]
+    fn the_gold_bubble_detections_are_the_figshare_rows() {
+        for (key, rows) in [
+            ("gold-plasma-bubbles-equator-adkins", 29_537),
+            ("gold-plasma-bubbles-north-eia-adkins", 26_714),
+            ("gold-plasma-bubbles-south-eia-adkins", 24_913),
+        ] {
+            assert_eq!(kept_events(key).len(), rows);
+        }
+        let equator = kept_events("gold-plasma-bubbles-equator-adkins");
+        let first = starting_at(&equator, "2018-10-05T20:10:00Z");
+        assert_eq!(first.stop, at("2018-10-05T20:25:00Z"));
+        let after_midnight = starting_at(&equator, "2019-03-17T00:10:00Z");
+        assert_eq!(
+            after_midnight.stop, after_midnight.start,
+            "2410 on day 75 of 2019"
+        );
     }
 
     #[test]
