@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 249] = [
+static LISTS: [List; 250] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3175,6 +3175,17 @@ static LISTS: [List; 249] = [
         files: Files::Kept(include_str!(
             "data/adkins_gold_plasma_bubbles_south_eia.csv"
         )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "ground-level-enhancements-nmdb",
+        folder: "Literature/Heliosphere",
+        name: "Ground level enhancements of cosmic rays, 1942-2025 (NMDB)",
+        about: "The 77 ground level enhancements (GLEs) of the neutron monitor database, from GLE 1 (28 February 1942) to GLE 77 (11 November 2025): solar energetic particle events strong enough for relativistic protons to raise the count rate of ground-based neutron monitors. Each GLE is a moment at its onset; `gle` is its number, `baseline_start_time` and `baseline_end_time` the window NMDB uses for the pre-event baseline (the same moment for the four oldest), and `comment` where the onset time comes from (Cliver et al. 1981, Shea et al. 1995, Gopalswamy et al. 2005, 2012, 2013, 2018, or NMDB data). The onsets and baselines of GLEs 73 to 77 (2021-2025) are preliminary. As read from NMDB's GLE list on 14 December 2026.",
+        credit: "Neutron Monitor Database (NMDB), GLE list, https://www.nmdb.eu/nest/gle_list.php (no licence stated; acknowledge NMDB, founded under the European Union's FP7 programme, contract no. 213007); GLE database of the University of Oulu, https://gle.oulu.fi (\"please acknowledge this website\").",
+        url: "https://www.nmdb.eu/nest/gle_list.php",
+        files: Files::Kept(include_str!("data/nmdb_ground_level_enhancements.csv")),
         read: kept_table,
         part: "",
     },
@@ -8656,6 +8667,19 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             after_midnight.stop, after_midnight.start,
             "2410 on day 75 of 2019"
         );
+    }
+
+    #[test]
+    fn the_ground_level_enhancements_are_numbered_1_to_77() {
+        let gles = kept_events("ground-level-enhancements-nmdb");
+        assert_eq!(gles.len(), 77);
+        let numbers: std::collections::BTreeSet<i64> = gles
+            .iter()
+            .map(|gle| gle.attributes["gle"].as_f64().unwrap() as i64)
+            .collect();
+        assert_eq!(numbers, (1..=77).collect());
+        let january_2005 = starting_at(&gles, "2005-01-20T06:51:00Z");
+        assert_eq!(january_2005.attributes["gle"], json!(69.0));
     }
 
     #[test]
