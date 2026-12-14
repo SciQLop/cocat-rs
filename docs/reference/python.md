@@ -36,6 +36,8 @@ import cocat_rs as cc
 | Call | Does |
 |---|---|
 | `project.catalogues()` | every catalogue |
+| `project` (last line of a Jupyter cell) | a table of its catalogues; a catalogue shows its first 20 events, an event its fields |
+| `catalogue.event_count` | how many events it lists, without making them (0 for a search) |
 | `project.catalogue("name or uuid")` | one catalogue |
 | `project.create_catalogue(name=..., tags=..., attributes=...)` | a new catalogue |
 | `catalogue.events` | its events (a set) |

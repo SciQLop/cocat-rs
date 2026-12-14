@@ -4,7 +4,7 @@ import asyncio
 import logging
 import threading
 
-from . import _native, round_review
+from . import _display, _native, round_review
 from ._native import __version__
 from ._native import (
     Catalogue,
@@ -421,6 +421,16 @@ class Project:
 
     def __getattr__(self, name):
         return getattr(self._native, name)
+
+    def __dir__(self):
+        # The native methods come through __getattr__: list them so tab completion finds them.
+        return sorted(set(super().__dir__()) | set(dir(self._native)))
+
+    def __repr__(self):
+        return _display.project_repr(self)
+
+    def _repr_html_(self):
+        return _display.project_html(self)
 
     def connect(
         self,

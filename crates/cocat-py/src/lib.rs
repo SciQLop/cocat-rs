@@ -636,6 +636,20 @@ impl Catalogue {
         Ok(same_catalogue(&self.summary()?, &other.summary()?))
     }
 
+    fn __repr__(slf: &Bound<'_, Self>) -> Result<String> {
+        display(slf.as_any(), "catalogue_repr")
+    }
+
+    fn _repr_html_(slf: &Bound<'_, Self>) -> Result<String> {
+        display(slf.as_any(), "catalogue_html")
+    }
+
+    /// How many events it holds, without making them; 0 for a search.
+    #[getter]
+    fn event_count(&self) -> Result<usize> {
+        Ok(self.summary()?.event_count)
+    }
+
     #[getter]
     fn name(&self) -> Result<String> {
         let doc = self.room.doc();
@@ -1136,6 +1150,14 @@ impl Event {
 
     fn __eq__(&self, other: &Event) -> Result<bool> {
         Ok(self.record()? == other.record()?)
+    }
+
+    fn __repr__(slf: &Bound<'_, Self>) -> Result<String> {
+        display(slf.as_any(), "event_repr")
+    }
+
+    fn _repr_html_(slf: &Bound<'_, Self>) -> Result<String> {
+        display(slf.as_any(), "event_html")
     }
 
     #[getter]
@@ -1711,6 +1733,17 @@ impl Project {
             email: Some(email),
             personal,
         };
+    }
+
+    #[getter]
+    fn id(&self) -> String {
+        self.room.room_id().to_owned()
+    }
+
+    /// The name `set_identity` recorded; `None` for a project opened from a folder.
+    #[getter]
+    fn name(&self) -> Option<String> {
+        lock(&self.identity).project_name.clone()
     }
 
     /// The email `set_identity` recorded, the author of what is made here without one.
@@ -2737,6 +2770,19 @@ impl ProjectInfo {
             editors_can_share,
         }
     }
+
+    fn __repr__(slf: &Bound<'_, Self>) -> Result<String> {
+        display(slf.as_any(), "project_info_repr")
+    }
+}
+
+/// The text `cocat_rs._display.<function>` writes for `object`: the layout lives in Python.
+fn display(object: &Bound<'_, PyAny>, function: &str) -> Result<String> {
+    object
+        .py()
+        .import("cocat_rs._display")?
+        .call_method1(function, (object,))?
+        .extract()
 }
 
 impl From<ClientRoomInfo> for ProjectInfo {
