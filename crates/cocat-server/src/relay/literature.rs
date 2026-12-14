@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 252] = [
+static LISTS: [List; 253] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3210,6 +3210,17 @@ static LISTS: [List; 252] = [
         credit: "RHESSI flare list, NASA Goddard Space Flight Center, https://hesperia.gsfc.nasa.gov/hessidata/dbase/hessi_flare_list.txt (NASA mission data, no licence stated); RHESSI: Lin et al. (2002), Solar Physics 210, 3, https://doi.org/10.1023/A:1022428818870.",
         url: "https://hesperia.gsfc.nasa.gov/rhessi3/data-access/rhessi-data/flare-list/index.html",
         files: Files::Kept(include_str!("data/rhessi_flares.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "fermi-gbm-flares",
+        folder: "Literature/Sun",
+        name: "Solar flares seen by Fermi GBM, 2008-2026 (GBM flare list)",
+        about: "The 14,384 solar flares of the Fermi Gamma-ray Burst Monitor (GBM) flare list, 2 November 2008 to 13 December 2026, as NASA GSFC generated it on 14 December 2026. The list builds a net solar signal from GBM's sunward and anti-sunward NaI detectors in two energy bands, multiplied by the GOES 0.5-4 Å flux, and keeps the intervals where it exceeds the level of a C2 flare: each event runs from the time the signal rises above that level to the time it falls below it, and `peak_time` is the maximum of the 12-25 keV rate. Attributes: the list's flare name (yymmdd_hhmm), the duration (s), the 12-25 keV peak rate (counts/s) and total counts, the four most sunward NaI detectors at the peak, the Fermi trigger the flare caused if any (2,503 flares), and the RHESSI flare number when RHESSI saw it too (2,976). This copy is not refreshed: the list grows every day. Converted once from the GSFC text file.",
+        credit: "Fermi GBM solar flare list, NASA Goddard Space Flight Center, https://hesperia.gsfc.nasa.gov/fermi/gbm/qlook/fermi_gbm_flare_list.txt (NASA mission data, no licence stated); GBM: Meegan et al. (2009), ApJ 702, 791, https://doi.org/10.1088/0004-637X/702/1/791.",
+        url: "https://hesperia.gsfc.nasa.gov/fermi_solar/",
+        files: Files::Kept(include_str!("data/fermi_gbm_flares.csv")),
         read: kept_table,
         part: "",
     },
@@ -8734,6 +8745,19 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         assert_eq!(merged.attributes["duration_s"], json!(1572.0));
         let past_midnight = starting_at(&flares, "2003-05-27T23:03:24Z");
         assert_eq!(past_midnight.stop, at("2003-05-28T00:06:48Z"));
+    }
+
+    #[test]
+    fn the_gbm_flares_are_the_listed_total() {
+        let flares = kept_events("fermi-gbm-flares");
+        assert_eq!(flares.len(), 14_384, "the file's own total");
+        let first = starting_at(&flares, "2008-11-02T20:14:55Z");
+        assert_eq!(first.attributes["sunward_detectors"], json!("n0 n3 n6 n1"));
+        let triggered = flares
+            .iter()
+            .filter(|flare| flare.attributes.contains_key("trigger"))
+            .count();
+        assert_eq!(triggered, 2_503);
     }
 
     #[test]
