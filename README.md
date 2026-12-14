@@ -605,6 +605,8 @@ import cocat_rs as cc
 
 cc.login()                          # prints a link: open it, sign in, press Allow
 project = cc.open("my-project")     # by name or id; cc.open() is your own project
+project                             # in Jupyter: a card listing its catalogues
+project.catalogues()                # every catalogue; project.catalogue("name") for one
 
 shocks = project.create_catalogue(name="shocks", author="you@example.org")
 event = project.create_event(start="2020-01-01T00:00:00Z", stop="2020-01-01T00:10:00Z",
@@ -615,6 +617,9 @@ project.commit(name="first draft")  # a saved version of the project
 project.history()                   # every version, newest first
 ```
 
+- In Jupyter, a project, a catalogue or an event shown as a cell's last line draws a card: a
+  catalogue shows a timeline of its events and the first 20. In a terminal each prints one
+  line, and tab completion lists what a project can do.
 - `cc.login()` prints a link and a code, and opens the browser when there is one. Sign in on
   that page and press Allow. The page can be on another device: this works on JupyterHub and
   over SSH too.
