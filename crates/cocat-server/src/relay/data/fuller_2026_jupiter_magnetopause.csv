@@ -1,0 +1,1218 @@
+start,stop,spacecraft,from,to,r_rj,x_jss_rj,y_jss_rj,z_jss_rj,source,perijove
+1973-11-27T19:53:00Z,1973-11-27T19:53:00Z,Pioneer 10,,,96.116,78.800,-54.100,-10.100,Collier et al. 2020,
+1973-12-01T02:33:00Z,1973-12-01T02:33:00Z,Pioneer 10,,,52.956,45.400,-26.500,-6.400,Collier et al. 2020,
+1973-12-01T13:36:00Z,1973-12-01T13:36:00Z,Pioneer 10,,,46.335,40.200,-22.300,-5.800,Collier et al. 2020,
+1973-12-10T11:53:00Z,1973-12-10T11:53:00Z,Pioneer 10,,,97.649,-16.100,-95.200,14.600,Collier et al. 2020,
+1973-12-12T09:43:00Z,1973-12-12T09:43:00Z,Pioneer 10,,,121.242,-17.900,-118.600,17.700,Collier et al. 2020,
+1973-12-12T09:58:00Z,1973-12-12T09:58:00Z,Pioneer 10,,,121.340,-17.900,-118.700,17.700,Collier et al. 2020,
+1973-12-13T01:58:00Z,1973-12-13T01:58:00Z,Pioneer 10,,,129.416,-18.600,-126.700,18.700,Collier et al. 2020,
+1973-12-14T18:50:00Z,1973-12-14T18:50:00Z,Pioneer 10,,,149.720,-20.300,-146.800,21.300,Collier et al. 2020,
+1974-11-27T02:46:00Z,1974-11-27T02:46:00Z,Pioneer 11,,,97.059,72.000,-64.100,-11.300,Collier et al. 2020,
+1974-11-27T07:52:00Z,1974-11-27T07:52:00Z,Pioneer 11,,,94.356,69.900,-62.400,-11.100,Collier et al. 2020,
+1974-11-29T13:19:00Z,1974-11-29T13:19:00Z,Pioneer 11,,,64.346,46.400,-43.600,-9.300,Collier et al. 2020,
+1974-12-06T08:07:00Z,1974-12-06T08:07:00Z,Pioneer 11,,,56.584,46.700,-4.000,31.700,Collier et al. 2020,
+1974-12-06T18:28:00Z,1974-12-06T18:28:00Z,Pioneer 11,,,62.631,51.900,-5.000,34.700,Collier et al. 2020,
+1974-12-08T00:36:00Z,1974-12-08T00:36:00Z,Pioneer 11,,,79.860,66.700,-7.900,43.200,Collier et al. 2020,
+1979-03-01T19:56:00Z,1979-03-01T19:56:00Z,Voyager 1,,,66.784,63.400,-20.800,2.800,Collier et al. 2020,
+1979-03-02T07:54:00Z,1979-03-02T07:54:00Z,Voyager 1,,,59.013,56.400,-17.200,2.400,Collier et al. 2020,
+1979-03-02T14:30:00Z,1979-03-02T14:30:00Z,Voyager 1,,,54.696,52.500,-15.200,2.100,Collier et al. 2020,
+1979-03-02T20:03:00Z,1979-03-02T20:03:00Z,Voyager 1,,,50.958,49.100,-13.500,1.900,Collier et al. 2020,
+1979-03-02T20:45:00Z,1979-03-02T20:45:00Z,Voyager 1,,,50.519,48.700,-13.300,1.900,Collier et al. 2020,
+1979-03-02T21:12:00Z,1979-03-02T21:12:00Z,Voyager 1,,,50.177,48.400,-13.100,1.900,Collier et al. 2020,
+1979-03-02T21:53:00Z,1979-03-02T21:53:00Z,Voyager 1,,,49.740,48.000,-12.900,1.900,Collier et al. 2020,
+1979-03-02T22:28:00Z,1979-03-02T22:28:00Z,Voyager 1,,,49.298,47.600,-12.700,1.800,Collier et al. 2020,
+1979-03-03T02:27:00Z,1979-03-03T02:27:00Z,Voyager 1,,,46.671,45.200,-11.500,1.700,Collier et al. 2020,
+1979-03-15T09:30:00Z,1979-03-15T09:30:00Z,Voyager 1,,,158.069,-68.200,-141.900,14.100,Collier et al. 2020,
+1979-03-15T17:00:00Z,1979-03-15T17:00:00Z,Voyager 1,,,162.476,-69.800,-146.000,14.500,Collier et al. 2020,
+1979-03-15T21:19:00Z,1979-03-15T21:19:00Z,Voyager 1,,,165.089,-70.800,-148.400,14.800,Collier et al. 2020,
+1979-07-05T01:10:00Z,1979-07-05T01:10:00Z,Voyager 2,,,70.728,63.900,-29.500,7.000,Collier et al. 2020,
+1979-07-05T18:40:00Z,1979-07-05T18:40:00Z,Voyager 2,,,61.873,56.900,-23.600,5.800,Collier et al. 2020,
+1979-07-24T01:35:00Z,1979-07-24T01:35:00Z,Voyager 2,,,173.336,-124.600,-119.600,14.700,Collier et al. 2020,
+1979-07-24T05:31:00Z,1979-07-24T05:31:00Z,Voyager 2,,,175.041,-125.700,-120.900,14.900,Collier et al. 2020,
+1979-07-24T05:57:00Z,1979-07-24T05:57:00Z,Voyager 2,,,175.323,-125.900,-121.100,14.900,Collier et al. 2020,
+1979-07-24T09:27:00Z,1979-07-24T09:27:00Z,Voyager 2,,,176.746,-126.800,-122.200,15.100,Collier et al. 2020,
+1979-07-25T00:52:00Z,1979-07-25T00:52:00Z,Voyager 2,,,183.559,-131.200,-127.400,15.800,Collier et al. 2020,
+1979-07-25T04:10:00Z,1979-07-25T04:10:00Z,Voyager 2,,,184.974,-132.100,-128.500,15.900,Collier et al. 2020,
+1979-07-27T18:20:00Z,1979-07-27T18:20:00Z,Voyager 2,,,211.969,-149.500,-149.100,18.700,Collier et al. 2020,
+1979-08-01T15:17:00Z,1979-08-01T15:17:00Z,Voyager 2,,,261.898,-181.900,-186.900,23.900,Collier et al. 2020,
+1979-08-02T02:22:00Z,1979-08-02T02:22:00Z,Voyager 2,,,266.525,-184.900,-190.400,24.400,Collier et al. 2020,
+1979-08-02T07:22:00Z,1979-08-02T07:22:00Z,Voyager 2,,,268.657,-186.300,-192.000,24.600,Collier et al. 2020,
+1979-08-03T06:11:00Z,1979-08-03T06:11:00Z,Voyager 2,,,278.264,-192.600,-199.200,25.600,Collier et al. 2020,
+1979-08-03T07:57:00Z,1979-08-03T07:57:00Z,Voyager 2,,,278.977,-193.100,-199.700,25.700,Collier et al. 2020,
+1992-02-02T23:08:00Z,1992-02-02T23:08:00Z,Ulysses,,,108.711,97.600,-46.800,10.100,Collier et al. 2020,
+1992-02-03T17:20:00Z,1992-02-03T17:20:00Z,Ulysses,,,95.137,84.800,-42.000,9.800,Collier et al. 2020,
+1992-02-04T04:00:00Z,1992-02-04T04:00:00Z,Ulysses,,,87.201,77.300,-39.200,9.600,Collier et al. 2020,
+1992-02-12T13:57:00Z,1992-02-12T13:57:00Z,Ulysses,,,82.564,-9.800,65.800,-48.900,Collier et al. 2020,
+1992-02-12T17:40:00Z,1992-02-12T17:40:00Z,Ulysses,,,85.325,-9.800,68.000,-50.600,Collier et al. 2020,
+1992-02-12T19:10:00Z,1992-02-12T19:10:00Z,Ulysses,,,86.446,-9.700,68.900,-51.300,Collier et al. 2020,
+1992-02-14T10:30:00Z,1992-02-14T10:30:00Z,Ulysses,,,115.851,-9.000,92.100,-69.700,Collier et al. 2020,
+1992-02-14T21:40:00Z,1992-02-14T21:40:00Z,Ulysses,,,124.074,-8.800,98.600,-74.800,Collier et al. 2020,
+1995-11-27T16:05:00Z,1995-11-27T16:05:00Z,Galileo,,,121.751,9.000,-120.900,-11.200,Collier et al. 2020,
+1996-05-24T20:07:00Z,1996-05-24T20:07:00Z,Galileo,,,183.345,-73.500,-167.000,-18.000,Collier et al. 2020,
+1996-05-25T07:52:00Z,1996-05-25T07:52:00Z,Galileo,,,181.893,-72.400,-165.900,-17.900,Collier et al. 2020,
+1996-05-25T11:09:00Z,1996-05-25T11:09:00Z,Galileo,,,181.490,-72.100,-165.600,-17.800,Collier et al. 2020,
+1996-05-26T02:28:00Z,1996-05-26T02:28:00Z,Galileo,,,179.687,-70.800,-164.200,-17.700,Collier et al. 2020,
+1996-05-26T12:38:00Z,1996-05-26T12:38:00Z,Galileo,,,178.371,-69.800,-163.200,-17.600,Collier et al. 2020,
+1996-05-29T14:51:00Z,1996-05-29T14:51:00Z,Galileo,,,168.846,-62.900,-155.800,-16.700,Collier et al. 2020,
+1996-05-29T15:48:00Z,1996-05-29T15:48:00Z,Galileo,,,168.716,-62.800,-155.700,-16.700,Collier et al. 2020,
+1996-05-29T17:20:00Z,1996-05-29T17:20:00Z,Galileo,,,168.495,-62.700,-155.500,-16.700,Collier et al. 2020,
+1996-05-30T07:25:00Z,1996-05-30T07:25:00Z,Galileo,,,166.571,-61.300,-154.000,-16.500,Collier et al. 2020,
+1996-05-30T07:53:00Z,1996-05-30T07:53:00Z,Galileo,,,166.571,-61.300,-154.000,-16.500,Collier et al. 2020,
+1996-05-30T08:21:00Z,1996-05-30T08:21:00Z,Galileo,,,166.442,-61.200,-153.900,-16.500,Collier et al. 2020,
+1996-05-30T17:33:00Z,1996-05-30T17:33:00Z,Galileo,,,165.177,-60.300,-152.900,-16.400,Collier et al. 2020,
+1996-05-31T14:37:00Z,1996-05-31T14:37:00Z,Galileo,,,162.291,-58.300,-150.600,-16.100,Collier et al. 2020,
+1996-06-01T01:32:00Z,1996-06-01T01:32:00Z,Galileo,,,160.774,-57.200,-149.400,-16.000,Collier et al. 2020,
+1996-06-01T07:07:00Z,1996-06-01T07:07:00Z,Galileo,,,159.993,-56.600,-148.800,-15.900,Collier et al. 2020,
+1996-06-01T07:51:00Z,1996-06-01T07:51:00Z,Galileo,,,159.900,-56.600,-148.700,-15.900,Collier et al. 2020,
+1996-06-01T08:01:00Z,1996-06-01T08:01:00Z,Galileo,,,159.772,-56.500,-148.600,-15.900,Collier et al. 2020,
+1996-06-01T08:41:00Z,1996-06-01T08:41:00Z,Galileo,,,159.772,-56.500,-148.600,-15.900,Collier et al. 2020,
+2000-03-14T20:02:00Z,2000-03-14T20:02:00Z,Galileo,,,126.163,-43.300,118.500,-0.100,Collier et al. 2020,
+2000-03-15T03:02:00Z,2000-03-15T03:02:00Z,Galileo,,,126.933,-43.900,119.100,-0.100,Collier et al. 2020,
+2000-03-16T22:02:00Z,2000-03-16T22:02:00Z,Galileo,,,131.315,-47.300,122.500,-0.100,Collier et al. 2020,
+2000-03-28T00:01:00Z,2000-03-28T00:01:00Z,Galileo,,,149.570,-64.600,134.900,-0.200,Collier et al. 2020,
+2000-04-07T21:15:00Z,2000-04-07T21:15:00Z,Galileo,,,154.319,-75.300,134.700,-0.200,Collier et al. 2020,
+2000-04-08T06:04:00Z,2000-04-08T06:04:00Z,Galileo,,,154.291,-75.600,134.500,-0.200,Collier et al. 2020,
+2000-04-09T05:01:00Z,2000-04-09T05:01:00Z,Galileo,,,154.064,-76.200,133.900,-0.200,Collier et al. 2020,
+2000-04-12T15:15:00Z,2000-04-12T15:15:00Z,Galileo,,,152.686,-78.100,131.200,-0.200,Collier et al. 2020,
+2000-04-15T15:55:00Z,2000-04-15T15:55:00Z,Galileo,,,150.404,-79.300,127.800,-0.200,Collier et al. 2020,
+2000-04-17T11:05:00Z,2000-04-17T11:05:00Z,Galileo,,,148.584,-79.700,125.400,-0.200,Collier et al. 2020,
+2000-04-21T06:03:00Z,2000-04-21T06:03:00Z,Galileo,,,143.696,-80.100,119.300,-0.200,Collier et al. 2020,
+2000-04-21T19:45:00Z,2000-04-21T19:45:00Z,Galileo,,,142.867,-80.100,118.300,-0.200,Collier et al. 2020,
+2000-04-25T02:45:00Z,2000-04-25T02:45:00Z,Galileo,,,136.940,-79.500,111.500,-0.200,Collier et al. 2020,
+2000-05-28T03:07:00Z,2000-05-28T03:07:00Z,Galileo,,,71.487,15.400,69.800,-1.100,Collier et al. 2020,
+2000-05-28T05:06:00Z,2000-05-28T05:06:00Z,Galileo,,,72.052,15.300,70.400,-1.100,Collier et al. 2020,
+2000-05-28T08:42:00Z,2000-05-28T08:42:00Z,Galileo,,,73.106,15.200,71.500,-1.100,Collier et al. 2020,
+2000-05-30T16:45:00Z,2000-05-30T16:45:00Z,Galileo,,,88.259,12.900,87.300,-1.400,Collier et al. 2020,
+2000-06-03T17:05:00Z,2000-06-03T17:05:00Z,Galileo,,,110.849,8.600,110.500,-1.800,Collier et al. 2020,
+2000-06-05T18:57:00Z,2000-06-05T18:57:00Z,Galileo,,,121.086,6.400,120.900,-2.000,Collier et al. 2020,
+2000-06-06T00:06:00Z,2000-06-06T00:06:00Z,Galileo,,,123.258,5.900,123.100,-2.000,Collier et al. 2020,
+2000-06-12T08:22:00Z,2000-06-12T08:22:00Z,Galileo,,,149.622,-0.500,149.600,-2.500,Collier et al. 2020,
+2000-11-30T15:22:00Z,2000-11-30T15:22:00Z,Galileo,,,172.119,-50.900,164.400,-2.600,Collier et al. 2020,
+2000-12-01T06:03:00Z,2000-12-01T06:03:00Z,Galileo,,,169.989,-50.800,162.200,-2.600,Collier et al. 2020,
+2000-12-01T06:48:00Z,2000-12-01T06:48:00Z,Galileo,,,169.894,-50.800,162.100,-2.600,Collier et al. 2020,
+2000-12-04T19:01:00Z,2000-12-04T19:01:00Z,Galileo,,,157.277,-50.000,149.100,-2.300,Collier et al. 2020,
+2000-12-04T20:34:00Z,2000-12-04T20:34:00Z,Galileo,,,156.993,-50.000,148.800,-2.300,Collier et al. 2020,
+2000-12-04T21:13:00Z,2000-12-04T21:13:00Z,Galileo,,,156.898,-50.000,148.700,-2.300,Collier et al. 2020,
+2000-12-06T17:04:00Z,2000-12-06T17:04:00Z,Galileo,,,149.736,-49.500,141.300,-2.200,Collier et al. 2020,
+2000-12-08T12:14:00Z,2000-12-08T12:14:00Z,Galileo,,,142.600,-49.000,133.900,-2.100,Collier et al. 2020,
+2000-12-12T09:04:00Z,2000-12-12T09:04:00Z,Galileo,,,125.601,-47.400,116.300,-1.800,Collier et al. 2020,
+2000-12-13T10:51:00Z,2000-12-13T10:51:00Z,Galileo,,,120.606,-46.900,111.100,-1.700,Collier et al. 2020,
+2000-12-13T11:41:00Z,2000-12-13T11:41:00Z,Galileo,,,120.382,-46.800,110.900,-1.700,Collier et al. 2020,
+2001-01-10T20:51:00Z,2001-01-10T20:51:00Z,Galileo,,,102.033,40.600,93.600,1.200,Collier et al. 2020,
+2001-10-20T06:06:00Z,2001-10-20T06:06:00Z,Galileo,,,49.750,45.100,21.000,0.200,Collier et al. 2020,
+2001-10-20T06:47:00Z,2001-10-20T06:47:00Z,Galileo,,,50.016,45.300,21.200,0.200,Collier et al. 2020,
+2001-10-20T07:35:00Z,2001-10-20T07:35:00Z,Galileo,,,50.282,45.500,21.400,0.200,Collier et al. 2020,
+2001-10-20T08:57:00Z,2001-10-20T08:57:00Z,Galileo,,,50.724,45.800,21.800,0.200,Collier et al. 2020,
+2001-10-22T11:01:00Z,2001-10-22T11:01:00Z,Galileo,,,65.429,55.900,34.000,0.300,Collier et al. 2020,
+2001-10-22T12:51:00Z,2001-10-22T12:51:00Z,Galileo,,,65.893,56.200,34.400,0.300,Collier et al. 2020,
+2001-10-23T10:29:00Z,2001-10-23T10:29:00Z,Galileo,,,71.420,59.700,39.200,0.300,Collier et al. 2020,
+2001-10-23T20:24:00Z,2001-10-23T20:24:00Z,Galileo,,,73.832,61.200,41.300,0.300,Collier et al. 2020,
+2001-10-24T04:01:00Z,2001-10-24T04:01:00Z,Galileo,,,75.725,62.400,42.900,0.300,Collier et al. 2020,
+2001-10-24T11:32:00Z,2001-10-24T11:32:00Z,Galileo,,,77.402,63.400,44.400,0.400,Collier et al. 2020,
+2001-10-24T16:52:00Z,2001-10-24T16:52:00Z,Galileo,,,78.690,64.200,45.500,0.400,Collier et al. 2020,
+2001-10-27T16:37:00Z,2001-10-27T16:37:00Z,Galileo,,,93.629,72.700,59.000,0.400,Collier et al. 2020,
+2001-10-27T19:58:00Z,2001-10-27T19:58:00Z,Galileo,,,94.318,73.100,59.600,0.400,Collier et al. 2020,
+2001-10-28T05:13:00Z,2001-10-28T05:13:00Z,Galileo,,,95.966,74.000,61.100,0.500,Collier et al. 2020,
+2001-10-28T17:11:00Z,2001-10-28T17:11:00Z,Galileo,,,98.232,75.200,63.200,0.500,Collier et al. 2020,
+2001-10-28T19:33:00Z,2001-10-28T19:33:00Z,Galileo,,,98.578,75.400,63.500,0.500,Collier et al. 2020,
+2001-10-28T23:34:00Z,2001-10-28T23:34:00Z,Galileo,,,99.335,75.800,64.200,0.500,Collier et al. 2020,
+2002-01-04T12:36:00Z,2002-01-04T12:36:00Z,Galileo,,,100.394,36.300,93.600,0.500,Collier et al. 2020,
+2002-01-05T08:24:00Z,2002-01-05T08:24:00Z,Galileo,,,96.795,33.800,90.700,0.500,Collier et al. 2020,
+2002-01-07T04:57:00Z,2002-01-07T04:57:00Z,Galileo,,,88.166,28.000,83.600,0.500,Collier et al. 2020,
+2002-01-08T03:18:00Z,2002-01-08T03:18:00Z,Galileo,,,83.530,25.000,79.700,0.400,Collier et al. 2020,
+2002-01-23T04:41:00Z,2002-01-23T04:41:00Z,Galileo,,,62.721,60.200,17.600,0.300,Collier et al. 2020,
+2002-10-27T06:01:00Z,2002-10-27T06:01:00Z,Galileo,,,90.705,69.400,58.400,-0.700,Collier et al. 2020,
+2002-10-27T12:28:00Z,2002-10-27T12:28:00Z,Galileo,,,89.055,68.000,57.500,-0.700,Collier et al. 2020,
+2002-10-27T15:42:00Z,2002-10-27T15:42:00Z,Galileo,,,88.121,67.200,57.000,-0.700,Collier et al. 2020,
+2002-10-27T23:25:00Z,2002-10-27T23:25:00Z,Galileo,,,86.038,65.400,55.900,-0.700,Collier et al. 2020,
+2002-10-28T04:35:00Z,2002-10-28T04:35:00Z,Galileo,,,84.605,64.200,55.100,-0.600,Collier et al. 2020,
+2002-10-28T05:45:00Z,2002-10-28T05:45:00Z,Galileo,,,84.312,63.900,55.000,-0.600,Collier et al. 2020,
+2002-10-31T21:05:00Z,2002-10-31T21:05:00Z,Galileo,,,56.783,40.300,40.000,-0.500,Collier et al. 2020,
+2002-11-01T16:46:00Z,2002-11-01T16:46:00Z,Galileo,,,49.726,34.300,36.000,-0.400,Collier et al. 2020,
+2016-06-25T21:20:00Z,2016-06-25T21:20:00Z,Juno,magnetosheath,magnetosphere,113.899,5.744,-110.859,25.498,Juno Waves team (Hospodarsky),0
+2016-06-28T22:27:00Z,2016-06-28T22:27:00Z,Juno,magnetosphere,magnetosheath,84.366,3.906,-81.653,20.806,Juno Waves team (Hospodarsky),0
+2016-06-29T08:40:00Z,2016-06-29T08:40:00Z,Juno,magnetosheath,magnetosphere,80.003,3.659,-77.352,20.096,Juno Waves team (Hospodarsky),0
+2016-06-29T09:23:00Z,2016-06-29T09:23:00Z,Juno,magnetosphere,magnetosheath,79.681,3.641,-77.047,20.046,Juno Waves team (Hospodarsky),0
+2016-06-29T11:07:00Z,2016-06-29T11:07:00Z,Juno,magnetosheath,magnetosphere,78.964,3.599,-76.310,19.923,Juno Waves team (Hospodarsky),0
+2016-06-29T17:12:00Z,2016-06-29T17:12:00Z,Juno,magnetosphere,magnetosheath,76.331,3.452,-73.705,19.489,Juno Waves team (Hospodarsky),0
+2016-06-29T23:41:00Z,2016-06-29T23:41:00Z,Juno,magnetosheath,magnetosphere,73.486,3.296,-70.898,19.019,Juno Waves team (Hospodarsky),0
+2016-07-14T21:18:00Z,2016-07-14T21:18:00Z,Juno,magnetosphere,magnetosheath,82.050,2.047,-80.744,-14.404,Juno Waves team (Hospodarsky),1
+2016-07-15T07:16:00Z,2016-07-15T07:16:00Z,Juno,magnetosheath,magnetosphere,83.724,2.046,-82.466,-14.334,Juno Waves team (Hospodarsky),1
+2016-07-15T17:06:00Z,2016-07-15T17:06:00Z,Juno,magnetosphere,magnetosheath,85.324,2.042,-84.103,-14.253,Juno Waves team (Hospodarsky),1
+2016-07-15T19:11:00Z,2016-07-15T19:11:00Z,Juno,magnetosheath,magnetosphere,85.655,2.041,-84.442,-14.235,Juno Waves team (Hospodarsky),1
+2016-07-16T23:07:00Z,2016-07-16T23:07:00Z,Juno,magnetosphere,magnetosheath,89.853,2.011,-88.746,-13.949,Juno Waves team (Hospodarsky),1
+2016-07-19T16:23:00Z,2016-07-19T16:23:00Z,Juno,magnetosheath,magnetosphere,98.073,1.855,-97.185,-13.032,Ranquist et al. 2019,1
+2016-07-19T17:26:00Z,2016-07-19T17:26:00Z,Juno,magnetosphere,magnetosheath,98.186,1.851,-97.304,-13.015,Juno Waves team (Hospodarsky),1
+2016-07-19T20:43:00Z,2016-07-19T20:43:00Z,Juno,magnetosheath,magnetosphere,98.550,1.841,-97.673,-12.961,Juno Waves team (Hospodarsky),1
+2016-07-19T21:45:00Z,2016-07-19T21:45:00Z,Juno,magnetosphere,magnetosheath,98.658,1.838,-97.788,-12.944,Ranquist et al. 2019,1
+2016-07-20T08:15:00Z,2016-07-20T08:15:00Z,Juno,magnetosheath,magnetosphere,99.764,1.803,-98.928,-12.766,Ranquist et al. 2019,1
+2016-07-20T09:18:00Z,2016-07-20T09:18:00Z,Juno,magnetosphere,magnetosheath,99.876,1.800,-99.039,-12.747,Juno Waves team (Hospodarsky),1
+2016-07-20T19:16:00Z,2016-07-20T19:16:00Z,Juno,magnetosheath,magnetosphere,100.870,1.764,-100.070,-12.572,Juno Waves team (Hospodarsky),1
+2016-07-20T20:18:00Z,2016-07-20T20:18:00Z,Juno,magnetosphere,magnetosheath,100.973,1.761,-100.174,-12.554,Ranquist et al. 2019,1
+2016-07-21T00:46:00Z,2016-07-21T00:46:00Z,Juno,magnetosheath,magnetosphere,101.406,1.744,-100.620,-12.473,Ranquist et al. 2019,1
+2016-07-21T01:49:00Z,2016-07-21T01:49:00Z,Juno,magnetosphere,magnetosheath,101.506,1.740,-100.724,-12.454,Juno Waves team (Hospodarsky),1
+2016-07-21T02:02:00Z,2016-07-21T02:02:00Z,Juno,magnetosheath,magnetosphere,101.523,1.739,-100.745,-12.450,Juno Waves team (Hospodarsky),1
+2016-07-21T03:04:00Z,2016-07-21T03:04:00Z,Juno,magnetosphere,magnetosheath,101.625,1.735,-100.847,-12.431,Ranquist et al. 2019,1
+2016-07-22T13:28:00Z,2016-07-22T13:28:00Z,Juno,magnetosheath,magnetosphere,104.640,1.596,-103.963,-11.771,Ranquist et al. 2019,1
+2016-07-22T14:31:00Z,2016-07-22T14:31:00Z,Juno,magnetosphere,magnetosheath,104.723,1.592,-104.050,-11.750,Juno Waves team (Hospodarsky),1
+2016-07-23T14:06:00Z,2016-07-23T14:06:00Z,Juno,magnetosheath,magnetosphere,106.502,1.485,-105.896,-11.265,Juno Waves team (Hospodarsky),1
+2016-07-23T15:08:00Z,2016-07-23T15:08:00Z,Juno,magnetosphere,magnetosheath,106.577,1.480,-105.972,-11.243,Ranquist et al. 2019,1
+2016-07-23T18:51:00Z,2016-07-23T18:51:00Z,Juno,magnetosheath,magnetosphere,106.835,1.463,-106.240,-11.164,Ranquist et al. 2019,1
+2016-07-23T19:54:00Z,2016-07-23T19:54:00Z,Juno,magnetosphere,magnetosheath,106.909,1.458,-106.315,-11.142,Juno Waves team (Hospodarsky),1
+2016-07-24T18:47:00Z,2016-07-24T18:47:00Z,Juno,magnetosheath,magnetosphere,108.373,1.345,-107.843,-10.643,Juno Waves team (Hospodarsky),1
+2016-07-24T19:49:00Z,2016-07-24T19:49:00Z,Juno,magnetosphere,magnetosheath,108.437,1.339,-107.907,-10.620,Ranquist et al. 2019,1
+2016-07-25T00:09:00Z,2016-07-25T00:09:00Z,Juno,magnetosheath,magnetosphere,108.691,1.317,-108.172,-10.523,Ranquist et al. 2019,1
+2016-07-25T01:12:00Z,2016-07-25T01:12:00Z,Juno,magnetosphere,magnetosheath,108.749,1.312,-108.236,-10.500,Juno Waves team (Hospodarsky),1
+2016-07-25T14:33:00Z,2016-07-25T14:33:00Z,Juno,magnetosheath,magnetosphere,109.487,1.242,-109.003,-10.197,Juno Waves team (Hospodarsky),1
+2016-07-25T15:35:00Z,2016-07-25T15:35:00Z,Juno,magnetosphere,magnetosheath,109.540,1.236,-109.059,-10.173,Ranquist et al. 2019,1
+2016-07-29T23:19:00Z,2016-07-29T23:19:00Z,Juno,magnetosheath,magnetosphere,113.020,0.644,-112.761,-7.623,Ranquist et al. 2019,1
+2016-07-30T00:22:00Z,2016-07-30T00:22:00Z,Juno,magnetosphere,magnetosheath,113.035,0.638,-112.778,-7.596,Juno Waves team (Hospodarsky),1
+2016-08-01T19:36:00Z,2016-08-01T19:36:00Z,Juno,magnetosheath,magnetosphere,113.262,0.225,-113.113,-5.798,Juno Waves team (Hospodarsky),1
+2016-08-01T20:57:00Z,2016-08-01T20:57:00Z,Juno,magnetosphere,magnetosheath,113.250,0.216,-113.103,-5.761,Juno Waves team (Hospodarsky),1
+2016-08-01T21:55:00Z,2016-08-01T21:55:00Z,Juno,magnetosheath,magnetosphere,113.242,0.210,-113.096,-5.734,Juno Waves team (Hospodarsky),1
+2016-08-02T07:10:00Z,2016-08-02T07:10:00Z,Juno,magnetosphere,magnetosheath,113.144,0.153,-113.011,-5.479,Ranquist et al. 2019,1
+2016-08-02T08:13:00Z,2016-08-02T08:13:00Z,Juno,magnetosheath,magnetosphere,113.130,0.146,-112.999,-5.450,Juno Waves team (Hospodarsky),1
+2016-08-02T10:50:00Z,2016-08-02T10:50:00Z,Juno,magnetosphere,magnetosheath,113.097,0.130,-112.969,-5.378,Juno Waves team (Hospodarsky),1
+2016-08-02T13:59:00Z,2016-08-02T13:59:00Z,Juno,magnetosheath,magnetosphere,113.053,0.110,-112.929,-5.291,Juno Waves team (Hospodarsky),1
+2016-08-02T22:12:00Z,2016-08-02T22:12:00Z,Juno,magnetosphere,magnetosheath,112.923,0.059,-112.810,-5.062,Juno Waves team (Hospodarsky),1
+2016-08-02T22:49:00Z,2016-08-02T22:49:00Z,Juno,magnetosheath,magnetosphere,112.912,0.055,-112.800,-5.045,Juno Waves team (Hospodarsky),1
+2016-08-06T19:56:00Z,2016-08-06T19:56:00Z,Juno,magnetosphere,magnetosheath,109.758,-0.501,-109.731,-2.393,Juno Waves team (Hospodarsky),1
+2016-08-06T23:50:00Z,2016-08-06T23:50:00Z,Juno,magnetosheath,magnetosphere,109.558,-0.523,-109.533,-2.280,Juno Waves team (Hospodarsky),1
+2016-08-07T01:20:00Z,2016-08-07T01:20:00Z,Juno,magnetosphere,magnetosheath,109.479,-0.531,-109.455,-2.236,Juno Waves team (Hospodarsky),1
+2016-08-08T07:41:00Z,2016-08-08T07:41:00Z,Juno,magnetosheath,magnetosphere,107.712,-0.701,-107.701,-1.352,Ranquist et al. 2019,1
+2016-08-08T08:44:00Z,2016-08-08T08:44:00Z,Juno,magnetosphere,magnetosheath,107.644,-0.707,-107.634,-1.321,Juno Waves team (Hospodarsky),1
+2016-08-08T14:35:00Z,2016-08-08T14:35:00Z,Juno,magnetosheath,magnetosphere,107.262,-0.739,-107.253,-1.150,Juno Waves team (Hospodarsky),1
+2016-08-08T15:26:00Z,2016-08-08T15:26:00Z,Juno,magnetosphere,magnetosheath,107.207,-0.743,-107.197,-1.125,Juno Waves team (Hospodarsky),1
+2016-08-08T15:38:00Z,2016-08-08T15:38:00Z,Juno,magnetosheath,magnetosphere,107.190,-0.744,-107.184,-1.119,Juno Waves team (Hospodarsky),1
+2016-08-08T16:40:00Z,2016-08-08T16:40:00Z,Juno,magnetosphere,magnetosheath,107.123,-0.750,-107.115,-1.089,Ranquist et al. 2019,1
+2016-08-11T16:09:00Z,2016-08-11T16:09:00Z,Juno,magnetosheath,magnetosphere,101.297,-1.102,-101.286,1.006,Ranquist et al. 2019,1
+2016-08-11T17:12:00Z,2016-08-11T17:12:00Z,Juno,magnetosphere,magnetosheath,101.198,-1.106,-101.184,1.037,Juno Waves team (Hospodarsky),1
+2016-08-11T23:25:00Z,2016-08-11T23:25:00Z,Juno,magnetosheath,magnetosphere,100.586,-1.133,-100.572,1.219,Juno Waves team (Hospodarsky),1
+2016-08-12T02:53:00Z,2016-08-12T02:53:00Z,Juno,magnetosphere,magnetosheath,100.239,-1.148,-100.223,1.320,Ranquist et al. 2019,1
+2016-08-12T03:56:00Z,2016-08-12T03:56:00Z,Juno,magnetosheath,magnetosphere,100.134,-1.152,-100.117,1.350,Juno Waves team (Hospodarsky),1
+2016-08-12T10:05:00Z,2016-08-12T10:05:00Z,Juno,magnetosphere,magnetosheath,99.500,-1.178,-99.482,1.530,Juno Waves team (Hospodarsky),1
+2016-08-12T12:39:00Z,2016-08-12T12:39:00Z,Juno,magnetosheath,magnetosphere,99.230,-1.188,-99.212,1.605,Juno Waves team (Hospodarsky),1
+2016-08-12T21:11:00Z,2016-08-12T21:11:00Z,Juno,magnetosphere,magnetosheath,98.318,-1.222,-98.292,1.853,Juno Waves team (Hospodarsky),1
+2016-08-12T23:55:00Z,2016-08-12T23:55:00Z,Juno,magnetosheath,magnetosphere,98.017,-1.233,-97.990,1.933,Juno Waves team (Hospodarsky),1
+2016-09-06T11:02:00Z,2016-09-06T11:02:00Z,Juno,magnetosphere,magnetosheath,82.628,-3.699,-81.059,-15.622,Juno Waves team (Hospodarsky),2
+2016-09-06T20:44:00Z,2016-09-06T20:44:00Z,Juno,magnetosheath,magnetosphere,84.246,-3.819,-82.706,-15.573,Ranquist et al. 2019,2
+2016-09-06T21:47:00Z,2016-09-06T21:47:00Z,Juno,magnetosphere,magnetosheath,84.412,-3.832,-82.881,-15.568,Juno Waves team (Hospodarsky),2
+2016-09-07T03:15:00Z,2016-09-07T03:15:00Z,Juno,magnetosheath,magnetosphere,85.297,-3.898,-83.780,-15.535,Juno Waves team (Hospodarsky),2
+2016-09-08T22:53:00Z,2016-09-08T22:53:00Z,Juno,magnetosphere,magnetosheath,91.700,-4.417,-90.330,-15.162,Ranquist et al. 2019,2
+2016-09-08T23:56:00Z,2016-09-08T23:56:00Z,Juno,magnetosheath,magnetosphere,91.839,-4.429,-90.475,-15.151,Juno Waves team (Hospodarsky),2
+2016-09-14T22:50:00Z,2016-09-14T22:50:00Z,Juno,magnetosphere,magnetosheath,106.269,-5.973,-105.315,-12.889,Juno Waves team (Hospodarsky),2
+2016-09-16T21:51:00Z,2016-09-16T21:51:00Z,Juno,magnetosheath,magnetosphere,109.172,-6.421,-108.332,-11.897,Juno Waves team (Hospodarsky),2
+2016-09-19T07:05:00Z,2016-09-19T07:05:00Z,Juno,magnetosphere,magnetosheath,111.601,-6.918,-110.884,-10.569,Juno Waves team (Hospodarsky),2
+2016-09-19T08:07:00Z,2016-09-19T08:07:00Z,Juno,magnetosheath,magnetosphere,111.634,-6.927,-110.919,-10.544,Ranquist et al. 2019,2
+2016-09-19T19:38:00Z,2016-09-19T19:38:00Z,Juno,magnetosphere,magnetosheath,111.977,-7.020,-111.284,-10.262,Ranquist et al. 2019,2
+2016-09-19T20:41:00Z,2016-09-19T20:41:00Z,Juno,magnetosheath,magnetosphere,112.005,-7.029,-111.315,-10.236,Juno Waves team (Hospodarsky),2
+2016-09-20T07:05:00Z,2016-09-20T07:05:00Z,Juno,magnetosphere,magnetosheath,112.271,-7.110,-111.601,-9.978,Juno Waves team (Hospodarsky),2
+2016-09-20T08:07:00Z,2016-09-20T08:07:00Z,Juno,magnetosheath,magnetosphere,112.295,-7.118,-111.627,-9.952,Ranquist et al. 2019,2
+2016-09-20T12:17:00Z,2016-09-20T12:17:00Z,Juno,magnetosphere,magnetosheath,112.390,-7.151,-111.729,-9.847,Ranquist et al. 2019,2
+2016-09-20T13:20:00Z,2016-09-20T13:20:00Z,Juno,magnetosheath,magnetosphere,112.412,-7.159,-111.753,-9.820,Juno Waves team (Hospodarsky),2
+2016-09-22T02:28:00Z,2016-09-22T02:28:00Z,Juno,magnetosphere,magnetosheath,112.974,-7.430,-112.381,-8.863,Juno Waves team (Hospodarsky),2
+2016-09-22T03:30:00Z,2016-09-22T03:30:00Z,Juno,magnetosheath,magnetosphere,112.983,-7.437,-112.391,-8.835,Ranquist et al. 2019,2
+2016-09-22T08:37:00Z,2016-09-22T08:37:00Z,Juno,magnetosphere,magnetosheath,113.021,-7.472,-112.437,-8.700,Ranquist et al. 2019,2
+2016-09-22T09:40:00Z,2016-09-22T09:40:00Z,Juno,magnetosheath,magnetosphere,113.028,-7.479,-112.446,-8.672,Juno Waves team (Hospodarsky),2
+2016-09-23T18:09:00Z,2016-09-23T18:09:00Z,Juno,magnetosphere,magnetosheath,113.047,-7.684,-112.516,-7.797,Juno Waves team (Hospodarsky),2
+2016-09-23T21:05:00Z,2016-09-23T21:05:00Z,Juno,magnetosheath,magnetosphere,113.031,-7.702,-112.504,-7.717,Juno Waves team (Hospodarsky),2
+2016-09-28T01:35:00Z,2016-09-28T01:35:00Z,Juno,magnetosphere,magnetosheath,110.661,-8.157,-110.253,-4.852,Juno Waves team (Hospodarsky),2
+2016-09-28T02:37:00Z,2016-09-28T02:37:00Z,Juno,magnetosheath,magnetosphere,110.618,-8.160,-110.211,-4.822,Ranquist et al. 2019,2
+2016-09-29T12:02:00Z,2016-09-29T12:02:00Z,Juno,magnetosphere,magnetosheath,109.022,-8.243,-108.643,-3.829,Ranquist et al. 2019,2
+2016-09-29T13:05:00Z,2016-09-29T13:05:00Z,Juno,magnetosheath,magnetosphere,108.965,-8.245,-108.587,-3.797,Juno Waves team (Hospodarsky),2
+2016-09-30T13:17:00Z,2016-09-30T13:17:00Z,Juno,magnetosphere,magnetosheath,107.544,-8.281,-107.179,-3.069,Juno Waves team (Hospodarsky),2
+2016-09-30T16:36:00Z,2016-09-30T16:36:00Z,Juno,magnetosheath,magnetosphere,107.331,-8.284,-106.968,-2.968,Juno Waves team (Hospodarsky),2
+2016-10-01T03:54:00Z,2016-10-01T03:54:00Z,Juno,magnetosphere,magnetosheath,106.573,-8.291,-106.218,-2.625,Juno Waves team (Hospodarsky),2
+2016-10-01T05:40:00Z,2016-10-01T05:40:00Z,Juno,magnetosheath,magnetosphere,106.451,-8.292,-106.096,-2.571,Juno Waves team (Hospodarsky),2
+2016-10-01T17:48:00Z,2016-10-01T17:48:00Z,Juno,magnetosphere,magnetosheath,105.573,-8.294,-105.227,-2.202,Juno Waves team (Hospodarsky),2
+2016-10-01T21:44:00Z,2016-10-01T21:44:00Z,Juno,magnetosheath,magnetosphere,105.279,-8.293,-104.932,-2.081,Juno Waves team (Hospodarsky),2
+2016-10-02T01:04:00Z,2016-10-02T01:04:00Z,Juno,magnetosphere,magnetosheath,105.023,-8.292,-104.678,-1.979,Juno Waves team (Hospodarsky),2
+2016-10-02T02:06:00Z,2016-10-02T02:06:00Z,Juno,magnetosheath,magnetosphere,104.944,-8.292,-104.598,-1.948,Ranquist et al. 2019,2
+2016-10-04T03:33:00Z,2016-10-04T03:33:00Z,Juno,magnetosphere,magnetosheath,100.591,-8.219,-100.254,-0.427,Ranquist et al. 2019,2
+2016-10-04T04:36:00Z,2016-10-04T04:36:00Z,Juno,magnetosheath,magnetosphere,100.489,-8.216,-100.150,-0.395,Juno Waves team (Hospodarsky),2
+2016-11-07T23:46:00Z,2016-11-07T23:46:00Z,Juno,magnetosphere,magnetosheath,107.367,-13.573,-105.566,-14.121,Juno Waves team (Hospodarsky),3
+2016-11-08T00:48:00Z,2016-11-08T00:48:00Z,Juno,magnetosheath,magnetosphere,107.432,-13.588,-105.632,-14.100,Ranquist et al. 2019,3
+2016-11-08T07:59:00Z,2016-11-08T07:59:00Z,Juno,magnetosphere,magnetosheath,107.867,-13.688,-106.081,-13.955,Ranquist et al. 2019,3
+2016-11-08T09:02:00Z,2016-11-08T09:02:00Z,Juno,magnetosheath,magnetosphere,107.927,-13.703,-106.145,-13.933,Juno Waves team (Hospodarsky),3
+2016-11-08T11:31:00Z,2016-11-08T11:31:00Z,Juno,magnetosphere,magnetosheath,108.073,-13.737,-106.295,-13.882,Juno Waves team (Hospodarsky),3
+2016-11-08T12:33:00Z,2016-11-08T12:33:00Z,Juno,magnetosheath,magnetosphere,108.134,-13.751,-106.356,-13.861,Ranquist et al. 2019,3
+2016-11-09T16:29:00Z,2016-11-09T16:29:00Z,Juno,magnetosphere,magnetosheath,109.593,-14.117,-107.868,-13.265,Ranquist et al. 2019,3
+2016-11-09T17:32:00Z,2016-11-09T17:32:00Z,Juno,magnetosheath,magnetosphere,109.641,-14.130,-107.919,-13.242,Juno Waves team (Hospodarsky),3
+2016-11-09T18:09:00Z,2016-11-09T18:09:00Z,Juno,magnetosphere,magnetosheath,109.673,-14.138,-107.949,-13.228,Juno Waves team (Hospodarsky),3
+2016-11-13T07:25:00Z,2016-11-13T07:25:00Z,Juno,magnetosheath,magnetosphere,112.333,-15.039,-110.757,-11.195,Ranquist et al. 2019,3
+2016-11-13T08:28:00Z,2016-11-13T08:28:00Z,Juno,magnetosphere,magnetosheath,112.350,-15.048,-110.776,-11.168,Juno Waves team (Hospodarsky),3
+2016-11-13T15:08:00Z,2016-11-13T15:08:00Z,Juno,magnetosheath,magnetosphere,112.448,-15.104,-110.884,-10.997,Juno Waves team (Hospodarsky),3
+2016-11-13T16:10:00Z,2016-11-13T16:10:00Z,Juno,magnetosphere,magnetosheath,112.461,-15.112,-110.900,-10.970,Ranquist et al. 2019,3
+2016-11-13T18:52:00Z,2016-11-13T18:52:00Z,Juno,magnetosheath,magnetosphere,112.495,-15.134,-110.938,-10.901,Ranquist et al. 2019,3
+2016-11-13T19:55:00Z,2016-11-13T19:55:00Z,Juno,magnetosphere,magnetosheath,112.508,-15.143,-110.952,-10.873,Juno Waves team (Hospodarsky),3
+2016-11-13T21:40:00Z,2016-11-13T21:40:00Z,Juno,magnetosheath,magnetosphere,112.528,-15.156,-110.975,-10.828,Juno Waves team (Hospodarsky),3
+2016-11-14T00:45:00Z,2016-11-14T00:45:00Z,Juno,magnetosphere,magnetosheath,112.560,-15.181,-111.013,-10.748,Juno Waves team (Hospodarsky),3
+2016-11-14T05:04:00Z,2016-11-14T05:04:00Z,Juno,magnetosheath,magnetosphere,112.600,-15.214,-111.060,-10.635,Juno Waves team (Hospodarsky),3
+2016-11-14T06:06:00Z,2016-11-14T06:06:00Z,Juno,magnetosphere,magnetosheath,112.609,-15.222,-111.070,-10.608,Ranquist et al. 2019,3
+2016-11-14T09:52:00Z,2016-11-14T09:52:00Z,Juno,magnetosheath,magnetosphere,112.637,-15.250,-111.104,-10.509,Ranquist et al. 2019,3
+2016-11-14T10:55:00Z,2016-11-14T10:55:00Z,Juno,magnetosphere,magnetosheath,112.644,-15.257,-111.113,-10.481,Juno Waves team (Hospodarsky),3
+2016-11-19T06:12:00Z,2016-11-19T06:12:00Z,Juno,magnetosheath,magnetosphere,111.078,-15.780,-109.712,-7.236,Juno Waves team (Hospodarsky),3
+2016-11-19T10:21:00Z,2016-11-19T10:21:00Z,Juno,magnetosphere,magnetosheath,110.933,-15.785,-109.573,-7.112,Ranquist et al. 2019,3
+2016-11-19T11:24:00Z,2016-11-19T11:24:00Z,Juno,magnetosheath,magnetosphere,110.894,-15.786,-109.537,-7.081,Juno Waves team (Hospodarsky),3
+2016-11-21T22:39:00Z,2016-11-21T22:39:00Z,Juno,magnetosphere,magnetosheath,108.136,-15.755,-106.852,-5.276,Juno Waves team (Hospodarsky),3
+2016-11-24T02:58:00Z,2016-11-24T02:58:00Z,Juno,magnetosheath,magnetosphere,104.597,-15.551,-103.371,-3.628,Ranquist et al. 2019,3
+2016-11-24T04:01:00Z,2016-11-24T04:01:00Z,Juno,magnetosphere,magnetosheath,104.516,-15.545,-103.290,-3.594,Juno Waves team (Hospodarsky),3
+2016-11-25T12:22:00Z,2016-11-25T12:22:00Z,Juno,magnetosheath,magnetosphere,101.770,-15.322,-100.574,-2.554,Juno Waves team (Hospodarsky),3
+2016-11-25T12:54:00Z,2016-11-25T12:54:00Z,Juno,magnetosphere,magnetosheath,101.716,-15.318,-100.526,-2.537,Juno Waves team (Hospodarsky),3
+2016-11-25T13:13:00Z,2016-11-25T13:13:00Z,Juno,magnetosheath,magnetosphere,101.686,-15.315,-100.497,-2.527,Juno Waves team (Hospodarsky),3
+2016-11-25T13:16:00Z,2016-11-25T13:16:00Z,Juno,magnetosphere,magnetosheath,101.686,-15.315,-100.492,-2.525,Juno Waves team (Hospodarsky),3
+2016-11-25T13:29:00Z,2016-11-25T13:29:00Z,Juno,magnetosheath,magnetosphere,101.662,-15.313,-100.473,-2.518,Juno Waves team (Hospodarsky),3
+2016-11-25T14:40:00Z,2016-11-25T14:40:00Z,Juno,magnetosphere,magnetosheath,101.555,-15.303,-100.364,-2.480,Juno Waves team (Hospodarsky),3
+2016-11-25T14:52:00Z,2016-11-25T14:52:00Z,Juno,magnetosheath,magnetosphere,101.539,-15.302,-100.346,-2.473,Juno Waves team (Hospodarsky),3
+2016-11-25T17:40:00Z,2016-11-25T17:40:00Z,Juno,magnetosphere,magnetosheath,101.275,-15.279,-100.087,-2.382,Juno Waves team (Hospodarsky),3
+2016-11-25T20:44:00Z,2016-11-25T20:44:00Z,Juno,magnetosheath,magnetosphere,100.983,-15.252,-99.800,-2.283,Juno Waves team (Hospodarsky),3
+2016-11-25T21:46:00Z,2016-11-25T21:46:00Z,Juno,magnetosphere,magnetosheath,100.886,-15.243,-99.703,-2.249,Ranquist et al. 2019,3
+2016-11-26T06:15:00Z,2016-11-26T06:15:00Z,Juno,magnetosheath,magnetosphere,100.059,-15.166,-98.883,-1.974,Juno Waves team (Hospodarsky),3
+2016-12-19T01:50:00Z,2016-12-19T01:50:00Z,Juno,magnetosphere,magnetosheath,70.838,-12.358,-67.450,-17.774,Louis et al. 2023,4
+2016-12-19T06:11:00Z,2016-12-19T06:11:00Z,Juno,magnetosheath,magnetosphere,71.762,-12.544,-68.373,-17.824,Ranquist et al. 2019,4
+2016-12-19T07:14:00Z,2016-12-19T07:14:00Z,Juno,magnetosphere,magnetosheath,71.987,-12.589,-68.593,-17.835,Louis et al. 2023,4
+2016-12-19T08:47:00Z,2016-12-19T08:47:00Z,Juno,magnetosheath,magnetosphere,72.300,-12.655,-68.917,-17.852,Louis et al. 2023,4
+2016-12-19T09:49:00Z,2016-12-19T09:49:00Z,Juno,magnetosphere,magnetosheath,72.522,-12.698,-69.131,-17.862,Ranquist et al. 2019,4
+2016-12-19T13:09:00Z,2016-12-19T13:09:00Z,Juno,magnetosheath,magnetosphere,73.209,-12.838,-69.818,-17.895,Ranquist et al. 2019,4
+2016-12-19T14:12:00Z,2016-12-19T14:12:00Z,Juno,magnetosphere,magnetosheath,73.417,-12.881,-70.032,-17.905,Louis et al. 2023,4
+2016-12-21T08:48:00Z,2016-12-21T08:48:00Z,Juno,magnetosheath,magnetosphere,81.428,-14.548,-78.033,-18.135,Louis et al. 2023,4
+2016-12-21T09:50:00Z,2016-12-21T09:50:00Z,Juno,magnetosphere,magnetosheath,81.601,-14.586,-78.211,-18.136,Ranquist et al. 2019,4
+2016-12-21T14:34:00Z,2016-12-21T14:34:00Z,Juno,magnetosheath,magnetosphere,82.408,-14.759,-79.019,-18.143,Ranquist et al. 2019,4
+2016-12-21T15:37:00Z,2016-12-21T15:37:00Z,Juno,magnetosphere,magnetosheath,82.579,-14.797,-79.197,-18.144,Louis et al. 2023,4
+2016-12-22T06:05:00Z,2016-12-22T06:05:00Z,Juno,magnetosheath,magnetosphere,84.954,-15.310,-81.570,-18.141,Louis et al. 2023,4
+2016-12-22T06:08:00Z,2016-12-22T06:08:00Z,Juno,magnetosphere,magnetosheath,84.967,-15.312,-81.578,-18.141,Louis et al. 2023,4
+2016-12-22T06:10:00Z,2016-12-22T06:10:00Z,Juno,magnetosheath,magnetosphere,84.967,-15.313,-81.583,-18.141,Louis et al. 2023,4
+2016-12-22T09:09:00Z,2016-12-22T09:09:00Z,Juno,magnetosphere,magnetosheath,85.443,-15.417,-82.057,-18.137,Louis et al. 2023,4
+2016-12-31T11:38:00Z,2016-12-31T11:38:00Z,Juno,magnetosheath,magnetosphere,108.033,-21.037,-104.821,-15.515,Louis et al. 2023,4
+2016-12-31T12:40:00Z,2016-12-31T12:40:00Z,Juno,magnetosphere,magnetosheath,108.090,-21.056,-104.881,-15.495,Ranquist et al. 2019,4
+2016-12-31T16:57:00Z,2016-12-31T16:57:00Z,Juno,magnetosheath,magnetosphere,108.330,-21.131,-105.126,-15.409,Ranquist et al. 2019,4
+2016-12-31T18:00:00Z,2016-12-31T18:00:00Z,Juno,magnetosphere,magnetosheath,108.387,-21.149,-105.184,-15.388,Louis et al. 2023,4
+2017-01-01T04:26:00Z,2017-01-01T04:26:00Z,Juno,magnetosheath,magnetosphere,108.937,-21.327,-105.746,-15.174,Louis et al. 2023,4
+2017-01-01T05:28:00Z,2017-01-01T05:28:00Z,Juno,magnetosphere,magnetosheath,108.990,-21.344,-105.800,-15.153,Ranquist et al. 2019,4
+2017-01-01T08:20:00Z,2017-01-01T08:20:00Z,Juno,magnetosheath,magnetosphere,109.133,-21.392,-105.946,-15.093,Ranquist et al. 2019,4
+2017-01-01T09:23:00Z,2017-01-01T09:23:00Z,Juno,magnetosphere,magnetosheath,109.186,-21.409,-105.999,-15.071,Louis et al. 2023,4
+2017-01-01T16:39:00Z,2017-01-01T16:39:00Z,Juno,magnetosheath,magnetosphere,109.532,-21.527,-106.354,-14.917,Louis et al. 2023,4
+2017-01-01T17:41:00Z,2017-01-01T17:41:00Z,Juno,magnetosphere,magnetosheath,109.579,-21.543,-106.403,-14.895,Ranquist et al. 2019,4
+2017-01-01T22:09:00Z,2017-01-01T22:09:00Z,Juno,magnetosheath,magnetosphere,109.781,-21.613,-106.610,-14.799,Louis et al. 2023,4
+2017-01-02T13:47:00Z,2017-01-02T13:47:00Z,Juno,magnetosphere,magnetosheath,110.427,-21.846,-107.277,-14.454,Louis et al. 2023,4
+2017-01-04T18:27:00Z,2017-01-04T18:27:00Z,Juno,magnetosheath,magnetosphere,111.961,-22.508,-108.877,-13.209,Louis et al. 2023,4
+2017-01-11T10:22:00Z,2017-01-11T10:22:00Z,Juno,magnetosphere,magnetosheath,110.650,-23.304,-107.811,-8.762,Louis et al. 2023,4
+2017-01-13T03:18:00Z,2017-01-13T03:18:00Z,Juno,magnetosheath,magnetosphere,108.848,-23.191,-106.086,-7.492,Louis et al. 2023,4
+2017-01-24T20:01:00Z,2017-01-24T20:01:00Z,Juno,magnetosphere,magnetosheath,77.310,-17.730,-75.218,2.059,Louis et al. 2023,4
+2017-01-24T21:18:00Z,2017-01-24T21:18:00Z,Juno,magnetosheath,magnetosphere,77.057,-17.680,-74.979,2.104,Louis et al. 2023,4
+2017-01-24T22:38:00Z,2017-01-24T22:38:00Z,Juno,magnetosphere,magnetosheath,76.804,-17.627,-74.729,2.150,Louis et al. 2023,4
+2017-01-25T00:23:00Z,2017-01-25T00:23:00Z,Juno,magnetosheath,magnetosphere,76.469,-17.557,-74.400,2.210,Louis et al. 2023,4
+2017-01-25T01:25:00Z,2017-01-25T01:25:00Z,Juno,magnetosphere,magnetosheath,76.277,-17.516,-74.205,2.246,Ranquist et al. 2019,4
+2017-01-25T17:53:00Z,2017-01-25T17:53:00Z,Juno,magnetosheath,magnetosphere,72.992,-16.827,-70.978,2.809,Louis et al. 2023,4
+2017-02-11T01:42:00Z,2017-02-11T01:42:00Z,Juno,magnetosphere,magnetosheath,76.501,-18.379,-71.736,-19.227,Louis et al. 2023,5
+2017-02-11T05:47:13Z,2017-02-11T05:47:13Z,Juno,magnetosheath,magnetosphere,77.285,-18.594,-72.500,-19.264,Ranquist et al. 2019,5
+2017-02-11T06:24:43Z,2017-02-11T06:24:43Z,Juno,magnetosphere,magnetosheath,77.403,-18.626,-72.615,-19.269,Ranquist et al. 2019,5
+2017-02-11T19:08:00Z,2017-02-11T19:08:00Z,Juno,magnetosheath,magnetosphere,79.746,-19.277,-74.913,-19.363,Louis et al. 2023,5
+2017-02-19T04:33:00Z,2017-02-19T04:33:00Z,Juno,magnetosphere,magnetosheath,102.661,-26.187,-97.529,-18.467,Louis et al. 2023,5
+2017-02-19T04:50:00Z,2017-02-19T04:50:00Z,Juno,magnetosheath,magnetosphere,102.683,-26.195,-97.553,-18.463,Louis et al. 2023,5
+2017-02-19T06:01:00Z,2017-02-19T06:01:00Z,Juno,magnetosphere,magnetosheath,102.783,-26.229,-97.655,-18.447,Louis et al. 2023,5
+2017-02-19T10:15:00Z,2017-02-19T10:15:00Z,Juno,magnetosheath,magnetosphere,103.146,-26.352,-98.013,-18.388,Louis et al. 2023,5
+2017-02-19T10:50:00Z,2017-02-19T10:50:00Z,Juno,magnetosphere,magnetosheath,103.195,-26.368,-98.062,-18.379,Louis et al. 2023,5
+2017-02-22T04:21:00Z,2017-02-22T04:21:00Z,Juno,magnetosheath,magnetosphere,107.851,-28.035,-102.698,-17.298,Louis et al. 2023,5
+2017-03-04T20:49:00Z,2017-03-04T20:49:00Z,Juno,magnetosphere,magnetosheath,110.981,-30.670,-106.104,-10.874,Louis et al. 2023,5
+2017-03-05T08:24:00Z,2017-03-05T08:24:00Z,Juno,magnetosheath,magnetosphere,110.575,-30.638,-105.724,-10.518,Louis et al. 2023,5
+2017-03-08T15:17:00Z,2017-03-08T15:17:00Z,Juno,magnetosphere,magnetosheath,106.497,-30.031,-101.861,-7.976,Louis et al. 2023,5
+2017-03-09T07:05:00Z,2017-03-09T07:05:00Z,Juno,magnetosheath,magnetosphere,105.392,-29.823,-100.810,-7.443,Louis et al. 2023,5
+2017-03-09T10:28:58Z,2017-03-09T10:28:58Z,Juno,magnetosphere,magnetosheath,105.142,-29.774,-100.572,-7.328,Ranquist et al. 2019,5
+2017-03-09T13:53:00Z,2017-03-09T13:53:00Z,Juno,magnetosheath,magnetosphere,104.884,-29.724,-100.328,-7.212,Louis et al. 2023,5
+2017-03-09T14:57:00Z,2017-03-09T14:57:00Z,Juno,magnetosphere,magnetosheath,104.809,-29.708,-100.251,-7.175,Louis et al. 2023,5
+2017-03-09T15:21:00Z,2017-03-09T15:21:00Z,Juno,magnetosheath,magnetosphere,104.777,-29.702,-100.222,-7.162,Louis et al. 2023,5
+2017-03-10T00:50:00Z,2017-03-10T00:50:00Z,Juno,magnetosphere,magnetosheath,104.035,-29.554,-99.515,-6.836,Louis et al. 2023,5
+2017-03-10T08:53:00Z,2017-03-10T08:53:00Z,Juno,magnetosheath,magnetosphere,103.376,-29.419,-98.887,-6.558,Louis et al. 2023,5
+2017-03-12T13:14:00Z,2017-03-12T13:14:00Z,Juno,magnetosphere,magnetosheath,98.435,-28.333,-94.153,-4.710,Louis et al. 2023,5
+2017-03-12T19:48:00Z,2017-03-12T19:48:00Z,Juno,magnetosheath,magnetosphere,97.728,-28.169,-93.477,-4.473,Louis et al. 2023,5
+2017-04-08T15:02:00Z,2017-04-08T15:02:00Z,Juno,magnetosphere,magnetosheath,91.041,-28.195,-84.019,-20.863,Louis et al. 2023,6
+2017-04-09T14:22:30Z,2017-04-09T14:22:30Z,Juno,magnetosheath,magnetosphere,94.081,-29.318,-86.943,-20.799,Ranquist et al. 2019,6
+2017-04-09T14:27:30Z,2017-04-09T14:27:30Z,Juno,magnetosphere,magnetosheath,94.091,-29.322,-86.953,-20.798,Ranquist et al. 2019,6
+2017-04-09T20:54:30Z,2017-04-09T20:54:30Z,Juno,magnetosheath,magnetosphere,94.881,-29.618,-87.715,-20.769,Ranquist et al. 2019,6
+2017-04-09T21:35:00Z,2017-04-09T21:35:00Z,Juno,magnetosphere,magnetosheath,94.963,-29.649,-87.793,-20.766,Fuller,6
+2017-04-10T00:05:00Z,2017-04-10T00:05:00Z,Juno,magnetosheath,magnetosphere,95.263,-29.761,-88.082,-20.754,Louis et al. 2023,6
+2017-04-11T10:26:00Z,2017-04-11T10:26:00Z,Juno,magnetosphere,magnetosheath,99.084,-31.226,-91.771,-20.515,Louis et al. 2023,6
+2017-04-12T03:39:02Z,2017-04-12T03:39:02Z,Juno,magnetosheath,magnetosphere,100.800,-31.900,-93.428,-20.353,Ranquist et al. 2019,6
+2017-04-12T21:17:00Z,2017-04-12T21:17:00Z,Juno,magnetosphere,magnetosheath,102.419,-32.550,-94.997,-20.159,Louis et al. 2023,6
+2017-04-12T21:57:00Z,2017-04-12T21:57:00Z,Juno,magnetosheath,magnetosphere,102.481,-32.573,-95.054,-20.151,Fuller,6
+2017-04-13T00:00:33Z,2017-04-13T00:00:33Z,Juno,magnetosphere,magnetosheath,102.661,-32.646,-95.229,-20.126,Ranquist et al. 2019,6
+2017-04-13T13:39:00Z,2017-04-13T13:39:00Z,Juno,magnetosheath,magnetosphere,103.812,-33.117,-96.342,-19.955,Louis et al. 2023,6
+2017-04-19T16:18:00Z,2017-04-19T16:18:00Z,Juno,magnetosphere,magnetosheath,111.619,-36.772,-103.962,-17.275,Louis et al. 2023,6
+2017-04-20T08:26:00Z,2017-04-20T08:26:00Z,Juno,magnetosheath,magnetosphere,111.996,-37.020,-104.342,-16.899,Louis et al. 2023,6
+2017-05-05T13:14:00Z,2017-05-05T13:14:00Z,Juno,magnetosphere,magnetosheath,95.448,-33.873,-89.081,-5.283,Louis et al. 2023,6
+2017-05-06T05:55:42Z,2017-05-06T05:55:42Z,Juno,magnetosheath,magnetosphere,93.402,-33.249,-87.160,-4.638,Ranquist et al. 2019,6
+2017-05-06T06:28:12Z,2017-05-06T06:28:12Z,Juno,magnetosphere,magnetosheath,93.333,-33.228,-87.096,-4.617,Ranquist et al. 2019,6
+2017-05-06T18:12:00Z,2017-05-06T18:12:00Z,Juno,magnetosheath,magnetosphere,91.811,-32.755,-85.663,-4.159,Louis et al. 2023,6
+2017-05-06T21:04:13Z,2017-05-06T21:04:13Z,Juno,magnetosphere,magnetosheath,91.422,-32.635,-85.302,-4.047,Ranquist et al. 2019,6
+2017-05-06T23:56:59Z,2017-05-06T23:56:59Z,Juno,magnetosheath,magnetosphere,91.032,-32.513,-84.936,-3.934,Ranquist et al. 2019,6
+2017-05-31T13:03:12Z,2017-05-31T13:03:12Z,Juno,magnetosphere,magnetosheath,91.141,-33.712,-81.694,-22.278,Ranquist et al. 2019,7
+2017-05-31T21:36:13Z,2017-05-31T21:36:13Z,Juno,magnetosheath,magnetosphere,92.281,-34.207,-82.760,-22.280,Ranquist et al. 2019,7
+2017-06-01T18:17:14Z,2017-06-01T18:17:14Z,Juno,magnetosphere,magnetosheath,94.884,-35.349,-85.197,-22.246,Ranquist et al. 2019,7
+2017-06-02T01:24:59Z,2017-06-02T01:24:59Z,Juno,magnetosheath,magnetosphere,95.732,-35.725,-85.991,-22.222,Ranquist et al. 2019,7
+2017-06-02T20:47:15Z,2017-06-02T20:47:15Z,Juno,magnetosphere,magnetosheath,97.913,-36.704,-88.034,-22.129,Ranquist et al. 2019,7
+2017-06-02T23:45:59Z,2017-06-02T23:45:59Z,Juno,magnetosheath,magnetosphere,98.233,-36.850,-88.334,-22.111,Ranquist et al. 2019,7
+2017-06-06T00:18:00Z,2017-06-06T00:18:00Z,Juno,magnetosphere,magnetosheath,104.834,-39.951,-94.526,-21.409,Louis et al. 2023,7
+2017-06-06T00:30:00Z,2017-06-06T00:30:00Z,Juno,magnetosheath,magnetosphere,104.846,-39.959,-94.540,-21.406,Louis et al. 2023,7
+2017-06-16T14:12:12Z,2017-06-16T14:12:12Z,Juno,magnetosphere,magnetosheath,112.149,-44.855,-101.551,-15.901,Ranquist et al. 2019,7
+2017-06-17T12:08:12Z,2017-06-17T12:08:12Z,Juno,magnetosheath,magnetosphere,111.710,-44.855,-101.166,-15.250,Ranquist et al. 2019,7
+2017-06-18T09:02:43Z,2017-06-18T09:02:43Z,Juno,magnetosphere,magnetosheath,111.133,-44.788,-100.654,-14.608,Ranquist et al. 2019,7
+2017-06-18T23:41:59Z,2017-06-18T23:41:59Z,Juno,magnetosheath,magnetosphere,110.635,-44.703,-100.209,-14.145,Ranquist et al. 2019,7
+2017-06-19T01:44:00Z,2017-06-19T01:44:00Z,Juno,magnetosphere,magnetosheath,110.559,-44.688,-100.141,-14.080,Louis et al. 2023,7
+2017-06-19T03:34:59Z,2017-06-19T03:34:59Z,Juno,magnetosheath,magnetosphere,110.491,-44.675,-100.079,-14.020,Ranquist et al. 2019,7
+2017-06-27T21:27:38Z,2017-06-27T21:27:38Z,Juno,magnetosphere,magnetosheath,93.924,-39.370,-85.038,-6.335,Ranquist et al. 2019,7
+2017-06-28T12:57:59Z,2017-06-28T12:57:59Z,Juno,magnetosheath,magnetosphere,91.933,-38.637,-83.224,-5.700,Ranquist et al. 2019,7
+2017-06-28T14:48:32Z,2017-06-28T14:48:32Z,Juno,magnetosphere,magnetosheath,91.688,-38.546,-83.001,-5.624,Ranquist et al. 2019,7
+2017-06-28T18:09:59Z,2017-06-28T18:09:59Z,Juno,magnetosheath,magnetosphere,91.237,-38.378,-82.591,-5.485,Ranquist et al. 2019,7
+2017-06-28T21:11:00Z,2017-06-28T21:11:00Z,Juno,magnetosphere,magnetosheath,90.827,-38.225,-82.217,-5.360,Ranquist et al. 2019,7
+2017-06-29T01:57:33Z,2017-06-29T01:57:33Z,Juno,magnetosheath,magnetosphere,90.168,-37.979,-81.616,-5.161,Ranquist et al. 2019,7
+2017-06-29T02:18:00Z,2017-06-29T02:18:00Z,Juno,magnetosphere,magnetosheath,90.116,-37.961,-81.573,-5.147,Louis et al. 2023,7
+2017-06-29T02:40:00Z,2017-06-29T02:40:00Z,Juno,magnetosheath,magnetosphere,90.069,-37.942,-81.526,-5.132,Louis et al. 2023,7
+2017-06-29T02:53:00Z,2017-06-29T02:53:00Z,Juno,magnetosphere,magnetosheath,90.034,-37.931,-81.498,-5.123,Louis et al. 2023,7
+2017-06-29T02:58:00Z,2017-06-29T02:58:00Z,Juno,magnetosheath,magnetosphere,90.022,-37.926,-81.488,-5.119,Louis et al. 2023,7
+2017-06-29T03:43:00Z,2017-06-29T03:43:00Z,Juno,magnetosphere,magnetosheath,89.917,-37.887,-81.392,-5.088,Louis et al. 2023,7
+2017-06-29T04:05:00Z,2017-06-29T04:05:00Z,Juno,magnetosheath,magnetosphere,89.871,-37.868,-81.345,-5.073,Louis et al. 2023,7
+2017-06-29T04:17:00Z,2017-06-29T04:17:00Z,Juno,magnetosphere,magnetosheath,89.847,-37.857,-81.320,-5.064,Louis et al. 2023,7
+2017-06-29T05:14:00Z,2017-06-29T05:14:00Z,Juno,magnetosheath,magnetosphere,89.706,-37.807,-81.198,-5.025,Louis et al. 2023,7
+2017-06-29T05:41:00Z,2017-06-29T05:41:00Z,Juno,magnetosphere,magnetosheath,89.648,-37.783,-81.140,-5.006,Louis et al. 2023,7
+2017-06-29T05:44:00Z,2017-06-29T05:44:00Z,Juno,magnetosheath,magnetosphere,89.636,-37.780,-81.133,-5.004,Louis et al. 2023,7
+2017-06-29T07:46:00Z,2017-06-29T07:46:00Z,Juno,magnetosphere,magnetosheath,89.352,-37.672,-80.870,-4.919,Louis et al. 2023,7
+2017-06-29T09:31:00Z,2017-06-29T09:31:00Z,Juno,magnetosheath,magnetosphere,89.102,-37.577,-80.642,-4.846,Louis et al. 2023,7
+2017-08-08T08:28:00Z,2017-08-08T08:28:00Z,Juno,magnetosphere,magnetosheath,112.170,-51.510,-98.052,-17.747,Louis et al. 2023,8
+2017-08-08T08:40:00Z,2017-08-08T08:40:00Z,Juno,magnetosheath,magnetosphere,112.168,-51.510,-98.049,-17.741,Louis et al. 2023,8
+2017-08-13T00:52:29Z,2017-08-13T00:52:29Z,Juno,magnetosphere,magnetosheath,108.169,-50.587,-94.563,-14.120,Ranquist et al. 2019,8
+2017-08-13T03:38:29Z,2017-08-13T03:38:29Z,Juno,magnetosheath,magnetosphere,108.012,-50.536,-94.425,-14.023,Ranquist et al. 2019,8
+2017-08-13T19:45:00Z,2017-08-13T19:45:00Z,Juno,magnetosphere,magnetosheath,107.040,-50.210,-93.572,-13.447,Fuller,8
+2017-08-13T21:41:00Z,2017-08-13T21:41:00Z,Juno,magnetosheath,magnetosphere,106.917,-50.168,-93.464,-13.377,Fuller,8
+2017-09-14T23:22:27Z,2017-09-14T23:22:27Z,Juno,magnetosphere,magnetosheath,93.556,-45.235,-77.935,-25.155,Ranquist et al. 2019,9
+2017-09-15T08:59:27Z,2017-09-15T08:59:27Z,Juno,magnetosheath,magnetosphere,94.745,-45.908,-78.965,-25.173,Ranquist et al. 2019,9
+2017-09-15T10:28:27Z,2017-09-15T10:28:27Z,Juno,magnetosphere,magnetosheath,94.925,-46.010,-79.120,-25.175,Ranquist et al. 2019,9
+2017-09-15T16:23:28Z,2017-09-15T16:23:28Z,Juno,magnetosheath,magnetosphere,95.629,-46.412,-79.731,-25.179,Ranquist et al. 2019,9
+2017-10-01T05:52:30Z,2017-10-01T05:52:30Z,Juno,magnetosphere,magnetosheath,111.654,-57.857,-93.645,-18.703,Ranquist et al. 2019,9
+2017-10-02T13:42:31Z,2017-10-02T13:42:31Z,Juno,magnetosheath,magnetosphere,110.691,-57.638,-92.831,-17.686,Ranquist et al. 2019,9
+2017-10-02T14:17:31Z,2017-10-02T14:17:31Z,Juno,magnetosphere,magnetosheath,110.670,-57.632,-92.813,-17.667,Ranquist et al. 2019,9
+2017-10-02T17:37:32Z,2017-10-02T17:37:32Z,Juno,magnetosheath,magnetosphere,110.547,-57.598,-92.709,-17.557,Ranquist et al. 2019,9
+2017-10-02T18:52:00Z,2017-10-02T18:52:00Z,Juno,magnetosphere,magnetosheath,110.502,-57.584,-92.670,-17.516,Louis et al. 2023,9
+2017-10-02T22:37:32Z,2017-10-02T22:37:32Z,Juno,magnetosheath,magnetosphere,110.356,-57.542,-92.547,-17.390,Ranquist et al. 2019,9
+2017-10-03T01:54:00Z,2017-10-03T01:54:00Z,Juno,magnetosphere,magnetosheath,110.225,-57.503,-92.437,-17.281,Louis et al. 2023,9
+2017-10-03T08:56:00Z,2017-10-03T08:56:00Z,Juno,magnetosheath,magnetosphere,109.934,-57.411,-92.189,-17.043,Louis et al. 2023,9
+2017-11-10T11:18:00Z,2017-11-10T11:18:00Z,Juno,magnetosphere,magnetosheath,102.930,-56.038,-82.160,-26.521,Louis et al. 2023,10
+2017-11-10T12:56:00Z,2017-11-10T12:56:00Z,Juno,magnetosheath,magnetosphere,103.066,-56.131,-82.276,-26.511,Louis et al. 2023,10
+2018-01-06T08:43:00Z,2018-01-06T08:43:00Z,Juno,magnetosphere,magnetosheath,109.090,-65.766,-82.729,-27.038,Louis et al. 2023,11
+2018-01-06T11:19:00Z,2018-01-06T11:19:00Z,Juno,magnetosheath,magnetosphere,109.217,-65.872,-82.826,-27.000,Louis et al. 2023,11
+2018-06-16T13:24:00Z,2018-06-16T13:24:00Z,Juno,magnetosphere,magnetosheath,111.707,-82.206,-69.083,-30.792,Louis et al. 2023,14
+2018-06-16T13:35:00Z,2018-06-16T13:35:00Z,Juno,magnetosheath,magnetosphere,111.711,-82.211,-69.085,-30.789,Louis et al. 2023,14
+2018-06-16T13:51:00Z,2018-06-16T13:51:00Z,Juno,magnetosphere,magnetosheath,111.718,-82.220,-69.089,-30.784,Louis et al. 2023,14
+2018-06-16T14:03:00Z,2018-06-16T14:03:00Z,Juno,magnetosheath,magnetosphere,111.725,-82.226,-69.092,-30.780,Louis et al. 2023,14
+2018-06-16T14:28:00Z,2018-06-16T14:28:00Z,Juno,magnetosphere,magnetosheath,111.736,-82.239,-69.098,-30.773,Louis et al. 2023,14
+2018-06-16T15:13:00Z,2018-06-16T15:13:00Z,Juno,magnetosheath,magnetosphere,111.755,-82.262,-69.108,-30.759,Louis et al. 2023,14
+2018-06-16T16:14:00Z,2018-06-16T16:14:00Z,Juno,magnetosphere,magnetosheath,111.781,-82.294,-69.121,-30.740,Louis et al. 2023,14
+2018-06-16T17:09:00Z,2018-06-16T17:09:00Z,Juno,magnetosheath,magnetosphere,111.804,-82.322,-69.133,-30.722,Louis et al. 2023,14
+2018-08-04T00:01:00Z,2018-08-04T00:01:00Z,Juno,magnetosphere,magnetosheath,106.542,-80.824,-60.719,-33.643,Fuller,15
+2018-08-04T02:58:00Z,2018-08-04T02:58:00Z,Juno,magnetosheath,magnetosphere,106.735,-81.009,-60.822,-33.625,Fuller,15
+2018-08-04T06:28:33Z,2018-08-04T06:28:33Z,Juno,magnetosphere,magnetosheath,106.961,-81.226,-60.942,-33.602,Ranquist et al. 2019,15
+2018-08-04T08:51:00Z,2018-08-04T08:51:00Z,Juno,magnetosheath,magnetosphere,107.110,-81.370,-61.021,-33.585,Louis et al. 2023,15
+2021-12-25T19:45:00Z,2021-12-25T19:45:00Z,Juno,magnetosphere,magnetosheath,96.857,-50.810,67.232,-47.743,Louis et al. 2023,39
+2021-12-25T22:03:00Z,2021-12-25T22:03:00Z,Juno,magnetosheath,magnetosphere,96.748,-50.754,67.200,-47.628,Ebert et al.,39
+2021-12-25T22:24:00Z,2021-12-25T22:24:00Z,Juno,magnetosphere,magnetosheath,96.731,-50.745,67.194,-47.610,Ebert et al.,39
+2021-12-26T01:02:00Z,2021-12-26T01:02:00Z,Juno,magnetosheath,magnetosphere,96.602,-50.678,67.154,-47.477,Ebert et al.,39
+2021-12-26T05:54:00Z,2021-12-26T05:54:00Z,Juno,magnetosphere,magnetosheath,96.356,-50.550,67.074,-47.226,Ebert et al.,39
+2021-12-26T12:14:00Z,2021-12-26T12:14:00Z,Juno,magnetosheath,magnetosphere,96.019,-50.375,66.957,-46.890,Ebert et al.,39
+2022-01-21T20:19:00Z,2022-01-21T20:19:00Z,Juno,magnetosphere,magnetosheath,77.425,-36.509,48.606,-47.949,Ebert et al.,40
+2022-01-21T21:08:00Z,2022-01-21T21:08:00Z,Juno,magnetosheath,magnetosphere,77.553,-36.574,48.708,-48.004,Ebert et al.,40
+2022-02-16T07:13:00Z,2022-02-16T07:13:00Z,Juno,magnetosphere,magnetosheath,74.984,-35.764,57.361,-32.453,Ebert et al.,40
+2022-02-16T11:15:00Z,2022-02-16T11:15:00Z,Juno,magnetosheath,magnetosphere,74.299,-35.436,56.919,-32.012,Louis et al. 2023,40
+2022-03-19T12:03:00Z,2022-03-19T12:03:00Z,Juno,magnetosphere,magnetosheath,98.804,-42.534,71.392,-53.444,Ebert et al.,41
+2022-03-19T22:59:00Z,2022-03-19T22:59:00Z,Juno,magnetosheath,magnetosphere,98.702,-42.482,71.530,-53.112,Louis et al. 2023,41
+2022-05-08T12:52:00Z,2022-05-08T12:52:00Z,Juno,magnetosphere,magnetosheath,91.807,-34.771,70.860,-46.881,Louis et al. 2023,42
+2022-05-08T15:42:00Z,2022-05-08T15:42:00Z,Juno,magnetosheath,magnetosphere,91.574,-34.678,70.735,-46.683,Louis et al. 2023,42
+2022-06-07T21:52:00Z,2022-06-07T21:52:00Z,Juno,magnetosphere,magnetosheath,93.906,-31.399,67.786,-56.903,Louis et al. 2023,43
+2022-06-08T06:44:00Z,2022-06-08T06:44:00Z,Juno,magnetosheath,magnetosphere,94.471,-31.578,68.384,-57.019,Ebert et al.,43
+2022-06-08T11:28:00Z,2022-06-08T11:28:00Z,Juno,magnetosphere,magnetosheath,94.757,-31.668,68.691,-57.072,Louis et al. 2023,43
+2022-06-08T16:18:00Z,2022-06-08T16:18:00Z,Juno,magnetosheath,magnetosphere,95.034,-31.756,68.996,-57.119,Ebert et al.,43
+2022-06-09T00:52:00Z,2022-06-09T00:52:00Z,Juno,magnetosphere,magnetosheath,95.499,-31.901,69.516,-57.184,Ebert et al.,43
+2022-06-09T10:12:00Z,2022-06-09T10:12:00Z,Juno,magnetosheath,magnetosphere,95.965,-32.044,70.053,-57.231,Louis et al. 2023,43
+2022-06-09T12:45:00Z,2022-06-09T12:45:00Z,Juno,magnetosphere,magnetosheath,96.087,-32.081,70.194,-57.239,Louis et al. 2023,43
+2022-06-10T15:44:00Z,2022-06-10T15:44:00Z,Juno,magnetosheath,magnetosphere,97.174,-32.401,71.551,-57.213,Louis et al. 2023,43
+2022-06-10T19:30:00Z,2022-06-10T19:30:00Z,Juno,magnetosphere,magnetosheath,97.298,-32.436,71.720,-57.193,Ebert et al.,43
+2022-06-11T00:58:00Z,2022-06-11T00:58:00Z,Juno,magnetosheath,magnetosphere,97.467,-32.483,71.957,-57.157,Ebert et al.,43
+2022-06-17T13:21:00Z,2022-06-17T13:21:00Z,Juno,magnetosphere,magnetosheath,96.510,-31.832,74.301,-52.726,Louis et al. 2023,43
+2022-06-18T17:45:00Z,2022-06-18T17:45:00Z,Juno,magnetosheath,magnetosphere,95.119,-31.302,73.778,-51.230,Louis et al. 2023,43
+2022-07-28T22:43:00Z,2022-07-28T22:43:00Z,Juno,magnetosphere,magnetosheath,97.830,-27.400,75.523,-55.824,Ebert et al.,43
+2022-07-29T21:57:00Z,2022-07-29T21:57:00Z,Juno,magnetosheath,magnetosphere,97.209,-27.150,75.498,-54.886,Ebert et al.,43
+2022-07-30T01:11:00Z,2022-07-30T01:11:00Z,Juno,magnetosphere,magnetosheath,97.103,-27.110,75.479,-54.744,Ebert et al.,43
+2022-07-30T05:41:00Z,2022-07-30T05:41:00Z,Juno,magnetosheath,magnetosphere,96.947,-27.052,75.446,-54.541,Ebert et al.,43
+2022-08-07T14:41:00Z,2022-08-07T14:41:00Z,Juno,magnetosphere,magnetosheath,79.429,-21.567,65.361,-39.644,Ebert et al.,44
+2022-08-07T19:47:00Z,2022-08-07T19:47:00Z,Juno,magnetosheath,magnetosphere,78.676,-21.347,64.848,-39.102,Ebert et al.,44
+2022-08-23T04:13:00Z,2022-08-23T04:13:00Z,Juno,magnetosphere,magnetosheath,59.205,-14.139,38.651,-42.561,Fuller,45
+2022-08-23T06:38:00Z,2022-08-23T06:38:00Z,Juno,magnetosheath,magnetosphere,59.786,-14.283,39.122,-42.894,Fuller,45
+2022-08-23T08:26:00Z,2022-08-23T08:26:00Z,Juno,magnetosphere,magnetosheath,60.215,-14.388,39.469,-43.139,Fuller,45
+2022-08-23T12:33:00Z,2022-08-23T12:33:00Z,Juno,magnetosheath,magnetosphere,61.181,-14.626,40.255,-43.688,Fuller,45
+2022-08-23T14:46:00Z,2022-08-23T14:46:00Z,Juno,magnetosphere,magnetosheath,61.692,-14.752,40.672,-43.978,Fuller,45
+2022-08-23T16:57:00Z,2022-08-23T16:57:00Z,Juno,magnetosheath,magnetosphere,62.191,-14.875,41.080,-44.259,Fuller,45
+2022-08-23T17:43:00Z,2022-08-23T17:43:00Z,Juno,magnetosphere,magnetosheath,62.364,-14.917,41.222,-44.357,Ebert et al.,45
+2022-08-24T02:23:00Z,2022-08-24T02:23:00Z,Juno,magnetosheath,magnetosphere,64.066,-15.335,42.619,-45.309,Ebert et al.,45
+2022-08-24T06:59:00Z,2022-08-24T06:59:00Z,Juno,magnetosphere,magnetosheath,65.270,-15.629,43.613,-45.976,Ebert et al.,45
+2022-08-24T09:25:00Z,2022-08-24T09:25:00Z,Juno,magnetosheath,magnetosphere,65.783,-15.754,44.038,-46.258,Ebert et al.,45
+2022-08-30T18:23:00Z,2022-08-30T18:23:00Z,Juno,magnetosphere,magnetosheath,88.526,-21.046,64.092,-57.324,Ebert et al.,45
+2022-09-01T18:55:00Z,2022-09-01T18:55:00Z,Juno,magnetosheath,magnetosphere,92.673,-21.906,68.237,-58.756,Ebert et al.,45
+2022-09-01T23:25:00Z,2022-09-01T23:25:00Z,Juno,magnetosphere,magnetosheath,92.995,-21.969,68.574,-58.848,Ebert et al.,45
+2022-09-02T05:17:00Z,2022-09-02T05:17:00Z,Juno,magnetosheath,magnetosphere,93.399,-22.047,69.002,-58.958,Ebert et al.,45
+2022-09-02T12:49:00Z,2022-09-02T12:49:00Z,Juno,magnetosphere,magnetosheath,93.892,-22.141,69.533,-59.082,Ebert et al.,45
+2022-09-02T18:07:00Z,2022-09-02T18:07:00Z,Juno,magnetosheath,magnetosphere,94.222,-22.202,69.894,-59.159,Ebert et al.,45
+2022-09-10T03:07:00Z,2022-09-10T03:07:00Z,Juno,magnetosphere,magnetosheath,97.625,-22.355,76.082,-56.942,Ebert et al.,45
+2022-09-11T18:25:00Z,2022-09-11T18:25:00Z,Juno,magnetosheath,magnetosphere,96.414,-21.916,75.909,-55.256,Ebert et al.,45
+2022-09-11T21:45:00Z,2022-09-11T21:45:00Z,Juno,magnetosphere,magnetosheath,96.278,-21.872,75.867,-55.094,Ebert et al.,45
+2022-09-12T01:27:00Z,2022-09-12T01:27:00Z,Juno,magnetosheath,magnetosphere,96.121,-21.820,75.816,-54.910,Ebert et al.,45
+2022-09-12T09:23:00Z,2022-09-12T09:23:00Z,Juno,magnetosphere,magnetosheath,95.762,-21.706,75.689,-54.502,Ebert et al.,45
+2022-09-12T11:41:00Z,2022-09-12T11:41:00Z,Juno,magnetosheath,magnetosphere,95.653,-21.671,75.647,-54.381,Ebert et al.,45
+2022-09-12T19:29:00Z,2022-09-12T19:29:00Z,Juno,magnetosphere,magnetosheath,95.261,-21.549,75.491,-53.958,Ebert et al.,45
+2022-09-12T22:21:00Z,2022-09-12T22:21:00Z,Juno,magnetosheath,magnetosphere,95.110,-21.503,75.427,-53.798,Ebert et al.,45
+2022-09-13T14:45:00Z,2022-09-13T14:45:00Z,Juno,magnetosphere,magnetosheath,94.169,-21.220,75.003,-52.840,Ebert et al.,45
+2022-09-13T18:49:00Z,2022-09-13T18:49:00Z,Juno,magnetosheath,magnetosphere,93.915,-21.145,74.881,-52.591,Ebert et al.,45
+2022-09-13T22:53:00Z,2022-09-13T22:53:00Z,Juno,magnetosphere,magnetosheath,93.653,-21.069,74.752,-52.337,Ebert et al.,45
+2022-09-14T03:31:00Z,2022-09-14T03:31:00Z,Juno,magnetosheath,magnetosphere,93.344,-20.980,74.597,-52.041,Ebert et al.,45
+2022-09-14T12:49:00Z,2022-09-14T12:49:00Z,Juno,magnetosphere,magnetosheath,92.691,-20.794,74.258,-51.430,Ebert et al.,45
+2022-09-14T14:51:00Z,2022-09-14T14:51:00Z,Juno,magnetosheath,magnetosphere,92.543,-20.752,74.179,-51.293,Ebert et al.,45
+2022-09-16T10:15:00Z,2022-09-16T10:15:00Z,Juno,magnetosphere,magnetosheath,88.852,-19.744,72.066,-48.077,Ebert et al.,45
+2022-09-16T18:15:00Z,2022-09-16T18:15:00Z,Juno,magnetosheath,magnetosphere,88.060,-19.533,71.583,-47.422,Ebert et al.,45
+2022-09-16T20:31:00Z,2022-09-16T20:31:00Z,Juno,magnetosphere,magnetosheath,87.829,-19.472,71.441,-47.233,Ebert et al.,45
+2022-09-17T10:39:00Z,2022-09-17T10:39:00Z,Juno,magnetosheath,magnetosphere,86.322,-19.079,70.498,-46.016,Ebert et al.,45
+2022-09-17T14:53:00Z,2022-09-17T14:53:00Z,Juno,magnetosphere,magnetosheath,85.847,-18.956,70.196,-45.639,Ebert et al.,45
+2022-09-17T19:59:00Z,2022-09-17T19:59:00Z,Juno,magnetosheath,magnetosphere,85.262,-18.805,69.821,-45.177,Ebert et al.,45
+2022-10-13T11:30:00Z,2022-10-13T11:30:00Z,Juno,magnetosphere,magnetosheath,86.288,-17.222,63.898,-55.372,Ebert et al.,46
+2022-10-14T09:40:00Z,2022-10-14T09:40:00Z,Juno,magnetosheath,magnetosphere,87.400,-17.374,65.143,-55.618,Ebert et al.,46
+2022-10-14T15:13:00Z,2022-10-14T15:13:00Z,Juno,magnetosphere,magnetosheath,87.714,-17.413,65.507,-55.672,Ebert et al.,46
+2022-10-14T18:07:00Z,2022-10-14T18:07:00Z,Juno,magnetosheath,magnetosphere,87.871,-17.432,65.692,-55.695,Ebert et al.,46
+2022-10-14T22:29:00Z,2022-10-14T22:29:00Z,Juno,magnetosphere,magnetosheath,88.098,-17.459,65.964,-55.724,Ebert et al.,46
+2022-10-15T06:17:00Z,2022-10-15T06:17:00Z,Juno,magnetosheath,magnetosphere,88.477,-17.501,66.429,-55.759,Ebert et al.,46
+2022-10-15T10:39:00Z,2022-10-15T10:39:00Z,Juno,magnetosphere,magnetosheath,88.674,-17.521,66.678,-55.769,Ebert et al.,46
+2022-10-15T11:17:00Z,2022-10-15T11:17:00Z,Juno,magnetosheath,magnetosphere,88.702,-17.524,66.713,-55.770,Ebert et al.,46
+2022-10-15T11:56:00Z,2022-10-15T11:56:00Z,Juno,magnetosphere,magnetosheath,88.730,-17.527,66.750,-55.771,Fuller,46
+2022-10-15T14:09:00Z,2022-10-15T14:09:00Z,Juno,magnetosheath,magnetosphere,88.825,-17.536,66.872,-55.772,Fuller,46
+2022-10-15T21:35:00Z,2022-10-15T21:35:00Z,Juno,magnetosphere,magnetosheath,89.122,-17.562,67.265,-55.764,Ebert et al.,46
+2022-10-15T23:35:00Z,2022-10-15T23:35:00Z,Juno,magnetosheath,magnetosphere,89.196,-17.568,67.367,-55.758,Ebert et al.,46
+2022-11-24T05:44:00Z,2022-11-24T05:44:00Z,Juno,magnetosphere,magnetosheath,90.042,-13.721,68.570,-56.722,Ebert et al.,47
+2022-11-24T08:02:00Z,2022-11-24T08:02:00Z,Juno,magnetosheath,magnetosphere,90.093,-13.716,68.660,-56.695,Ebert et al.,47
+2022-11-24T11:14:00Z,2022-11-24T11:14:00Z,Juno,magnetosphere,magnetosheath,90.160,-13.708,68.783,-56.656,Ebert et al.,47
+2022-11-24T12:20:00Z,2022-11-24T12:20:00Z,Juno,magnetosheath,magnetosphere,90.182,-13.705,68.824,-56.641,Ebert et al.,47
+2022-11-25T21:02:00Z,2022-11-25T21:02:00Z,Juno,magnetosphere,magnetosheath,90.532,-13.575,69.812,-56.018,Ebert et al.,47
+2022-11-26T06:29:00Z,2022-11-26T06:29:00Z,Juno,magnetosheath,magnetosphere,90.525,-13.520,70.013,-55.770,Ebert et al.,47
+2022-12-06T13:41:00Z,2022-12-06T13:41:00Z,Juno,magnetosphere,magnetosheath,72.088,-9.476,60.372,-38.238,Fuller,47
+2022-12-07T11:38:00Z,2022-12-07T11:38:00Z,Juno,magnetosheath,magnetosphere,68.422,-8.856,57.805,-35.522,Ebert et al.,47
+2022-12-25T12:13:00Z,2022-12-25T12:13:00Z,Juno,magnetosheath,magnetosphere,78.060,-9.492,55.515,-54.043,Louis et al. 2023,48
+2022-12-25T20:11:00Z,2022-12-25T20:11:00Z,Juno,magnetosphere,magnetosheath,79.015,-9.565,56.419,-54.490,Louis et al. 2023,48
+2022-12-25T20:28:00Z,2022-12-25T20:28:00Z,Juno,magnetosheath,magnetosphere,79.054,-9.568,56.450,-54.505,Louis et al. 2023,48
+2022-12-26T06:23:00Z,2022-12-26T06:23:00Z,Juno,magnetosphere,magnetosheath,80.186,-9.649,57.527,-55.016,Louis et al. 2023,48
+2023-01-06T23:24:00Z,2023-01-06T23:24:00Z,Juno,magnetosphere,magnetosheath,88.069,-8.773,69.690,-53.127,Ebert et al.,48
+2023-01-07T04:44:00Z,2023-01-07T04:44:00Z,Juno,magnetosheath,magnetosphere,87.796,-8.709,69.588,-52.818,Ebert et al.,48
+2023-01-07T16:54:00Z,2023-01-07T16:54:00Z,Juno,magnetosphere,magnetosheath,87.110,-8.555,69.304,-52.076,Ebert et al.,48
+2023-01-08T00:35:00Z,2023-01-08T00:35:00Z,Juno,magnetosheath,magnetosphere,86.634,-8.454,69.089,-51.581,Ebert et al.,48
+2023-01-08T01:25:00Z,2023-01-08T01:25:00Z,Juno,magnetosphere,magnetosheath,86.580,-8.443,69.064,-51.526,Ebert et al.,48
+2023-01-08T10:24:00Z,2023-01-08T10:24:00Z,Juno,magnetosheath,magnetosphere,85.974,-8.320,68.773,-50.917,Ebert et al.,48
+2023-01-09T01:59:00Z,2023-01-09T01:59:00Z,Juno,magnetosphere,magnetosheath,84.809,-8.097,68.175,-49.792,Ebert et al.,48
+2023-01-09T15:48:00Z,2023-01-09T15:48:00Z,Juno,magnetosheath,magnetosphere,83.652,-7.888,67.541,-48.720,Ebert et al.,48
+2023-01-09T18:24:00Z,2023-01-09T18:24:00Z,Juno,magnetosphere,magnetosheath,83.421,-7.847,67.411,-48.510,Ebert et al.,48
+2023-01-09T20:44:00Z,2023-01-09T20:44:00Z,Juno,magnetosheath,magnetosphere,83.210,-7.811,67.291,-48.320,Ebert et al.,48
+2023-02-02T00:01:00Z,2023-02-02T00:01:00Z,Juno,magnetosphere,magnetosheath,79.133,-6.414,56.112,-55.429,Ebert et al.,49
+2023-02-02T15:52:00Z,2023-02-02T15:52:00Z,Juno,magnetosheath,magnetosphere,80.893,-6.445,57.790,-56.236,Ebert et al.,49
+2023-02-08T15:41:00Z,2023-02-08T15:41:00Z,Juno,magnetosphere,magnetosheath,89.770,-6.055,67.739,-58.596,Ebert et al.,49
+2023-02-08T20:13:00Z,2023-02-08T20:13:00Z,Juno,magnetosheath,magnetosphere,89.858,-6.026,67.907,-58.540,Ebert et al.,49
+2023-02-12T17:35:00Z,2023-02-12T17:35:00Z,Juno,magnetosphere,magnetosheath,89.195,-5.251,69.427,-55.751,Ebert et al.,49
+2023-02-13T00:31:00Z,2023-02-13T00:31:00Z,Juno,magnetosheath,magnetosphere,88.956,-5.182,69.390,-55.421,Ebert et al.,49
+2023-02-13T01:05:00Z,2023-02-13T01:05:00Z,Juno,magnetosphere,magnetosheath,88.936,-5.176,69.386,-55.393,Ebert et al.,49
+2023-02-13T01:14:00Z,2023-02-13T01:14:00Z,Juno,magnetosheath,magnetosphere,88.930,-5.175,69.385,-55.386,Ebert et al.,49
+2023-02-13T01:58:00Z,2023-02-13T01:58:00Z,Juno,magnetosphere,magnetosheath,88.903,-5.167,69.379,-55.350,Ebert et al.,49
+2023-02-13T05:19:00Z,2023-02-13T05:19:00Z,Juno,magnetosheath,magnetosphere,88.775,-5.133,69.351,-55.182,Ebert et al.,49
+2023-02-13T07:27:00Z,2023-02-13T07:27:00Z,Juno,magnetosphere,magnetosheath,88.691,-5.111,69.331,-55.074,Ebert et al.,49
+2023-02-13T10:23:00Z,2023-02-13T10:23:00Z,Juno,magnetosheath,magnetosphere,88.570,-5.081,69.300,-54.922,Ebert et al.,49
+2023-02-15T16:27:00Z,2023-02-15T16:27:00Z,Juno,magnetosphere,magnetosheath,85.467,-4.471,68.011,-51.568,Ebert et al.,49
+2023-02-16T09:17:00Z,2023-02-16T09:17:00Z,Juno,magnetosheath,magnetosphere,84.149,-4.263,67.323,-50.304,Ebert et al.,49
+2023-02-17T08:13:00Z,2023-02-17T08:13:00Z,Juno,magnetosphere,magnetosheath,82.070,-3.968,66.154,-48.409,Ebert et al.,49
+2023-02-17T13:08:00Z,2023-02-17T13:08:00Z,Juno,magnetosheath,magnetosphere,81.580,-3.903,65.867,-47.976,Ebert et al.,49
+2023-03-10T19:38:00Z,2023-03-10T19:38:00Z,Juno,magnetosphere,magnetosheath,75.568,-3.404,52.233,-54.504,Ebert et al.,50
+2023-03-11T10:46:00Z,2023-03-11T10:46:00Z,Juno,magnetosheath,magnetosphere,77.567,-3.369,54.050,-55.532,Ebert et al.,50
+2023-03-17T15:04:00Z,2023-03-17T15:04:00Z,Juno,magnetosphere,magnetosheath,89.206,-2.557,66.062,-59.891,Ebert et al.,50
+2023-03-17T16:20:00Z,2023-03-17T16:20:00Z,Juno,magnetosheath,magnetosphere,89.249,-2.547,66.123,-59.889,Ebert et al.,50
+2023-03-18T17:38:00Z,2023-03-18T17:38:00Z,Juno,magnetosphere,magnetosheath,89.937,-2.343,67.203,-59.724,Ebert et al.,50
+2023-03-18T19:54:00Z,2023-03-18T19:54:00Z,Juno,magnetosheath,magnetosphere,89.982,-2.325,67.287,-59.697,Ebert et al.,50
+2023-03-19T14:04:00Z,2023-03-19T14:04:00Z,Juno,magnetosphere,magnetosheath,90.238,-2.171,67.880,-59.417,Ebert et al.,50
+2023-03-19T18:54:00Z,2023-03-19T18:54:00Z,Juno,magnetosheath,magnetosphere,90.276,-2.129,68.015,-59.323,Ebert et al.,50
+2023-03-20T07:48:00Z,2023-03-20T07:48:00Z,Juno,magnetosphere,magnetosheath,90.317,-2.015,68.328,-59.028,Ebert et al.,50
+2023-03-21T19:38:00Z,2023-03-21T19:38:00Z,Juno,magnetosheath,magnetosphere,89.955,-1.688,68.827,-57.897,Ebert et al.,50
+2023-03-21T23:40:00Z,2023-03-21T23:40:00Z,Juno,magnetosphere,magnetosheath,89.871,-1.650,68.849,-57.740,Ebert et al.,50
+2023-03-22T01:14:00Z,2023-03-22T01:14:00Z,Juno,magnetosheath,magnetosphere,89.836,-1.636,68.856,-57.678,Ebert et al.,50
+2023-03-22T22:56:00Z,2023-03-22T22:56:00Z,Juno,magnetosphere,magnetosheath,89.211,-1.429,68.839,-56.726,Ebert et al.,50
+2023-03-26T09:32:00Z,2023-03-26T09:32:00Z,Juno,magnetosheath,magnetosphere,84.405,-0.614,66.844,-51.533,Ebert et al.,50
+2023-03-26T10:06:00Z,2023-03-26T10:06:00Z,Juno,magnetosphere,magnetosheath,84.358,-0.608,66.819,-51.488,Ebert et al.,50
+2023-03-26T15:32:00Z,2023-03-26T15:32:00Z,Juno,magnetosheath,magnetosphere,83.898,-0.554,66.573,-51.056,Ebert et al.,50
+2023-03-27T01:38:00Z,2023-03-27T01:38:00Z,Juno,magnetosphere,magnetosheath,82.995,-0.454,66.074,-50.222,Ebert et al.,50
+2023-03-27T02:16:00Z,2023-03-27T02:16:00Z,Juno,magnetosheath,magnetosphere,82.937,-0.448,66.041,-50.168,Ebert et al.,50
+2023-03-27T03:26:00Z,2023-03-27T03:26:00Z,Juno,magnetosphere,magnetosheath,82.828,-0.437,65.980,-50.069,Ebert et al.,50
+2023-03-27T04:14:00Z,2023-03-27T04:14:00Z,Juno,magnetosheath,magnetosphere,82.753,-0.429,65.937,-50.001,Ebert et al.,50
+2023-03-27T06:06:00Z,2023-03-27T06:06:00Z,Juno,magnetosphere,magnetosheath,82.576,-0.410,65.837,-49.840,Ebert et al.,50
+2023-03-27T12:31:00Z,2023-03-27T12:31:00Z,Juno,magnetosheath,magnetosphere,81.950,-0.348,65.478,-49.278,Ebert et al.,50
+2023-03-27T18:00:00Z,2023-03-27T18:00:00Z,Juno,magnetosphere,magnetosheath,81.393,-0.294,65.153,-48.784,Ebert et al.,50
+2023-03-27T18:46:00Z,2023-03-27T18:46:00Z,Juno,magnetosheath,magnetosphere,81.314,-0.287,65.106,-48.714,Ebert et al.,50
+2023-03-27T19:20:00Z,2023-03-27T19:20:00Z,Juno,magnetosphere,magnetosheath,81.255,-0.281,65.072,-48.662,Ebert et al.,50
+2023-03-27T20:36:00Z,2023-03-27T20:36:00Z,Juno,magnetosheath,magnetosphere,81.123,-0.269,64.993,-48.546,Ebert et al.,50
+2023-04-15T11:17:00Z,2023-04-15T11:17:00Z,Juno,magnetosphere,magnetosheath,66.014,-1.077,43.264,-49.849,Ebert et al.,51
+2023-04-15T22:33:00Z,2023-04-15T22:33:00Z,Juno,magnetosheath,magnetosphere,68.073,-0.998,44.996,-51.072,Ebert et al.,51
+2023-04-16T04:38:00Z,2023-04-16T04:38:00Z,Juno,magnetosphere,magnetosheath,69.135,-0.953,45.898,-51.693,Ebert et al.,51
+2023-04-16T09:10:00Z,2023-04-16T09:10:00Z,Juno,magnetosheath,magnetosphere,69.904,-0.919,46.554,-52.139,Ebert et al.,51
+2023-04-16T23:17:00Z,2023-04-16T23:17:00Z,Juno,magnetosphere,magnetosheath,72.184,-0.810,48.518,-53.440,Ebert et al.,51
+2023-04-17T04:20:00Z,2023-04-17T04:20:00Z,Juno,magnetosheath,magnetosphere,72.958,-0.769,49.192,-53.874,Ebert et al.,51
+2023-04-22T20:20:00Z,2023-04-22T20:20:00Z,Juno,magnetosphere,magnetosheath,86.932,0.506,62.476,-60.445,Ebert et al.,51
+2023-04-23T02:00:00Z,2023-04-23T02:00:00Z,Juno,magnetosheath,magnetosphere,87.260,0.564,62.846,-60.535,Ebert et al.,51
+2023-04-24T02:10:00Z,2023-04-24T02:10:00Z,Juno,magnetosphere,magnetosheath,88.454,0.811,64.270,-60.769,Ebert et al.,51
+2023-04-26T09:02:00Z,2023-04-26T09:02:00Z,Juno,magnetosheath,magnetosphere,89.957,1.373,66.600,-60.455,Ebert et al.,51
+2023-04-26T12:01:00Z,2023-04-26T12:01:00Z,Juno,magnetosphere,magnetosheath,89.991,1.403,66.691,-60.405,Fuller,51
+2023-04-26T18:13:00Z,2023-04-26T18:13:00Z,Juno,magnetosheath,magnetosphere,90.047,1.466,66.868,-60.291,Fuller,51
+2023-04-26T21:03:00Z,2023-04-26T21:03:00Z,Juno,magnetosphere,magnetosheath,90.066,1.494,66.944,-60.235,Ebert et al.,51
+2023-04-27T19:29:00Z,2023-04-27T19:29:00Z,Juno,magnetosheath,magnetosphere,90.060,1.719,67.426,-59.679,Ebert et al.,51
+2023-04-28T20:39:00Z,2023-04-28T20:39:00Z,Juno,magnetosphere,magnetosheath,89.729,1.967,67.718,-58.837,Ebert et al.,51
+2023-04-28T23:52:00Z,2023-04-28T23:52:00Z,Juno,magnetosheath,magnetosphere,89.662,1.998,67.736,-58.712,Ebert et al.,51
+2023-04-29T00:44:00Z,2023-04-29T00:44:00Z,Juno,magnetosphere,magnetosheath,89.643,2.007,67.740,-58.678,Ebert et al.,51
+2023-04-29T07:44:00Z,2023-04-29T07:44:00Z,Juno,magnetosheath,magnetosphere,89.474,2.074,67.762,-58.392,Ebert et al.,51
+2023-05-27T13:55:00Z,2023-05-27T13:55:00Z,Juno,magnetosphere,magnetosheath,80.497,2.694,55.046,-58.672,Ebert et al.,52
+2023-05-27T16:58:00Z,2023-05-27T16:58:00Z,Juno,magnetosheath,magnetosphere,80.823,2.739,55.349,-58.833,Ebert et al.,52
+2023-05-27T22:11:00Z,2023-05-27T22:11:00Z,Juno,magnetosphere,magnetosheath,81.366,2.816,55.857,-59.097,Ebert et al.,52
+2023-05-28T04:39:00Z,2023-05-28T04:39:00Z,Juno,magnetosheath,magnetosphere,82.015,2.911,56.470,-59.406,Ebert et al.,52
+2023-05-28T08:47:00Z,2023-05-28T08:47:00Z,Juno,magnetosphere,magnetosheath,82.416,2.972,56.852,-59.593,Ebert et al.,52
+2023-05-28T13:37:00Z,2023-05-28T13:37:00Z,Juno,magnetosheath,magnetosphere,82.870,3.042,57.288,-59.801,Ebert et al.,52
+2023-05-28T14:51:00Z,2023-05-28T14:51:00Z,Juno,magnetosphere,magnetosheath,82.983,3.060,57.398,-59.853,Ebert et al.,52
+2023-05-28T23:47:00Z,2023-05-28T23:47:00Z,Juno,magnetosheath,magnetosphere,83.776,3.189,58.171,-60.203,Ebert et al.,52
+2023-05-29T02:54:00Z,2023-05-29T02:54:00Z,Juno,magnetosphere,magnetosheath,84.041,3.234,58.432,-60.317,Ebert et al.,52
+2023-05-29T11:57:00Z,2023-05-29T11:57:00Z,Juno,magnetosheath,magnetosphere,84.777,3.363,59.167,-60.622,Fuller,52
+2023-05-29T23:40:00Z,2023-05-29T23:40:00Z,Juno,magnetosphere,magnetosheath,85.655,3.529,60.065,-60.963,Ebert et al.,52
+2023-05-30T07:15:00Z,2023-05-30T07:15:00Z,Juno,magnetosheath,magnetosphere,86.179,3.635,60.615,-61.151,Ebert et al.,52
+2023-05-30T08:24:00Z,2023-05-30T08:24:00Z,Juno,magnetosphere,magnetosheath,86.256,3.650,60.696,-61.177,Ebert et al.,52
+2023-05-31T01:02:00Z,2023-05-31T01:02:00Z,Juno,magnetosheath,magnetosphere,87.276,3.879,61.808,-61.497,Ebert et al.,52
+2023-05-31T06:17:00Z,2023-05-31T06:17:00Z,Juno,magnetosphere,magnetosheath,87.564,3.950,62.134,-61.573,Ebert et al.,52
+2023-05-31T10:45:00Z,2023-05-31T10:45:00Z,Juno,magnetosheath,magnetosphere,87.798,4.010,62.403,-61.629,Ebert et al.,52
+2023-05-31T18:20:00Z,2023-05-31T18:20:00Z,Juno,magnetosphere,magnetosheath,88.168,4.111,62.841,-61.706,Ebert et al.,52
+2023-06-02T08:11:00Z,2023-06-02T08:11:00Z,Juno,magnetosheath,magnetosphere,89.531,4.597,64.669,-61.746,Ebert et al.,52
+2023-06-02T10:41:00Z,2023-06-02T10:41:00Z,Juno,magnetosphere,magnetosheath,89.593,4.628,64.769,-61.729,Ebert et al.,52
+2023-06-02T11:59:00Z,2023-06-02T11:59:00Z,Juno,magnetosheath,magnetosphere,89.624,4.644,64.820,-61.719,Ebert et al.,52
+2023-06-07T10:08:00Z,2023-06-07T10:08:00Z,Juno,magnetosphere,magnetosheath,88.600,5.906,66.575,-58.162,Ebert et al.,52
+2023-06-07T12:35:00Z,2023-06-07T12:35:00Z,Juno,magnetosheath,magnetosphere,88.498,5.927,66.549,-58.033,Ebert et al.,52
+2023-06-09T18:46:00Z,2023-06-09T18:46:00Z,Juno,magnetosphere,magnetosheath,85.356,6.327,65.306,-54.596,Ebert et al.,52
+2023-06-14T02:44:00Z,2023-06-14T02:44:00Z,Juno,magnetosheath,magnetosphere,74.164,6.648,58.844,-44.648,Ebert et al.,52
+2023-07-04T03:10:00Z,2023-07-04T03:10:00Z,Juno,magnetosphere,magnetosheath,79.420,5.336,52.869,-59.025,Ebert et al.,53
+2023-07-04T10:14:00Z,2023-07-04T10:14:00Z,Juno,magnetosheath,magnetosphere,80.219,5.479,53.589,-59.441,Ebert et al.,53
+2023-07-04T16:39:00Z,2023-07-04T16:39:00Z,Juno,magnetosphere,magnetosheath,80.915,5.607,54.222,-59.798,Ebert et al.,53
+2023-07-04T19:44:00Z,2023-07-04T19:44:00Z,Juno,magnetosheath,magnetosphere,81.239,5.668,54.519,-59.961,Ebert et al.,53
+2023-07-05T00:03:00Z,2023-07-05T00:03:00Z,Juno,magnetosphere,magnetosheath,81.683,5.753,54.928,-60.182,Fuller,53
+2023-07-05T06:24:00Z,2023-07-05T06:24:00Z,Juno,magnetosheath,magnetosphere,82.313,5.876,55.513,-60.491,Ebert et al.,53
+2023-07-05T23:44:00Z,2023-07-05T23:44:00Z,Juno,magnetosphere,magnetosheath,83.902,6.207,57.021,-61.234,Ebert et al.,53
+2023-07-06T00:23:00Z,2023-07-06T00:23:00Z,Juno,magnetosheath,magnetosphere,83.958,6.219,57.075,-61.259,Ebert et al.,53
+2023-07-06T02:52:00Z,2023-07-06T02:52:00Z,Juno,magnetosphere,magnetosheath,84.169,6.266,57.280,-61.353,Ebert et al.,53
+2023-07-06T04:18:00Z,2023-07-06T04:18:00Z,Juno,magnetosheath,magnetosphere,84.289,6.292,57.397,-61.406,Ebert et al.,53
+2023-07-06T04:56:00Z,2023-07-06T04:56:00Z,Juno,magnetosphere,magnetosheath,84.342,6.304,57.448,-61.429,Ebert et al.,53
+2023-07-06T10:14:00Z,2023-07-06T10:14:00Z,Juno,magnetosheath,magnetosphere,84.773,6.401,57.871,-61.616,Ebert et al.,53
+2023-07-07T02:35:00Z,2023-07-07T02:35:00Z,Juno,magnetosphere,magnetosheath,85.995,6.696,59.098,-62.110,Ebert et al.,53
+2023-07-07T06:44:00Z,2023-07-07T06:44:00Z,Juno,magnetosheath,magnetosphere,86.280,6.769,59.392,-62.217,Ebert et al.,53
+2023-07-07T11:13:00Z,2023-07-07T11:13:00Z,Juno,magnetosphere,magnetosheath,86.576,6.847,59.701,-62.324,Ebert et al.,53
+2023-07-07T18:11:00Z,2023-07-07T18:11:00Z,Juno,magnetosheath,magnetosphere,87.013,6.968,60.165,-62.473,Ebert et al.,53
+2023-07-07T23:46:00Z,2023-07-07T23:46:00Z,Juno,magnetosphere,magnetosheath,87.342,7.063,60.522,-62.577,Ebert et al.,53
+2023-07-08T02:30:00Z,2023-07-08T02:30:00Z,Juno,magnetosheath,magnetosphere,87.497,7.109,60.692,-62.623,Ebert et al.,53
+2023-07-09T05:29:00Z,2023-07-09T05:29:00Z,Juno,magnetosphere,magnetosheath,88.797,7.549,62.208,-62.914,Ebert et al.,53
+2023-07-12T05:57:00Z,2023-07-12T05:57:00Z,Juno,magnetosheath,magnetosphere,90.302,8.577,64.843,-62.259,Ebert et al.,53
+2023-07-14T07:38:00Z,2023-07-14T07:38:00Z,Juno,magnetosphere,magnetosheath,89.690,9.133,65.443,-60.648,Ebert et al.,53
+2023-07-14T19:15:00Z,2023-07-14T19:15:00Z,Juno,magnetosheath,magnetosphere,89.353,9.243,65.438,-60.136,Ebert et al.,53
+2023-07-15T01:34:00Z,2023-07-15T01:34:00Z,Juno,magnetosphere,magnetosheath,89.139,9.300,65.412,-59.837,Ebert et al.,53
+2023-07-15T02:47:00Z,2023-07-15T02:47:00Z,Juno,magnetosheath,magnetosphere,89.095,9.311,65.405,-59.777,Ebert et al.,53
+2023-07-15T03:16:00Z,2023-07-15T03:16:00Z,Juno,magnetosphere,magnetosheath,89.077,9.315,65.402,-59.753,Ebert et al.,53
+2023-07-15T14:42:00Z,2023-07-15T14:42:00Z,Juno,magnetosheath,magnetosphere,88.622,9.411,65.305,-59.165,Ebert et al.,53
+2023-07-21T06:15:00Z,2023-07-21T06:15:00Z,Juno,magnetosphere,magnetosheath,77.306,9.827,59.621,-48.219,Ebert et al.,53
+2023-07-21T07:07:00Z,2023-07-21T07:07:00Z,Juno,magnetosheath,magnetosphere,77.195,9.825,59.554,-48.124,Ebert et al.,53
+2023-07-21T07:34:00Z,2023-07-21T07:34:00Z,Juno,magnetosphere,magnetosheath,77.137,9.823,59.519,-48.074,Ebert et al.,53
+2023-07-21T16:31:00Z,2023-07-21T16:31:00Z,Juno,magnetosheath,magnetosphere,75.955,9.792,58.804,-47.067,Ebert et al.,53
+2023-07-21T21:54:00Z,2023-07-21T21:54:00Z,Juno,magnetosphere,magnetosheath,75.214,9.768,58.351,-46.442,Ebert et al.,53
+2023-07-22T01:51:00Z,2023-07-22T01:51:00Z,Juno,magnetosheath,magnetosphere,74.657,9.749,58.007,-45.975,Fuller,53
+2023-07-22T22:39:00Z,2023-07-22T22:39:00Z,Juno,magnetosphere,magnetosheath,71.513,9.617,56.030,-43.385,Ebert et al.,53
+2023-07-23T00:49:00Z,2023-07-23T00:49:00Z,Juno,magnetosheath,solar wind,71.165,9.600,55.808,-43.102,Ebert et al.,53
+2023-07-23T03:07:00Z,2023-07-23T03:07:00Z,Juno,magnetosphere,magnetosheath,70.791,9.582,55.568,-42.799,Ebert et al.,53
+2023-07-23T10:05:00Z,2023-07-23T10:05:00Z,Juno,magnetosheath,magnetosphere,69.630,9.521,54.819,-41.864,Ebert et al.,53
+2023-08-14T00:34:00Z,2023-08-14T00:34:00Z,Juno,magnetosphere,magnetosheath,85.722,9.570,57.477,-62.873,Ebert et al.,54
+2023-08-16T03:56:00Z,2023-08-16T03:56:00Z,Juno,magnetosheath,magnetosphere,88.676,10.613,60.638,-63.826,Ebert et al.,54
+2023-08-16T06:45:00Z,2023-08-16T06:45:00Z,Juno,magnetosphere,magnetosheath,88.794,10.665,60.781,-63.846,Ebert et al.,54
+2023-08-16T09:12:00Z,2023-08-16T09:12:00Z,Juno,magnetosheath,magnetosphere,88.894,10.710,60.903,-63.861,Ebert et al.,54
+2023-08-16T13:41:00Z,2023-08-16T13:41:00Z,Juno,magnetosphere,magnetosheath,89.067,10.792,61.120,-63.881,Ebert et al.,54
+2023-08-20T14:44:00Z,2023-08-20T14:44:00Z,Juno,magnetosheath,magnetosphere,90.135,12.242,63.899,-62.381,Ebert et al.,54
+2023-08-20T20:32:00Z,2023-08-20T20:32:00Z,Juno,magnetosphere,magnetosheath,90.038,12.309,63.949,-62.176,Ebert et al.,54
+2023-08-21T01:50:00Z,2023-08-21T01:50:00Z,Juno,magnetosheath,magnetosphere,89.933,12.367,63.983,-61.977,Fuller,54
+2023-08-29T03:48:00Z,2023-08-29T03:48:00Z,Juno,magnetosphere,magnetosheath,74.802,12.727,56.819,-46.958,Ebert et al.,54
+2023-08-29T06:21:00Z,2023-08-29T06:21:00Z,Juno,magnetosheath,magnetosphere,74.437,12.703,56.598,-46.650,Ebert et al.,54
+2023-09-14T15:34:00Z,2023-09-14T15:34:00Z,Juno,magnetosphere,magnetosheath,66.114,7.387,39.516,-52.488,Ebert et al.,55
+2023-09-14T19:42:00Z,2023-09-14T19:42:00Z,Juno,magnetosheath,magnetosphere,66.881,7.546,40.110,-52.985,Ebert et al.,55
+2023-09-15T01:47:00Z,2023-09-15T01:47:00Z,Juno,magnetosphere,magnetosheath,67.981,7.776,40.965,-53.692,Ebert et al.,55
+2023-09-15T08:45:00Z,2023-09-15T08:45:00Z,Juno,magnetosheath,magnetosphere,69.197,8.034,41.917,-54.466,Ebert et al.,55
+2023-09-15T15:24:00Z,2023-09-15T15:24:00Z,Juno,magnetosphere,magnetosheath,70.316,8.277,42.800,-55.172,Ebert et al.,55
+2023-09-15T23:47:00Z,2023-09-15T23:47:00Z,Juno,magnetosheath,magnetosphere,71.672,8.578,43.878,-56.018,Ebert et al.,55
+2023-09-16T05:05:00Z,2023-09-16T05:05:00Z,Juno,magnetosphere,magnetosheath,72.498,8.765,44.540,-56.527,Ebert et al.,55
+2023-09-16T16:56:00Z,2023-09-16T16:56:00Z,Juno,magnetosheath,magnetosphere,74.261,9.175,45.966,-57.599,Ebert et al.,55
+2023-09-17T03:21:00Z,2023-09-17T03:21:00Z,Juno,magnetosphere,magnetosheath,75.719,9.525,47.160,-58.468,Ebert et al.,55
+2023-09-18T19:43:00Z,2023-09-18T19:43:00Z,Juno,magnetosheath,magnetosphere,80.609,10.799,51.297,-61.236,Ebert et al.,55
+2023-09-20T15:22:00Z,2023-09-20T15:22:00Z,Juno,magnetosphere,magnetosheath,84.659,12.031,54.956,-63.264,Ebert et al.,55
+2023-09-20T23:59:00Z,2023-09-20T23:59:00Z,Juno,magnetosheath,magnetosphere,85.317,12.256,55.584,-63.555,Fuller,55
+2023-09-21T02:21:00Z,2023-09-21T02:21:00Z,Juno,magnetosphere,magnetosheath,85.490,12.317,55.751,-63.629,Ebert et al.,55
+2023-09-21T10:55:00Z,2023-09-21T10:55:00Z,Juno,magnetosheath,magnetosphere,86.089,12.534,56.338,-63.876,Ebert et al.,55
+2023-09-21T13:16:00Z,2023-09-21T13:16:00Z,Juno,magnetosphere,magnetosheath,86.245,12.592,56.494,-63.938,Ebert et al.,55
+2023-09-22T04:57:00Z,2023-09-22T04:57:00Z,Juno,magnetosheath,magnetosphere,87.207,12.971,57.478,-64.289,Ebert et al.,55
+2023-09-22T10:45:00Z,2023-09-22T10:45:00Z,Juno,magnetosphere,magnetosheath,87.526,13.105,57.818,-64.391,Ebert et al.,55
+2023-09-22T14:56:00Z,2023-09-22T14:56:00Z,Juno,magnetosheath,magnetosphere,87.745,13.200,58.055,-64.456,Ebert et al.,55
+2023-09-27T19:30:00Z,2023-09-27T19:30:00Z,Juno,magnetosphere,magnetosheath,89.801,15.375,62.031,-63.087,Ebert et al.,55
+2023-09-28T11:07:00Z,2023-09-28T11:07:00Z,Juno,magnetosheath,magnetosphere,89.462,15.550,62.113,-62.479,Ebert et al.,55
+2023-09-29T20:31:00Z,2023-09-29T20:31:00Z,Juno,magnetosphere,magnetosheath,88.287,15.843,61.967,-60.857,Ebert et al.,55
+2023-09-30T02:45:00Z,2023-09-30T02:45:00Z,Juno,magnetosheath,magnetosphere,87.998,15.885,61.890,-60.506,Ebert et al.,55
+2023-09-30T20:22:00Z,2023-09-30T20:22:00Z,Juno,magnetosphere,magnetosheath,87.063,15.980,61.586,-59.428,Ebert et al.,55
+2023-10-03T20:15:00Z,2023-10-03T20:15:00Z,Juno,magnetosheath,magnetosphere,81.322,15.995,58.940,-53.699,Ebert et al.,55
+2023-10-04T07:08:00Z,2023-10-04T07:08:00Z,Juno,magnetosphere,magnetosheath,80.168,15.939,58.329,-52.636,Ebert et al.,55
+2023-10-04T17:33:00Z,2023-10-04T17:33:00Z,Juno,magnetosheath,magnetosphere,78.987,15.868,57.688,-51.568,Ebert et al.,55
+2023-10-23T11:27:00Z,2023-10-23T11:27:00Z,Juno,magnetosphere,magnetosheath,69.868,10.195,41.193,-55.504,Fuller,56
+2023-10-23T15:14:00Z,2023-10-23T15:14:00Z,Juno,magnetosheath,magnetosphere,70.498,10.358,41.678,-55.907,Fuller,56
+2023-10-23T22:26:00Z,2023-10-23T22:26:00Z,Juno,magnetosphere,magnetosheath,71.663,10.663,42.580,-56.646,Fuller,56
+2023-10-24T00:21:00Z,2023-10-24T00:21:00Z,Juno,magnetosheath,magnetosphere,71.965,10.744,42.815,-56.837,Fuller,56
+2023-10-24T06:51:00Z,2023-10-24T06:51:00Z,Juno,magnetosphere,magnetosheath,72.968,11.013,43.599,-57.465,Fuller,56
+2023-10-24T10:52:00Z,2023-10-24T10:52:00Z,Juno,magnetosheath,magnetosphere,73.571,11.177,44.073,-57.838,Fuller,56
+2023-10-29T04:13:00Z,2023-10-29T04:13:00Z,Juno,magnetosphere,magnetosheath,85.790,15.114,54.418,-64.577,Ebert et al.,56
+2023-11-01T07:02:00Z,2023-11-01T07:02:00Z,Juno,magnetosheath,magnetosphere,89.493,17.006,58.403,-65.642,Ebert et al.,56
+2023-11-01T13:45:00Z,2023-11-01T13:45:00Z,Juno,magnetosphere,magnetosheath,89.672,17.148,58.659,-65.621,Ebert et al.,56
+2023-11-01T15:27:00Z,2023-11-01T15:27:00Z,Juno,magnetosheath,magnetosphere,89.713,17.184,58.721,-65.613,Ebert et al.,56
+2023-11-05T06:13:00Z,2023-11-05T06:13:00Z,Juno,magnetosphere,magnetosheath,89.749,18.583,60.475,-63.658,Ebert et al.,56
+2023-11-06T07:21:00Z,2023-11-06T07:21:00Z,Juno,magnetosheath,magnetosphere,88.994,18.831,60.456,-62.533,Ebert et al.,56
+2023-11-06T21:08:00Z,2023-11-06T21:08:00Z,Juno,magnetosphere,magnetosheath,88.432,18.936,60.342,-61.810,Ebert et al.,56
+2023-11-07T05:41:00Z,2023-11-07T05:41:00Z,Juno,magnetosheath,magnetosphere,88.030,18.989,60.235,-61.322,Ebert et al.,56
+2023-11-07T09:51:00Z,2023-11-07T09:51:00Z,Juno,magnetosphere,magnetosheath,87.819,19.012,60.172,-61.074,Ebert et al.,56
+2023-11-07T15:19:00Z,2023-11-07T15:19:00Z,Juno,magnetosheath,magnetosphere,87.527,19.038,60.078,-60.738,Ebert et al.,56
+2023-11-07T16:04:00Z,2023-11-07T16:04:00Z,Juno,magnetosphere,magnetosheath,87.485,19.041,60.064,-60.691,Ebert et al.,56
+2023-11-07T23:21:00Z,2023-11-07T23:21:00Z,Juno,magnetosheath,magnetosphere,87.066,19.070,59.919,-60.222,Ebert et al.,56
+2023-11-08T02:28:00Z,2023-11-08T02:28:00Z,Juno,magnetosphere,magnetosheath,86.878,19.080,59.850,-60.014,Ebert et al.,56
+2023-11-08T20:58:00Z,2023-11-08T20:58:00Z,Juno,magnetosheath,magnetosphere,85.642,19.112,59.359,-58.700,Ebert et al.,56
+2023-11-12T03:34:00Z,2023-11-12T03:34:00Z,Juno,magnetosphere,magnetosheath,78.013,18.676,55.578,-51.462,Ebert et al.,56
+2023-11-14T02:36:00Z,2023-11-14T02:36:00Z,Juno,magnetosheath,magnetosphere,71.366,17.881,51.802,-45.716,Ebert et al.,56
+2023-11-14T02:42:00Z,2023-11-14T02:42:00Z,Juno,magnetosphere,magnetosheath,71.350,17.879,51.792,-45.703,Ebert et al.,56
+2023-11-14T11:42:00Z,2023-11-14T11:42:00Z,Juno,magnetosheath,magnetosphere,69.872,17.671,50.917,-44.466,Ebert et al.,56
+2023-12-07T18:43:00Z,2023-12-07T18:43:00Z,Juno,magnetosphere,magnetosheath,87.970,18.699,54.759,-66.262,Ebert et al.,57
+2023-12-11T12:47:00Z,2023-12-11T12:47:00Z,Juno,magnetosheath,magnetosphere,90.165,20.748,57.945,-65.891,Ebert et al.,57
+2023-12-14T18:45:00Z,2023-12-14T18:45:00Z,Juno,magnetosphere,magnetosheath,88.496,21.708,58.344,-62.899,Fuller,57
+2023-12-17T18:06:00Z,2023-12-17T18:06:00Z,Juno,magnetosheath,magnetosphere,83.971,21.828,56.687,-57.976,Ebert et al.,57
+2023-12-17T19:53:00Z,2023-12-17T19:53:00Z,Juno,magnetosphere,magnetosheath,83.819,21.821,56.619,-57.825,Ebert et al.,57
+2023-12-17T22:32:00Z,2023-12-17T22:32:00Z,Juno,magnetosheath,magnetosphere,83.589,21.809,56.515,-57.598,Ebert et al.,57
+2024-01-11T19:58:00Z,2024-01-11T19:58:00Z,Juno,magnetosphere,magnetosheath,80.855,18.392,48.228,-62.236,Fuller,58
+2024-01-11T22:09:00Z,2024-01-11T22:09:00Z,Juno,magnetosheath,magnetosphere,81.028,18.475,48.380,-62.319,Fuller,58
+2024-01-14T16:25:00Z,2024-01-14T16:25:00Z,Juno,magnetosphere,magnetosheath,84.818,20.664,52.076,-63.680,Fuller,58
+2024-01-14T17:20:00Z,2024-01-14T17:20:00Z,Juno,magnetosheath,magnetosphere,84.851,20.690,52.115,-63.684,Fuller,58
+2024-01-14T20:30:00Z,2024-01-14T20:30:00Z,Juno,magnetosphere,magnetosheath,84.962,20.778,52.248,-63.694,Fuller,58
+2024-01-15T04:56:00Z,2024-01-15T04:56:00Z,Juno,magnetosheath,magnetosphere,85.227,21.005,52.581,-63.699,Fuller,58
+2024-01-15T08:20:00Z,2024-01-15T08:20:00Z,Juno,magnetosphere,magnetosheath,85.322,21.094,52.708,-63.692,Fuller,58
+2024-01-17T15:01:00Z,2024-01-17T15:01:00Z,Juno,magnetosheath,magnetosphere,85.892,22.282,54.134,-62.852,Fuller,58
+2024-01-17T17:02:00Z,2024-01-17T17:02:00Z,Juno,magnetosphere,magnetosheath,85.878,22.317,54.164,-62.796,Fuller,58
+2024-01-18T19:09:00Z,2024-01-18T19:09:00Z,Juno,magnetosheath,magnetosphere,85.491,22.715,54.418,-61.898,Fuller,58
+2024-01-19T11:00:00Z,2024-01-19T11:00:00Z,Juno,magnetosphere,magnetosheath,85.056,22.092,54.441,-61.205,Fuller,58
+2024-01-19T20:27:00Z,2024-01-19T20:27:00Z,Juno,magnetosheath,magnetosphere,84.724,22.994,54.408,-60.739,Fuller,58
+2024-01-19T22:35:00Z,2024-01-19T22:35:00Z,Juno,magnetosphere,magnetosheath,84.642,23.013,54.395,-60.628,Fuller,58
+2024-01-20T04:02:00Z,2024-01-20T04:02:00Z,Juno,magnetosheath,magnetosphere,84.419,23.057,54.355,-60.336,Fuller,58
+2024-01-20T08:25:00Z,2024-01-20T08:25:00Z,Juno,magnetosphere,magnetosheath,84.226,23.089,54.314,-60.091,Fuller,58
+2024-01-20T15:00:00Z,2024-01-20T15:00:00Z,Juno,magnetosheath,magnetosphere,83.915,23.130,54.238,-59.706,Fuller,58
+2024-01-20T20:30:00Z,2024-01-20T20:30:00Z,Juno,magnetosphere,magnetosheath,83.634,23.159,54.161,-59.370,Fuller,58
+2024-01-20T23:10:00Z,2024-01-20T23:10:00Z,Juno,magnetosheath,magnetosphere,83.490,23.171,54.119,-59.202,Fuller,58
+2024-02-11T07:56:00Z,2024-02-11T07:56:00Z,Juno,magnetosphere,magnetosheath,65.226,13.742,35.104,-53.229,Fuller,59
+2024-02-11T12:30:00Z,2024-02-11T12:30:00Z,Juno,magnetosheath,magnetosphere,65.964,14.014,35.635,-53.712,Fuller,59
+2024-02-17T07:30:00Z,2024-02-17T07:30:00Z,Juno,magnetosphere,magnetosheath,79.850,20.436,46.834,-61.360,Fuller,59
+2024-02-18T22:17:00Z,2024-02-18T22:17:00Z,Juno,magnetosheath,magnetosphere,81.191,21.621,48.443,-61.464,Fuller,59
+2024-02-19T03:50:00Z,2024-02-19T03:50:00Z,Juno,magnetosphere,magnetosheath,81.300,21.768,48.621,-61.416,Fuller,59
+2024-02-19T07:30:00Z,2024-02-19T07:30:00Z,Juno,magnetosheath,magnetosphere,81.362,21.861,48.732,-61.375,Fuller,59
+2024-02-19T11:02:00Z,2024-02-19T11:02:00Z,Juno,magnetosphere,magnetosheath,81.412,21.950,48.834,-61.330,Fuller,59
+2024-02-21T18:59:00Z,2024-02-21T18:59:00Z,Juno,magnetosheath,magnetosphere,81.109,23.400,49.758,-59.766,Fuller,59
+2024-02-22T19:27:00Z,2024-02-22T19:27:00Z,Juno,magnetosphere,magnetosheath,80.323,23.330,49.750,-58.586,Fuller,59
+2024-02-25T13:23:00Z,2024-02-25T13:23:00Z,Juno,magnetosheath,magnetosphere,76.140,23.487,48.409,-53.872,Fuller,59
+2024-02-25T14:28:00Z,2024-02-25T14:28:00Z,Juno,magnetosphere,magnetosheath,76.045,23.481,48.370,-53.775,Fuller,59
+2024-02-26T07:51:00Z,2024-02-26T07:51:00Z,Juno,magnetosheath,magnetosphere,74.397,23.350,47.664,-52.133,Fuller,59
+2024-02-26T13:01:00Z,2024-02-26T13:01:00Z,Juno,magnetosphere,magnetosheath,73.862,23.295,47.424,-51.612,Fuller,59
+2024-02-26T23:30:00Z,2024-02-26T23:30:00Z,Juno,magnetosheath,magnetosphere,72.709,23.163,46.895,-50.508,Fuller,59
+2024-02-27T00:06:00Z,2024-02-27T00:06:00Z,Juno,magnetosphere,magnetosheath,72.641,23.154,46.862,-50.443,Fuller,59
+2024-02-27T01:31:00Z,2024-02-27T01:31:00Z,Juno,magnetosheath,magnetosphere,72.477,23.134,46.786,-50.288,Fuller,59
+2024-02-27T03:28:00Z,2024-02-27T03:28:00Z,Juno,magnetosphere,magnetosheath,72.250,23.104,46.678,-50.073,Fuller,59
+2024-02-27T06:36:00Z,2024-02-27T06:36:00Z,Juno,magnetosheath,magnetosphere,71.877,23.055,46.501,-49.723,Fuller,59
+2024-02-27T07:47:00Z,2024-02-27T07:47:00Z,Juno,magnetosphere,magnetosheath,71.734,23.036,46.433,-49.589,Fuller,59
+2024-02-27T14:30:00Z,2024-02-27T14:30:00Z,Juno,magnetosheath,magnetosphere,70.901,22.919,46.030,-48.814,Fuller,59
+2024-02-27T18:34:00Z,2024-02-27T18:34:00Z,Juno,magnetosphere,magnetosheath,70.377,22.842,45.773,-48.332,Fuller,59
+2024-02-28T02:15:00Z,2024-02-28T02:15:00Z,Juno,magnetosheath,magnetosphere,69.348,22.683,45.262,-47.391,Fuller,59
+2024-02-29T00:15:00Z,2024-02-29T00:15:00Z,Juno,magnetosphere,magnetosheath,66.098,22.121,43.596,-44.486,Fuller,59
+2024-02-29T11:09:00Z,2024-02-29T11:09:00Z,Juno,magnetosheath,magnetosphere,64.312,21.780,42.651,-42.925,Fuller,59
+2024-02-29T12:04:00Z,2024-02-29T12:04:00Z,Juno,magnetosphere,magnetosheath,64.156,21.749,42.567,-42.790,Fuller,59
+2024-02-29T18:15:00Z,2024-02-29T18:15:00Z,Juno,magnetosheath,magnetosphere,63.081,21.534,41.990,-41.861,Fuller,59
+2024-03-16T07:05:00Z,2024-03-16T07:05:00Z,Juno,magnetosphere,magnetosheath,69.592,16.610,36.900,-56.617,Fuller,60
+2024-03-16T09:58:00Z,2024-03-16T09:58:00Z,Juno,magnetosheath,magnetosphere,69.979,16.776,37.180,-56.862,Fuller,60
+2024-03-18T15:45:00Z,2024-03-18T15:45:00Z,Juno,magnetosphere,magnetosheath,75.915,19.565,41.675,-60.361,Fuller,60
+2024-03-19T09:35:00Z,2024-03-19T09:35:00Z,Juno,magnetosheath,magnetosphere,77.381,20.365,42.881,-61.109,Fuller,60
+2024-03-27T19:22:00Z,2024-03-27T19:22:00Z,Juno,magnetosphere,magnetosheath,78.726,25.150,47.520,-57.507,Fuller,60
+2024-03-31T16:32:00Z,2024-03-31T16:32:00Z,Juno,magnetosheath,magnetosphere,69.718,24.285,43.757,-48.540,Fuller,60
+2024-04-22T18:21:00Z,2024-04-22T18:21:00Z,Juno,magnetosphere,magnetosheath,79.903,23.249,43.223,-63.054,Fuller,61
+2024-04-25T06:18:00Z,2024-04-25T06:18:00Z,Juno,magnetosheath,magnetosphere,81.571,25.154,45.288,-63.008,Fuller,61
+2024-04-25T07:16:00Z,2024-04-25T07:16:00Z,Juno,magnetosphere,magnetosheath,81.578,25.178,45.310,-62.992,Fuller,61
+2024-04-27T16:02:00Z,2024-04-27T16:02:00Z,Juno,magnetosheath,magnetosphere,80.923,26.286,45.980,-61.184,Fuller,61
+2024-04-29T00:18:00Z,2024-04-29T00:18:00Z,Juno,magnetosphere,magnetosheath,79.593,26.601,45.802,-59.411,Fuller,61
+2024-04-29T06:10:00Z,2024-04-29T06:10:00Z,Juno,magnetosheath,magnetosphere,79.275,26.632,45.724,-59.029,Fuller,61
+2024-04-29T20:20:00Z,2024-04-29T20:20:00Z,Juno,magnetosphere,magnetosheath,78.406,26.673,45.479,-58.033,Fuller,61
+2024-05-01T06:11:00Z,2024-05-01T06:11:00Z,Juno,magnetosheath,magnetosphere,75.745,26.560,44.543,-55.207,Fuller,61
+2024-05-24T09:30:00Z,2024-05-24T09:30:00Z,Juno,magnetosphere,magnetosheath,78.198,23.258,40.022,-63.026,Fuller,62
+2024-05-26T16:58:00Z,2024-05-26T16:58:00Z,Juno,magnetosheath,magnetosphere,80.824,25.442,42.439,-63.908,Fuller,62
+2024-05-28T17:39:00Z,2024-05-28T17:39:00Z,Juno,magnetosphere,magnetosheath,81.421,26.824,43.632,-63.294,Fuller,62
+2024-06-03T18:33:00Z,2024-06-03T18:33:00Z,Juno,magnetosheath,magnetosphere,73.668,27.623,41.852,-53.966,Fuller,62
+2024-07-29T09:30:00Z,2024-07-29T09:30:00Z,Juno,magnetosphere,magnetosheath,79.018,25.806,37.071,-64.836,Fuller,64
+2024-07-31T06:59:00Z,2024-07-31T06:59:00Z,Juno,magnetosheath,magnetosphere,80.921,27.665,38.746,-65.434,Fuller,64
+2024-07-31T12:14:00Z,2024-07-31T12:14:00Z,Juno,magnetosphere,magnetosheath,81.051,27.849,38.896,-65.428,Fuller,64
+2024-07-31T15:15:00Z,2024-07-31T15:15:00Z,Juno,magnetosheath,magnetosphere,81.117,27.951,38.977,-65.418,Fuller,64
+2024-08-01T03:20:00Z,2024-08-01T03:20:00Z,Juno,magnetosphere,magnetosheath,81.321,28.342,39.273,-65.326,Fuller,64
+2024-08-01T07:12:00Z,2024-08-01T07:12:00Z,Juno,magnetosheath,magnetosphere,81.366,28.460,39.357,-65.280,Fuller,64
+2024-08-01T15:50:00Z,2024-08-01T15:50:00Z,Juno,magnetosphere,magnetosheath,81.430,28.710,39.527,-65.147,Fuller,64
+2024-08-01T18:59:00Z,2024-08-01T18:59:00Z,Juno,magnetosheath,magnetosphere,81.441,28.797,39.584,-65.089,Fuller,64
+2024-08-02T11:03:00Z,2024-08-02T11:03:00Z,Juno,magnetosphere,magnetosheath,81.397,29.204,39.819,-64.707,Fuller,64
+2024-08-02T18:59:00Z,2024-08-02T18:59:00Z,Juno,magnetosheath,magnetosphere,81.311,29.382,39.902,-64.467,Fuller,64
+2024-08-02T21:52:00Z,2024-08-02T21:52:00Z,Juno,magnetosphere,magnetosheath,81.270,29.443,39.928,-64.372,Fuller,64
+2024-08-06T10:30:00Z,2024-08-06T10:30:00Z,Juno,magnetosheath,magnetosphere,77.546,30.267,39.378,-59.554,Fuller,64
+2024-08-06T13:40:00Z,2024-08-06T13:40:00Z,Juno,magnetosphere,magnetosheath,77.310,30.260,39.307,-59.296,Fuller,64
+2024-08-06T22:35:00Z,2024-08-06T22:35:00Z,Juno,magnetosheath,magnetosphere,76.604,30.224,39.087,-58.539,Fuller,64
+2024-08-07T02:22:00Z,2024-08-07T02:22:00Z,Juno,magnetosphere,magnetosheath,76.287,30.202,38.985,-58.204,Fuller,64
+2024-08-10T03:54:00Z,2024-08-10T03:54:00Z,Juno,magnetosheath,magnetosphere,67.842,28.796,35.791,-49.923,Fuller,64
+2024-08-11T04:01:00Z,2024-08-11T04:01:00Z,Juno,magnetosphere,magnetosheath,64.017,27.872,34.179,-46.401,Fuller,64
+2024-08-11T09:24:00Z,2024-08-11T09:24:00Z,Juno,magnetosheath,magnetosphere,63.080,27.628,33.774,-45.554,Fuller,64
+2024-08-25T01:33:00Z,2024-08-25T01:33:00Z,Juno,magnetosphere,magnetosheath,62.602,17.152,25.408,-54.582,Fuller,65
+2024-08-25T15:00:00Z,2024-08-25T15:00:00Z,Juno,magnetosheath,magnetosphere,64.932,18.266,26.676,-56.311,Fuller,65
+2024-08-25T17:43:00Z,2024-08-25T17:43:00Z,Juno,magnetosphere,magnetosheath,65.379,18.484,26.922,-56.639,Fuller,65
+2024-08-25T21:58:00Z,2024-08-25T21:58:00Z,Juno,magnetosheath,magnetosphere,66.064,18.822,27.300,-57.140,Fuller,65
+2024-08-31T16:49:00Z,2024-08-31T16:49:00Z,Juno,magnetosphere,magnetosheath,79.955,27.305,35.859,-66.041,Fuller,65
+2024-09-02T03:01:00Z,2024-09-02T03:01:00Z,Juno,magnetosheath,magnetosphere,81.198,28.680,36.964,-66.364,Fuller,65
+2024-09-03T09:31:00Z,2024-09-03T09:31:00Z,Juno,magnetosphere,magnetosheath,81.649,29.674,37.637,-66.102,Fuller,65
+2024-09-06T14:30:00Z,2024-09-06T14:30:00Z,Juno,magnetosheath,magnetosphere,80.055,31.160,38.023,-63.183,Fuller,65
+2024-09-06T15:52:00Z,2024-09-06T15:52:00Z,Juno,magnetosphere,magnetosheath,79.991,31.172,38.012,-63.102,Fuller,65
+2024-09-09T10:57:00Z,2024-09-09T10:57:00Z,Juno,magnetosheath,magnetosphere,75.214,31.108,36.694,-57.819,Fuller,65
+2024-09-24T03:27:00Z,2024-09-24T03:27:00Z,Juno,magnetosphere,magnetosheath,47.938,11.081,16.961,-43.447,Fuller,66
+2024-09-24T06:05:00Z,2024-09-24T06:05:00Z,Juno,magnetosheath,magnetosphere,48.651,11.371,17.297,-44.027,Fuller,66
+2024-09-25T18:25:00Z,2024-09-25T18:25:00Z,Juno,magnetosphere,magnetosheath,57.323,15.102,21.490,-50.951,Fuller,66
+2024-09-25T20:50:00Z,2024-09-25T20:50:00Z,Juno,magnetosheath,magnetosphere,57.832,15.333,21.742,-51.349,Fuller,66
+2024-09-27T23:45:00Z,2024-09-27T23:45:00Z,Juno,magnetosphere,magnetosheath,66.961,19.761,26.416,-58.270,Fuller,66
+2024-10-01T20:03:00Z,2024-10-01T20:03:00Z,Juno,magnetosheath,magnetosphere,77.305,25.935,32.287,-65.276,Fuller,66
+2024-10-05T07:00:00Z,2024-10-05T07:00:00Z,Juno,magnetosphere,magnetosheath,81.151,29.674,35.183,-66.836,Fuller,66
+2024-10-08T09:21:00Z,2024-10-08T09:21:00Z,Juno,magnetosheath,magnetosphere,80.664,31.572,36.005,-64.912,Fuller,66
+2024-10-08T10:09:00Z,2024-10-08T10:09:00Z,Juno,magnetosphere,magnetosheath,80.639,31.584,36.005,-64.874,Fuller,66
+2024-10-08T17:44:00Z,2024-10-08T17:44:00Z,Juno,magnetosheath,magnetosphere,80.377,31.695,35.991,-64.503,Fuller,66
+2024-10-08T22:35:00Z,2024-10-08T22:35:00Z,Juno,magnetosphere,magnetosheath,80.190,31.757,35.973,-64.248,Fuller,66
+2024-10-09T04:33:00Z,2024-10-09T04:33:00Z,Juno,magnetosheath,magnetosphere,79.937,31.825,35.941,-63.917,Fuller,66
+2024-10-09T10:32:00Z,2024-10-09T10:32:00Z,Juno,magnetosphere,magnetosheath,79.659,31.883,35.897,-63.565,Fuller,66
+2024-10-09T15:15:00Z,2024-10-09T15:15:00Z,Juno,magnetosheath,magnetosphere,79.423,31.922,35.854,-63.273,Fuller,66
+2024-10-14T19:37:00Z,2024-10-14T19:37:00Z,Juno,magnetosphere,magnetosheath,67.159,30.332,31.903,-50.720,Fuller,66
+2024-10-14T19:51:00Z,2024-10-14T19:51:00Z,Juno,magnetosheath,magnetosphere,67.124,30.324,31.890,-50.687,Fuller,66
+2024-10-15T11:09:00Z,2024-10-15T11:09:00Z,Juno,magnetosphere,magnetosheath,64.695,29.708,30.964,-48.416,Fuller,66
+2024-10-15T16:04:00Z,2024-10-15T16:04:00Z,Juno,magnetosheath,magnetosphere,63.863,29.485,30.641,-47.647,Fuller,66
+2024-10-16T00:46:00Z,2024-10-16T00:46:00Z,Juno,magnetosphere,magnetosheath,62.328,29.061,30.039,-46.237,Fuller,66
+2024-10-16T03:05:00Z,2024-10-16T03:05:00Z,Juno,magnetosheath,magnetosphere,61.905,28.941,29.871,-45.850,Fuller,66
+2024-10-16T20:25:00Z,2024-10-16T20:25:00Z,Juno,magnetosphere,magnetosheath,58.541,27.947,28.521,-42.808,Fuller,66
+2024-10-16T21:19:00Z,2024-10-16T21:19:00Z,Juno,magnetosheath,magnetosphere,58.356,27.891,28.446,-42.643,Fuller,66
+2024-10-17T04:33:00Z,2024-10-17T04:33:00Z,Juno,magnetosphere,magnetosheath,56.834,27.417,27.824,-41.283,Fuller,66
+2024-10-17T18:48:00Z,2024-10-17T18:48:00Z,Juno,magnetosheath,magnetosphere,53.626,26.375,26.493,-38.447,Fuller,66
+2024-10-18T00:10:00Z,2024-10-18T00:10:00Z,Juno,magnetosphere,magnetosheath,52.340,25.943,25.953,-37.321,Fuller,66
+2024-10-18T05:21:00Z,2024-10-18T05:21:00Z,Juno,magnetosheath,magnetosphere,51.055,25.503,25.409,-36.202,Fuller,66
+2024-10-18T20:59:00Z,2024-10-18T20:59:00Z,Juno,magnetosphere,magnetosheath,46.900,24.027,23.626,-32.621,Fuller,66
+2024-10-19T05:33:00Z,2024-10-19T05:33:00Z,Juno,magnetosheath,magnetosphere,44.425,23.111,22.546,-30.514,Fuller,66
+2024-10-20T01:29:00Z,2024-10-20T01:29:00Z,Juno,magnetosphere,magnetosheath,38.010,20.615,19.687,-25.144,Fuller,66
+2024-10-20T01:41:00Z,2024-10-20T01:41:00Z,Juno,magnetosheath,magnetosphere,37.941,20.587,19.656,-25.086,Fuller,66
+2024-10-20T01:47:00Z,2024-10-20T01:47:00Z,Juno,magnetosphere,magnetosheath,37.906,20.573,19.640,-25.057,Fuller,66
+2024-10-20T05:22:00Z,2024-10-20T05:22:00Z,Juno,magnetosheath,magnetosphere,36.635,20.057,19.063,-24.009,Fuller,66
+2024-10-20T11:30:00Z,2024-10-20T11:30:00Z,Juno,magnetosphere,magnetosheath,34.365,19.118,18.024,-22.149,Fuller,66
+2024-10-20T12:52:00Z,2024-10-20T12:52:00Z,Juno,magnetosheath,magnetosphere,33.841,18.898,17.783,-21.723,Fuller,66
+2024-10-20T14:36:00Z,2024-10-20T14:36:00Z,Juno,magnetosphere,magnetosheath,33.167,18.613,17.471,-21.175,Fuller,66
+2024-10-20T15:05:00Z,2024-10-20T15:05:00Z,Juno,magnetosheath,magnetosphere,32.977,18.533,17.383,-21.020,Fuller,66
+2024-10-20T18:47:00Z,2024-10-20T18:47:00Z,Juno,magnetosphere,magnetosheath,31.492,17.896,16.692,-19.819,Fuller,66
+2024-10-20T19:30:00Z,2024-10-20T19:30:00Z,Juno,magnetosheath,magnetosphere,31.197,17.769,16.555,-19.582,Fuller,66
+2024-10-20T20:15:00Z,2024-10-20T20:15:00Z,Juno,magnetosphere,magnetosheath,30.887,17.635,16.410,-19.333,Fuller,66
+2024-10-20T20:25:00Z,2024-10-20T20:25:00Z,Juno,magnetosheath,magnetosphere,30.818,17.604,16.377,-19.277,Fuller,66
+2024-10-20T21:14:00Z,2024-10-20T21:14:00Z,Juno,magnetosphere,magnetosheath,30.476,17.456,16.217,-19.003,Fuller,66
+2024-10-20T22:45:00Z,2024-10-20T22:45:00Z,Juno,magnetosheath,magnetosphere,29.834,17.175,15.915,-18.488,Fuller,66
+2024-11-01T04:10:00Z,2024-11-01T04:10:00Z,Juno,magnetosphere,magnetosheath,72.014,22.911,27.576,-62.455,Fuller,67
+2024-11-01T05:33:00Z,2024-11-01T05:33:00Z,Juno,magnetosheath,magnetosphere,72.179,23.010,27.663,-62.571,Fuller,67
+2024-11-01T07:35:00Z,2024-11-01T07:35:00Z,Juno,magnetosphere,magnetosheath,72.418,23.153,27.789,-62.738,Fuller,67
+2024-11-01T09:59:00Z,2024-11-01T09:59:00Z,Juno,magnetosheath,magnetosphere,72.696,23.321,27.937,-62.932,Fuller,67
+2024-11-04T18:26:00Z,2024-11-04T18:26:00Z,Juno,magnetosphere,magnetosheath,79.434,28.084,31.830,-67.141,Fuller,67
+2024-11-07T10:20:00Z,2024-11-07T10:20:00Z,Juno,magnetosheath,magnetosphere,81.524,30.718,33.553,-67.652,Fuller,67
+2024-11-07T11:09:00Z,2024-11-07T11:09:00Z,Juno,magnetosphere,magnetosheath,81.533,30.745,33.568,-67.644,Fuller,67
+2024-11-07T13:47:00Z,2024-11-07T13:47:00Z,Juno,magnetosheath,magnetosphere,81.560,30.831,33.613,-67.613,Fuller,67
+2024-11-07T15:02:00Z,2024-11-07T15:02:00Z,Juno,magnetosphere,magnetosheath,81.571,30.871,33.634,-67.598,Fuller,67
+2024-11-07T15:25:00Z,2024-11-07T15:25:00Z,Juno,magnetosheath,magnetosphere,81.574,30.884,33.641,-67.593,Fuller,67
+2024-11-07T17:20:00Z,2024-11-07T17:20:00Z,Juno,magnetosphere,magnetosheath,81.588,30.945,33.672,-67.567,Fuller,67
+2024-11-07T23:30:00Z,2024-11-07T23:30:00Z,Juno,magnetosheath,magnetosphere,81.617,31.134,33.765,-67.468,Fuller,67
+2024-11-08T07:17:00Z,2024-11-08T07:17:00Z,Juno,magnetosphere,magnetosheath,81.618,31.359,33.866,-67.314,Fuller,67
+2024-11-08T08:45:00Z,2024-11-08T08:45:00Z,Juno,magnetosheath,magnetosphere,81.614,31.400,33.883,-67.282,Fuller,67
+2024-11-13T17:47:00Z,2024-11-13T17:47:00Z,Juno,magnetosphere,magnetosheath,75.549,32.640,32.919,-59.654,Fuller,67
+2024-11-13T23:30:00Z,2024-11-13T23:30:00Z,Juno,magnetosheath,magnetosphere,75.005,32.577,32.755,-59.090,Fuller,67
+2024-11-14T07:50:00Z,2024-11-14T07:50:00Z,Juno,magnetosphere,magnetosheath,74.167,32.464,32.496,-58.231,Fuller,67
+2024-11-18T05:10:00Z,2024-11-18T05:10:00Z,Juno,magnetosheath,magnetosphere,60.605,29.238,27.703,-45.284,Fuller,67
+2024-11-30T05:05:00Z,2024-11-30T05:05:00Z,Juno,magnetosphere,magnetosheath,57.343,15.523,19.265,-51.731,Fuller,68
+2024-11-30T15:55:00Z,2024-11-30T15:55:00Z,Juno,magnetosheath,magnetosphere,59.150,16.386,20.066,-53.175,Fuller,68
+2024-11-30T21:25:00Z,2024-11-30T21:25:00Z,Juno,magnetosphere,magnetosheath,60.640,17.112,20.733,-54.355,Fuller,68
+2024-12-01T02:55:00Z,2024-12-01T02:55:00Z,Juno,magnetosheath,magnetosphere,61.677,17.626,21.201,-55.171,Fuller,68
+2024-12-02T04:00:00Z,2024-12-02T04:00:00Z,Juno,magnetosphere,magnetosheath,65.985,19.851,23.180,-58.503,Fuller,68
+2024-12-02T09:04:00Z,2024-12-02T09:04:00Z,Juno,magnetosheath,magnetosphere,66.776,20.277,23.551,-59.104,Fuller,68
+2024-12-07T15:30:00Z,2024-12-07T15:30:00Z,Juno,magnetosphere,magnetosheath,79.426,28.614,30.082,-67.711,Fuller,68
+2024-12-08T05:20:00Z,2024-12-08T05:20:00Z,Juno,magnetosheath,magnetosphere,80.083,29.275,30.512,-68.009,Fuller,68
+2024-12-08T14:15:00Z,2024-12-08T14:15:00Z,Juno,magnetosphere,magnetosheath,80.437,29.676,30.761,-68.141,Fuller,68
+2024-12-13T06:20:00Z,2024-12-13T06:20:00Z,Juno,magnetosheath,magnetosphere,80.356,32.954,32.064,-65.902,Fuller,68
+2024-12-13T07:35:00Z,2024-12-13T07:35:00Z,Juno,magnetosphere,magnetosheath,80.308,32.971,32.060,-65.837,Fuller,68
+2024-12-13T11:15:00Z,2024-12-13T11:15:00Z,Juno,magnetosheath,magnetosphere,80.161,33.020,32.043,-65.641,Fuller,68
+2024-12-14T16:35:00Z,2024-12-14T16:35:00Z,Juno,magnetosphere,magnetosheath,78.649,33.266,31.772,-63.793,Fuller,68
+2024-12-16T20:20:00Z,2024-12-16T20:20:00Z,Juno,magnetosheath,magnetosphere,74.472,33.035,30.669,-59.281,Fuller,68
+2024-12-16T22:40:00Z,2024-12-16T22:40:00Z,Juno,magnetosphere,magnetosheath,74.236,33.003,30.599,-59.038,Fuller,68
+2024-12-17T01:47:00Z,2024-12-17T01:47:00Z,Juno,magnetosheath,magnetosphere,73.914,32.957,30.503,-58.708,Fuller,68
+2024-12-17T23:07:00Z,2024-12-17T23:07:00Z,Juno,magnetosphere,magnetosheath,71.495,32.543,29.756,-56.276,Fuller,68
+2024-12-18T02:00:00Z,2024-12-18T02:00:00Z,Juno,magnetosheath,magnetosphere,71.138,32.473,29.642,-55.924,Fuller,68
+2024-12-18T07:05:00Z,2024-12-18T07:05:00Z,Juno,magnetosphere,magnetosheath,70.493,32.342,29.435,-55.289,Fuller,68
+2024-12-18T21:00:00Z,2024-12-18T21:00:00Z,Juno,magnetosheath,magnetosphere,68.607,31.925,28.816,-53.454,Fuller,68
+2024-12-19T03:20:00Z,2024-12-19T03:20:00Z,Juno,magnetosphere,magnetosheath,67.690,31.708,28.509,-52.572,Fuller,68
+2024-12-19T11:00:00Z,2024-12-19T11:00:00Z,Juno,magnetosheath,magnetosphere,66.530,31.420,28.116,-51.463,Fuller,68
+2024-12-19T12:00:00Z,2024-12-19T12:00:00Z,Juno,magnetosphere,magnetosheath,66.374,31.380,28.063,-51.315,Fuller,68
+2024-12-20T13:20:00Z,2024-12-20T13:20:00Z,Juno,magnetosheath,magnetosphere,62.087,30.203,26.570,-47.293,Fuller,68
+2025-01-01T10:05:00Z,2025-01-01T10:05:00Z,Juno,magnetosphere,magnetosheath,54.880,14.442,17.166,-50.085,Fuller,69
+2025-01-01T13:42:00Z,2025-01-01T13:42:00Z,Juno,magnetosheath,magnetosphere,55.695,14.822,17.500,-50.754,Fuller,69
+2025-01-02T04:30:00Z,2025-01-02T04:30:00Z,Juno,magnetosphere,magnetosheath,58.844,16.326,18.803,-53.315,Fuller,69
+2025-01-04T10:35:00Z,2025-01-04T10:35:00Z,Juno,magnetosheath,magnetosphere,68.184,21.209,22.818,-60.651,Fuller,69
+2025-01-04T16:35:00Z,2025-01-04T16:35:00Z,Juno,magnetosphere,magnetosheath,69.038,21.696,23.200,-61.296,Fuller,69
+2025-01-04T22:20:00Z,2025-01-04T22:20:00Z,Juno,magnetosheath,magnetosphere,69.825,22.152,23.555,-61.886,Fuller,69
+2025-01-05T02:33:00Z,2025-01-05T02:33:00Z,Juno,magnetosphere,magnetosheath,70.383,22.481,23.808,-62.302,Fuller,69
+2025-01-05T07:15:00Z,2025-01-05T07:15:00Z,Juno,magnetosheath,magnetosphere,70.986,22.841,24.084,-62.748,Fuller,69
+2025-01-12T02:05:00Z,2025-01-12T02:05:00Z,Juno,magnetosphere,magnetosheath,81.493,31.728,29.805,-68.891,Fuller,69
+2025-01-12T06:00:00Z,2025-01-12T06:00:00Z,Juno,magnetosheath,magnetosphere,81.519,31.858,29.858,-68.840,Fuller,69
+2025-01-12T07:10:00Z,2025-01-12T07:10:00Z,Juno,magnetosphere,magnetosheath,81.525,31.895,29.873,-68.823,Fuller,69
+2025-01-12T09:55:00Z,2025-01-12T09:55:00Z,Juno,magnetosheath,magnetosphere,81.535,31.983,29.906,-68.780,Fuller,69
+2025-01-12T10:40:00Z,2025-01-12T10:40:00Z,Juno,magnetosphere,magnetosheath,81.537,32.007,29.915,-68.767,Fuller,69
+2025-01-12T19:30:00Z,2025-01-12T19:30:00Z,Juno,magnetosheath,magnetosphere,81.532,32.274,30.009,-68.596,Fuller,69
+2025-01-12T23:13:00Z,2025-01-12T23:13:00Z,Juno,magnetosphere,magnetosheath,81.515,32.380,30.043,-68.510,Fuller,69
+2025-01-13T12:50:00Z,2025-01-13T12:50:00Z,Juno,magnetosheath,magnetosphere,81.373,32.737,30.136,-68.130,Fuller,69
+2025-01-13T21:00:00Z,2025-01-13T21:00:00Z,Juno,magnetosphere,magnetosheath,81.229,32.927,30.170,-67.851,Fuller,69
+2025-01-18T23:10:00Z,2025-01-18T23:10:00Z,Juno,magnetosheath,magnetosphere,73.567,33.374,28.525,-59.030,Fuller,69
+2025-01-19T04:28:00Z,2025-01-19T04:28:00Z,Juno,magnetosphere,magnetosheath,72.984,33.280,28.356,-58.438,Fuller,69
+2025-01-19T06:45:00Z,2025-01-19T06:45:00Z,Juno,magnetosheath,magnetosphere,72.725,33.236,28.280,-58.177,Fuller,69
+2025-02-10T08:45:00Z,2025-02-10T08:45:00Z,Juno,magnetosphere,magnetosheath,78.484,28.248,26.070,-68.426,Fuller,70
+2025-02-14T02:00:00Z,2025-02-14T02:00:00Z,Juno,magnetosheath,magnetosphere,81.481,32.193,28.010,-69.413,Fuller,70
+2025-02-14T04:45:00Z,2025-02-14T04:45:00Z,Juno,magnetosphere,magnetosheath,81.489,32.282,28.039,-69.369,Fuller,70
+2025-02-16T22:10:00Z,2025-02-16T22:10:00Z,Juno,magnetosheath,magnetosphere,80.190,33.775,28.205,-67.038,Fuller,70
+2025-02-18T04:05:00Z,2025-02-18T04:05:00Z,Juno,magnetosphere,magnetosheath,78.632,34.046,27.931,-65.144,Fuller,70
+2025-02-19T16:43:00Z,2025-02-19T16:43:00Z,Juno,magnetosheath,magnetosphere,75.855,33.986,27.280,-62.087,Fuller,70
+2025-02-19T20:00:00Z,2025-02-19T20:00:00Z,Juno,magnetosphere,magnetosheath,75.557,33.959,27.203,-61.771,Fuller,70
+2025-02-23T12:30:00Z,2025-02-23T12:30:00Z,Juno,magnetosheath,magnetosphere,64.137,31.583,23.883,-50.455,Fuller,70
+2025-02-24T04:25:00Z,2025-02-24T04:25:00Z,Juno,magnetosphere,magnetosheath,61.287,30.757,22.987,-47.767,Fuller,70
+2025-02-24T07:10:00Z,2025-02-24T07:10:00Z,Juno,magnetosheath,magnetosphere,60.766,30.599,22.821,-47.280,Fuller,70
+2025-02-24T12:05:00Z,2025-02-24T12:05:00Z,Juno,magnetosphere,magnetosheath,59.811,30.306,22.516,-46.390,Fuller,70
+2025-02-24T16:01:00Z,2025-02-24T16:01:00Z,Juno,magnetosheath,magnetosphere,59.027,30.060,22.264,-45.661,Fuller,70
+2025-02-25T00:00:00Z,2025-02-25T00:00:00Z,Juno,magnetosphere,magnetosheath,57.375,29.528,21.730,-44.134,Fuller,70
+2025-02-25T01:10:00Z,2025-02-25T01:10:00Z,Juno,magnetosheath,magnetosphere,57.127,29.447,21.649,-43.905,Fuller,70
+2025-03-08T13:56:00Z,2025-03-08T13:56:00Z,Juno,magnetosphere,magnetosheath,58.583,16.189,16.562,-53.810,Fuller,71
+2025-03-10T19:40:00Z,2025-03-10T19:40:00Z,Juno,magnetosheath,magnetosphere,67.943,21.172,20.057,-61.366,Fuller,71
+2025-03-10T23:20:00Z,2025-03-10T23:20:00Z,Juno,magnetosphere,magnetosheath,68.474,21.479,20.263,-61.780,Fuller,71
+2025-03-11T01:05:00Z,2025-03-11T01:05:00Z,Juno,magnetosheath,magnetosphere,68.723,21.624,20.359,-61.974,Fuller,71
+2025-03-11T09:35:00Z,2025-03-11T09:35:00Z,Juno,magnetosphere,magnetosheath,69.893,22.317,20.815,-62.878,Fuller,71
+2025-03-11T20:55:00Z,2025-03-11T20:55:00Z,Juno,magnetosheath,magnetosphere,71.351,23.209,21.392,-63.990,Fuller,71
+2025-03-13T07:02:00Z,2025-03-13T07:02:00Z,Juno,magnetosphere,magnetosheath,75.092,25.676,22.919,-66.740,Fuller,71
+2025-03-13T08:35:00Z,2025-03-13T08:35:00Z,Juno,magnetosheath,magnetosphere,75.240,25.781,22.981,-66.845,Fuller,71
+2025-03-13T10:00:00Z,2025-03-13T10:00:00Z,Juno,magnetosphere,magnetosheath,75.373,25.876,23.038,-66.939,Fuller,71
+2025-03-13T10:50:00Z,2025-03-13T10:50:00Z,Juno,magnetosheath,magnetosphere,75.451,25.931,23.071,-66.994,Fuller,71
+2025-03-14T17:05:00Z,2025-03-14T17:05:00Z,Juno,magnetosphere,magnetosheath,77.921,27.827,24.148,-68.659,Fuller,71
+2025-03-14T21:03:00Z,2025-03-14T21:03:00Z,Juno,magnetosheath,magnetosphere,78.195,28.058,24.273,-68.833,Fuller,71
+2025-03-15T11:45:00Z,2025-03-15T11:45:00Z,Juno,magnetosphere,magnetosheath,79.112,28.878,24.705,-69.387,Fuller,71
+2025-03-19T20:07:00Z,2025-03-19T20:07:00Z,Juno,magnetosheath,magnetosphere,81.401,33.085,26.363,-69.545,Fuller,71
+2025-03-19T23:12:00Z,2025-03-19T23:12:00Z,Juno,magnetosphere,magnetosheath,81.358,33.164,26.375,-69.453,Fuller,71
+2025-03-21T21:50:00Z,2025-03-21T21:50:00Z,Juno,magnetosheath,magnetosphere,79.940,34.042,26.294,-67.381,Fuller,71
+2025-03-22T05:25:00Z,2025-03-22T05:25:00Z,Juno,magnetosphere,magnetosheath,79.570,34.125,26.233,-66.923,Fuller,71
+2025-03-22T07:27:00Z,2025-03-22T07:27:00Z,Juno,magnetosheath,magnetosphere,79.464,34.144,26.215,-66.794,Fuller,71
+2025-03-27T02:20:00Z,2025-03-27T02:20:00Z,Juno,magnetosphere,magnetosheath,68.466,32.929,23.455,-55.255,Fuller,71
+2025-03-27T09:50:00Z,2025-03-27T09:50:00Z,Juno,magnetosheath,magnetosphere,67.366,32.665,23.143,-54.181,Fuller,71
+2025-03-29T07:15:00Z,2025-03-29T07:15:00Z,Juno,magnetosphere,magnetosheath,59.476,30.437,20.823,-46.662,Fuller,71
+2025-03-29T08:25:00Z,2025-03-29T08:25:00Z,Juno,magnetosheath,magnetosphere,59.242,30.364,20.753,-46.444,Fuller,71
+2025-03-29T16:10:00Z,2025-03-29T16:10:00Z,Juno,magnetosphere,magnetosheath,57.649,29.853,20.269,-44.959,Fuller,71
+2025-03-29T17:07:00Z,2025-03-29T17:07:00Z,Juno,magnetosheath,magnetosphere,57.448,29.788,20.208,-44.773,Fuller,71
+2025-04-16T01:40:00Z,2025-04-16T01:40:00Z,Juno,magnetosphere,magnetosheath,77.271,27.283,22.290,-68.772,Fuller,72
+2025-04-16T03:15:00Z,2025-04-16T03:15:00Z,Juno,magnetosheath,magnetosphere,77.392,27.380,22.339,-68.853,Fuller,72
+2025-04-16T11:15:00Z,2025-04-16T11:15:00Z,Juno,magnetosphere,magnetosheath,77.975,27.862,22.580,-69.239,Fuller,72
+2025-04-16T11:30:00Z,2025-04-16T11:30:00Z,Juno,magnetosheath,magnetosphere,77.993,27.876,22.587,-69.250,Fuller,72
+2025-04-16T12:50:00Z,2025-04-16T12:50:00Z,Juno,magnetosphere,magnetosheath,78.085,27.955,22.626,-69.310,Fuller,72
+2025-04-16T14:15:00Z,2025-04-16T14:15:00Z,Juno,magnetosheath,magnetosphere,78.182,28.038,22.666,-69.373,Fuller,72
+2025-04-16T16:35:00Z,2025-04-16T16:35:00Z,Juno,magnetosphere,magnetosheath,78.339,28.174,22.732,-69.473,Fuller,72
+2025-04-17T00:10:00Z,2025-04-17T00:10:00Z,Juno,magnetosheath,magnetosphere,78.820,28.605,22.939,-69.773,Fuller,72
+2025-04-17T04:35:00Z,2025-04-17T04:35:00Z,Juno,magnetosphere,magnetosheath,79.082,28.849,23.053,-69.931,Fuller,72
+2025-04-17T08:05:00Z,2025-04-17T08:05:00Z,Juno,magnetosheath,magnetosphere,79.280,29.038,23.141,-70.047,Fuller,72
+2025-04-17T14:20:00Z,2025-04-17T14:20:00Z,Juno,magnetosphere,magnetosheath,79.612,29.369,23.291,-70.236,Fuller,72
+2025-04-17T19:30:00Z,2025-04-17T19:30:00Z,Juno,magnetosheath,magnetosphere,79.866,29.635,23.409,-70.373,Fuller,72
+2025-04-17T23:25:00Z,2025-04-17T23:25:00Z,Juno,magnetosphere,magnetosheath,80.046,29.831,23.494,-70.466,Fuller,72
+2025-04-18T05:00:00Z,2025-04-18T05:00:00Z,Juno,magnetosheath,magnetosphere,80.284,30.105,23.610,-70.582,Fuller,72
+2025-04-18T09:00:00Z,2025-04-18T09:00:00Z,Juno,magnetosphere,magnetosheath,80.442,30.296,23.688,-70.654,Fuller,72
+2025-04-18T15:30:00Z,2025-04-18T15:30:00Z,Juno,magnetosheath,magnetosphere,80.676,30.598,23.809,-70.750,Fuller,72
+2025-04-18T19:50:00Z,2025-04-18T19:50:00Z,Juno,magnetosphere,magnetosheath,80.816,30.793,23.885,-70.799,Fuller,72
+2025-04-19T02:00:00Z,2025-04-19T02:00:00Z,Juno,magnetosheath,magnetosphere,80.993,31.063,23.986,-70.850,Fuller,72
+2025-04-19T06:00:00Z,2025-04-19T06:00:00Z,Juno,magnetosphere,magnetosheath,81.095,31.232,24.048,-70.871,Fuller,72
+2025-04-19T22:50:00Z,2025-04-19T22:50:00Z,Juno,magnetosheath,magnetosphere,81.405,31.898,24.269,-70.854,Fuller,72
+2025-04-20T04:45:00Z,2025-04-20T04:45:00Z,Juno,magnetosphere,magnetosheath,81.469,32.115,24.333,-70.808,Fuller,72
+2025-04-20T06:20:00Z,2025-04-20T06:20:00Z,Juno,magnetosheath,magnetosphere,81.482,32.172,24.348,-70.792,Fuller,72
+2025-04-20T14:30:00Z,2025-04-20T14:30:00Z,Juno,magnetosphere,magnetosheath,81.525,32.452,24.422,-70.687,Fuller,72
+2025-04-21T00:45:00Z,2025-04-21T00:45:00Z,Juno,magnetosheath,magnetosphere,81.515,32.778,24.494,-70.501,Fuller,72
+2025-04-21T09:20:00Z,2025-04-21T09:20:00Z,Juno,magnetosphere,magnetosheath,81.454,33.028,24.538,-70.298,Fuller,72
+2025-04-21T11:30:00Z,2025-04-21T11:30:00Z,Juno,magnetosheath,magnetosphere,81.431,33.088,24.547,-70.240,Fuller,72
+2025-04-21T19:45:00Z,2025-04-21T19:45:00Z,Juno,magnetosphere,magnetosheath,81.315,33.304,24.570,-69.994,Fuller,72
+2025-04-26T11:40:00Z,2025-04-26T11:40:00Z,Juno,magnetosheath,magnetosphere,75.134,34.245,23.445,-62.631,Fuller,72
+2025-04-26T16:05:00Z,2025-04-26T16:05:00Z,Juno,magnetosphere,magnetosheath,74.703,34.197,23.341,-62.180,Fuller,72
+2025-04-29T09:00:00Z,2025-04-29T09:00:00Z,Juno,magnetosheath,magnetosphere,66.502,32.591,21.215,-53.947,Fuller,72
+2025-04-29T12:00:00Z,2025-04-29T12:00:00Z,Juno,magnetosphere,magnetosheath,66.031,32.471,21.087,-53.489,Fuller,72
+2025-04-29T16:05:00Z,2025-04-29T16:05:00Z,Juno,magnetosheath,magnetosphere,65.375,32.300,20.909,-52.853,Fuller,72
+2025-04-29T18:25:00Z,2025-04-29T18:25:00Z,Juno,magnetosphere,magnetosheath,64.992,32.198,20.804,-52.483,Fuller,72
+2025-04-30T11:30:00Z,2025-04-30T11:30:00Z,Juno,magnetosheath,magnetosphere,62.015,31.362,19.982,-49.629,Fuller,72
+2025-04-30T17:15:00Z,2025-04-30T17:15:00Z,Juno,magnetosphere,magnetosheath,60.941,31.043,19.681,-48.609,Fuller,72
+2025-05-01T10:45:00Z,2025-05-01T10:45:00Z,Juno,magnetosheath,magnetosphere,57.426,29.939,18.686,-45.301,Fuller,72
+2025-06-14T22:15:00Z,2025-06-14T22:15:00Z,Juno,magnetosphere,magnetosheath,57.498,15.150,13.347,-53.498,Fuller,74
+2025-06-15T04:55:00Z,2025-06-15T04:55:00Z,Juno,magnetosheath,magnetosphere,60.670,16.745,14.261,-56.543,Fuller,74
+2025-06-15T05:57:00Z,2025-06-15T05:57:00Z,Juno,magnetosphere,magnetosheath,60.868,16.847,14.319,-56.710,Fuller,74
+2025-06-20T05:00:00Z,2025-06-20T05:00:00Z,Juno,magnetosheath,magnetosphere,76.644,26.455,19.111,-69.348,Fuller,74
+2025-06-20T09:58:00Z,2025-06-20T09:58:00Z,Juno,magnetosphere,magnetosheath,77.045,26.772,19.244,-69.634,Fuller,74
+2025-06-20T15:02:00Z,2025-06-20T15:02:00Z,Juno,magnetosheath,magnetosphere,77.435,27.088,19.374,-69.908,Fuller,74
+2025-06-21T06:30:00Z,2025-06-21T06:30:00Z,Juno,magnetosphere,magnetosheath,78.511,28.012,19.740,-70.637,Fuller,74
+2025-06-21T09:25:00Z,2025-06-21T09:25:00Z,Juno,magnetosheath,magnetosphere,78.695,28.179,19.804,-70.757,Fuller,74
+2025-06-21T13:27:00Z,2025-06-21T13:27:00Z,Juno,magnetosphere,magnetosheath,78.939,28.407,19.890,-70.914,Fuller,74
+2025-06-25T20:30:00Z,2025-06-25T20:30:00Z,Juno,magnetosheath,magnetosphere,81.421,30.071,23.893,-71.793,Fuller,74
+2025-06-26T09:25:00Z,2025-06-26T09:25:00Z,Juno,magnetosphere,magnetosheath,81.234,33.154,21.082,-71.101,Fuller,74
+2025-06-26T17:05:00Z,2025-06-26T17:05:00Z,Juno,magnetosheath,magnetosphere,81.071,33.342,21.076,-70.828,Fuller,74
+2025-06-26T22:00:00Z,2025-06-26T22:00:00Z,Juno,magnetosphere,magnetosheath,80.946,33.454,21.067,-70.635,Fuller,74
+2025-06-27T00:48:00Z,2025-06-27T00:48:00Z,Juno,magnetosheath,magnetosphere,80.867,33.514,21.060,-70.518,Fuller,74
+2025-06-27T10:00:00Z,2025-06-27T10:00:00Z,Juno,magnetosphere,magnetosheath,80.572,33.697,21.026,-70.102,Fuller,74
+2025-06-27T11:30:00Z,2025-06-27T11:30:00Z,Juno,magnetosheath,magnetosphere,80.518,33.724,21.019,-70.029,Fuller,74
+2025-06-27T17:40:00Z,2025-06-27T17:40:00Z,Juno,magnetosphere,magnetosheath,80.282,33.830,20.986,-69.716,Fuller,74
+2025-06-27T20:21:00Z,2025-06-27T20:21:00Z,Juno,magnetosheath,magnetosphere,80.171,33.872,20.969,-69.573,Fuller,74
+2025-07-02T13:05:00Z,2025-07-02T13:05:00Z,Juno,magnetosphere,magnetosheath,70.803,33.536,18.985,-59.397,Fuller,74
+2025-07-02T22:50:00Z,2025-07-02T22:50:00Z,Juno,magnetosheath,magnetosphere,69.519,33.283,18.684,-58.104,Fuller,74
+2025-07-03T02:30:00Z,2025-07-03T02:30:00Z,Juno,magnetosphere,magnetosheath,69.014,33.177,18.565,-57.598,Fuller,74
+2025-07-03T07:00:00Z,2025-07-03T07:00:00Z,Juno,magnetosheath,magnetosphere,68.378,33.038,18.415,-56.964,Fuller,74
+2025-07-03T14:15:00Z,2025-07-03T14:15:00Z,Juno,magnetosphere,magnetosheath,67.312,32.795,18.161,-55.907,Fuller,74
+2025-07-04T15:00:00Z,2025-07-04T15:00:00Z,Juno,magnetosheath,magnetosphere,63.284,31.765,17.190,-51.965,Fuller,74
+2025-07-04T15:40:00Z,2025-07-04T15:40:00Z,Juno,magnetosphere,magnetosheath,63.167,31.732,17.162,-51.852,Fuller,74
+2025-07-06T02:00:00Z,2025-07-06T02:00:00Z,Juno,magnetosheath,magnetosphere,56.421,29.693,15.495,-45.404,Fuller,74
+2025-07-19T09:10:00Z,2025-07-19T09:10:00Z,Juno,magnetosphere,magnetosheath,66.719,19.684,14.935,-61.975,Fuller,75
+2025-07-19T11:45:00Z,2025-07-19T11:45:00Z,Juno,magnetosheath,magnetosphere,67.114,19.909,15.042,-62.303,Fuller,75
+2025-07-19T13:35:00Z,2025-07-19T13:35:00Z,Juno,magnetosphere,magnetosheath,67.390,20.068,15.117,-62.532,Fuller,75
+2025-07-22T08:50:00Z,2025-07-22T08:50:00Z,Juno,magnetosheath,magnetosphere,75.477,25.255,17.374,-68.971,Fuller,75
+2025-07-22T12:20:00Z,2025-07-22T12:20:00Z,Juno,magnetosphere,magnetosheath,75.796,25.492,17.467,-69.211,Fuller,75
+2025-07-22T16:50:00Z,2025-07-22T16:50:00Z,Juno,magnetosheath,magnetosphere,76.193,25.792,17.582,-69.506,Fuller,75
+2025-07-27T13:26:00Z,2025-07-27T13:26:00Z,Juno,magnetosphere,magnetosheath,81.483,31.760,19.336,-72.504,Fuller,75
+2025-08-01T11:50:00Z,2025-08-01T11:50:00Z,Juno,magnetosheath,magnetosphere,77.486,34.087,18.776,-67.005,Fuller,75
+2025-08-03T07:15:00Z,2025-08-03T07:15:00Z,Juno,magnetosphere,magnetosheath,73.533,33.839,17.952,-62.768,Fuller,75
+2025-08-05T21:45:00Z,2025-08-05T21:45:00Z,Juno,magnetosheath,magnetosphere,65.090,32.160,16.077,-54.258,Fuller,75
+2025-08-06T05:00:00Z,2025-08-06T05:00:00Z,Juno,magnetosphere,magnetosheath,63.870,31.845,15.799,-53.063,Fuller,75
+2025-08-08T15:10:00Z,2025-08-08T15:10:00Z,Juno,magnetosheath,magnetosphere,51.825,28.111,13.006,-41.550,Fuller,75
+2025-08-24T16:09:00Z,2025-08-24T16:09:00Z,Juno,magnetosphere,magnetosheath,76.659,25.827,16.428,-70.283,Fuller,76
+2025-08-25T05:26:00Z,2025-08-25T05:26:00Z,Juno,magnetosheath,magnetosphere,77.683,26.663,16.698,-71.028,Fuller,76
+2025-08-25T11:14:00Z,2025-08-25T11:14:00Z,Juno,magnetosphere,magnetosheath,78.090,27.014,16.806,-71.316,Fuller,76
+2025-08-25T16:27:00Z,2025-08-25T16:27:00Z,Juno,magnetosheath,magnetosphere,78.436,27.323,16.898,-71.555,Fuller,76
+2025-08-25T21:03:00Z,2025-08-25T21:03:00Z,Juno,magnetosphere,magnetosheath,78.724,27.589,16.976,-71.751,Fuller,76
+2025-08-26T13:30:00Z,2025-08-26T13:30:00Z,Juno,magnetosheath,magnetosphere,79.634,28.499,17.227,-72.337,Fuller,76
+2025-08-27T07:00:00Z,2025-08-27T07:00:00Z,Juno,magnetosphere,magnetosheath,80.397,29.390,17.446,-72.770,Fuller,76
+2025-08-27T15:35:00Z,2025-08-27T15:35:00Z,Juno,magnetosheath,magnetosphere,80.695,29.800,17.535,-72.912,Fuller,76
+2025-08-27T23:57:00Z,2025-08-27T23:57:00Z,Juno,magnetosphere,magnetosheath,80.938,30.182,17.611,-73.006,Fuller,76
+2025-08-28T21:32:00Z,2025-08-28T21:32:00Z,Juno,magnetosheath,magnetosphere,81.349,31.084,17.758,-73.048,Fuller,76
+2025-08-29T07:55:00Z,2025-08-29T07:55:00Z,Juno,magnetosphere,magnetosheath,81.436,31.475,17.803,-72.967,Fuller,76
+2025-08-30T17:12:00Z,2025-08-30T17:12:00Z,Juno,magnetosheath,magnetosphere,81.236,32.537,17.840,-72.266,Fuller,76
+2025-08-30T21:28:00Z,2025-08-30T21:28:00Z,Juno,magnetosphere,magnetosheath,81.158,32.651,17.833,-72.128,Fuller,76
+2025-09-01T07:01:00Z,2025-09-01T07:01:00Z,Juno,magnetosheath,magnetosphere,80.113,33.373,17.676,-70.654,Fuller,76
+2025-09-01T11:05:00Z,2025-09-01T11:05:00Z,Juno,magnetosphere,magnetosheath,79.935,33.438,17.644,-70.428,Fuller,76
+2025-09-05T10:40:00Z,2025-09-05T10:40:00Z,Juno,magnetosheath,magnetosphere,72.313,33.343,16.127,-62.048,Fuller,76
+2025-09-05T13:00:00Z,2025-09-05T13:00:00Z,Juno,magnetosphere,magnetosheath,72.038,33.413,16.070,-61.764,Fuller,76
+2025-09-06T03:30:00Z,2025-09-06T03:30:00Z,Juno,magnetosheath,magnetosphere,70.230,33.112,15.692,-59.914,Fuller,76
+2025-09-06T12:00:00Z,2025-09-06T12:00:00Z,Juno,magnetosphere,magnetosheath,69.084,32.894,15.451,-58.753,Fuller,76
+2025-09-07T12:52:00Z,2025-09-07T12:52:00Z,Juno,magnetosheath,magnetosphere,65.344,32.061,14.658,-55.018,Fuller,76
+2025-09-09T17:01:00Z,2025-09-09T17:01:00Z,Juno,magnetosphere,magnetosheath,55.330,29.192,12.502,-45.310,Fuller,76
+2025-09-09T22:30:00Z,2025-09-09T22:30:00Z,Juno,magnetosheath,magnetosphere,54.076,28.781,12.230,-44.117,Fuller,76
+2025-09-09T23:35:00Z,2025-09-09T23:35:00Z,Juno,magnetosphere,magnetosheath,53.823,28.697,12.175,-43.877,Fuller,76
+2025-09-10T10:30:00Z,2025-09-10T10:30:00Z,Juno,magnetosheath,magnetosphere,51.173,27.795,11.597,-41.373,Fuller,76
+2025-09-10T11:30:00Z,2025-09-10T11:30:00Z,Juno,magnetosphere,magnetosheath,50.921,27.707,11.542,-41.135,Fuller,76
+2025-09-10T16:40:00Z,2025-09-10T16:40:00Z,Juno,magnetosheath,magnetosphere,49.591,27.237,11.251,-39.886,Fuller,76
+2025-09-10T23:10:00Z,2025-09-10T23:10:00Z,Juno,magnetosphere,magnetosheath,47.851,26.607,10.869,-38.258,Fuller,76
+2025-09-11T02:45:00Z,2025-09-11T02:45:00Z,Juno,magnetosheath,magnetosphere,46.858,26.240,10.651,-37.332,Fuller,76
+2025-09-23T11:13:00Z,2025-09-23T11:13:00Z,Juno,magnetosphere,magnetosheath,68.994,20.269,13.464,-64.560,Fuller,77
+2025-09-23T15:30:00Z,2025-09-23T15:30:00Z,Juno,magnetosheath,magnetosphere,69.581,20.622,13.594,-65.049,Fuller,77
+2025-09-23T18:52:00Z,2025-09-23T18:52:00Z,Juno,magnetosphere,magnetosheath,70.030,20.895,13.694,-65.423,Fuller,77
+2025-09-24T23:36:00Z,2025-09-24T23:36:00Z,Juno,magnetosheath,magnetosphere,73.470,23.105,14.459,-68.227,Fuller,77
+2025-09-25T02:27:00Z,2025-09-25T02:27:00Z,Juno,magnetosphere,magnetosheath,73.774,23.313,14.527,-68.470,Fuller,77
+2025-09-26T04:15:00Z,2025-09-26T04:15:00Z,Juno,magnetosheath,magnetosphere,76.233,25.099,15.080,-70.386,Fuller,77
+2025-09-26T05:01:00Z,2025-09-26T05:01:00Z,Juno,magnetosphere,magnetosheath,76.299,25.149,15.094,-70.436,Fuller,77
+2025-09-30T06:45:00Z,2025-09-30T06:45:00Z,Juno,magnetosheath,magnetosphere,81.194,30.382,16.250,-73.521,Fuller,77
+2025-09-30T09:35:00Z,2025-09-30T09:35:00Z,Juno,magnetosphere,magnetosheath,81.239,30.498,16.263,-73.520,Fuller,77
+2025-10-01T06:56:00Z,2025-10-01T06:56:00Z,Juno,magnetosheath,magnetosphere,81.404,31.304,16.324,-73.350,Fuller,77
+2025-10-02T05:57:00Z,2025-10-02T05:57:00Z,Juno,magnetosphere,magnetosheath,81.244,32.041,16.315,-72.854,Fuller,77
+2025-10-02T10:55:00Z,2025-10-02T10:55:00Z,Juno,magnetosheath,magnetosphere,81.163,32.182,16.304,-72.705,Fuller,77
+2025-10-02T13:41:00Z,2025-10-02T13:41:00Z,Juno,magnetosphere,magnetosheath,81.111,32.257,16.296,-72.615,Fuller,77
+2025-10-02T19:08:00Z,2025-10-02T19:08:00Z,Juno,magnetosheath,magnetosphere,80.994,32.399,16.277,-72.425,Fuller,77
+2025-10-04T06:58:00Z,2025-10-04T06:58:00Z,Juno,magnetosphere,magnetosheath,79.725,33.131,16.050,-70.717,Fuller,77
+2025-10-07T15:00:00Z,2025-10-07T15:00:00Z,Juno,magnetosheath,magnetosphere,73.612,33.333,14.861,-63.928,Fuller,77
+2025-10-08T06:18:00Z,2025-10-08T06:18:00Z,Juno,magnetosphere,magnetosheath,71.883,33.114,14.518,-62.128,Fuller,77
+2025-10-08T21:25:00Z,2025-10-08T21:25:00Z,Juno,magnetosheath,magnetosphere,69.981,32.806,14.138,-60.176,Fuller,77
+2025-10-23T19:07:00Z,2025-10-23T19:07:00Z,Juno,magnetosphere,magnetosheath,59.578,14.745,10.677,-56.728,Fuller,77
+2025-10-27T14:00:00Z,2025-10-27T14:00:00Z,Juno,magnetosheath,magnetosphere,73.277,22.527,13.360,-68.436,Fuller,77
+2025-10-27T18:21:00Z,2025-10-27T18:21:00Z,Juno,magnetosphere,magnetosheath,73.744,22.844,13.451,-68.815,Fuller,77
+2025-10-28T10:04:00Z,2025-10-28T10:04:00Z,Juno,magnetosheath,magnetosphere,75.309,23.950,13.756,-70.061,Fuller,77
+2025-10-28T23:47:00Z,2025-10-28T23:47:00Z,Juno,magnetosphere,magnetosheath,76.519,24.865,13.991,-71.000,Fuller,77
+2025-10-29T04:58:00Z,2025-10-29T04:58:00Z,Juno,magnetosheath,magnetosphere,76.939,25.199,14.073,-71.320,Fuller,77
+2025-10-29T07:25:00Z,2025-10-29T07:25:00Z,Juno,magnetosphere,magnetosheath,77.130,25.354,14.110,-71.465,Fuller,77
+2025-11-02T19:30:00Z,2025-11-02T19:30:00Z,Juno,magnetosheath,magnetosphere,81.412,30.742,14.924,-73.893,Fuller,77
+2025-11-02T23:12:00Z,2025-11-02T23:12:00Z,Juno,magnetosphere,magnetosheath,81.420,30.876,14.925,-73.845,Fuller,77
+2025-11-03T04:30:00Z,2025-11-03T04:30:00Z,Juno,magnetosheath,magnetosphere,81.414,31.060,14.923,-73.762,Fuller,78
+2025-11-03T09:33:00Z,2025-11-03T09:33:00Z,Juno,magnetosphere,magnetosheath,81.392,31.229,14.918,-73.668,Fuller,78
+2025-11-03T14:27:00Z,2025-11-03T14:27:00Z,Juno,magnetosheath,magnetosphere,81.355,31.386,14.910,-73.561,Fuller,78
+2025-11-03T17:30:00Z,2025-11-03T17:30:00Z,Juno,magnetosphere,magnetosheath,81.323,31.481,14.903,-73.487,Fuller,78
+2025-11-03T22:05:00Z,2025-11-03T22:05:00Z,Juno,magnetosheath,magnetosphere,81.264,31.619,14.891,-73.365,Fuller,78
+2025-11-03T23:11:00Z,2025-11-03T23:11:00Z,Juno,magnetosphere,magnetosheath,81.248,31.651,14.888,-73.333,Fuller,78
+2025-11-04T02:30:00Z,2025-11-04T02:30:00Z,Juno,magnetosheath,magnetosphere,81.194,31.746,14.877,-73.235,Fuller,78
+2025-11-04T11:27:00Z,2025-11-04T11:27:00Z,Juno,magnetosphere,magnetosheath,81.012,31.988,14.840,-72.935,Fuller,78
+2025-11-04T21:46:00Z,2025-11-04T21:46:00Z,Juno,magnetosheath,magnetosphere,80.736,32.241,14.785,-72.528,Fuller,78
+2025-11-05T03:00:00Z,2025-11-05T03:00:00Z,Juno,magnetosphere,magnetosheath,80.569,32.358,14.752,-72.296,Fuller,78
+2025-11-08T02:40:00Z,2025-11-08T02:40:00Z,Juno,magnetosheath,magnetosphere,76.369,33.148,13.929,-67.375,Fuller,78
+2025-11-08T10:35:00Z,2025-11-08T10:35:00Z,Juno,magnetosphere,magnetosheath,75.678,33.137,13.795,-66.625,Fuller,78
+2025-11-09T10:45:00Z,2025-11-09T10:45:00Z,Juno,magnetosheath,magnetosphere,73.268,32.964,13.332,-64.061,Fuller,78
+2025-11-16T06:20:00Z,2025-11-16T06:20:00Z,Juno,magnetosphere,magnetosheath,23.840,7.306,-32.778,41.184,Fuller,78
+2025-11-16T08:45:00Z,2025-11-16T08:45:00Z,Juno,magnetosheath,magnetosphere,23.530,7.161,-32.047,40.398,Fuller,78
+2025-11-16T12:33:00Z,2025-11-16T12:33:00Z,Juno,magnetosphere,magnetosheath,23.025,6.927,-30.873,39.131,Fuller,78
+2025-11-16T16:12:00Z,2025-11-16T16:12:00Z,Juno,magnetosheath,magnetosphere,22.515,6.695,-29.713,37.876,Fuller,78
+2025-12-10T21:30:00Z,2025-12-10T21:30:00Z,Juno,magnetosphere,magnetosheath,32.742,12.461,-67.639,76.173,Fuller,79
+2025-12-12T20:35:00Z,2025-12-12T20:35:00Z,Juno,magnetosheath,magnetosphere,32.340,11.542,-62.433,71.253,Fuller,79
+2025-12-13T01:50:00Z,2025-12-13T01:50:00Z,Juno,magnetosphere,magnetosheath,32.243,11.420,-61.750,70.591,Fuller,79
+2025-12-13T06:10:00Z,2025-12-13T06:10:00Z,Juno,magnetosheath,magnetosphere,32.155,11.317,-61.170,70.027,Fuller,79
+2025-12-13T20:28:00Z,2025-12-13T20:28:00Z,Juno,magnetosphere,magnetosheath,31.806,10.957,-59.147,68.045,Fuller,79
+2025-12-14T23:50:00Z,2025-12-14T23:50:00Z,Juno,magnetosheath,magnetosphere,30.870,10.180,-54.787,63.703,Fuller,79
+2026-01-10T08:25:00Z,2026-01-10T08:25:00Z,Juno,magnetosphere,magnetosheath,31.766,11.808,-72.113,79.679,Fuller,80
+2026-01-10T12:35:00Z,2026-01-10T12:35:00Z,Juno,magnetosheath,magnetosphere,31.834,11.763,-71.863,79.474,Fuller,80
+2026-01-11T22:58:00Z,2026-01-11T22:58:00Z,Juno,magnetosphere,magnetosheath,32.202,11.322,-69.375,77.318,Fuller,80
+2026-01-13T20:10:00Z,2026-01-13T20:10:00Z,Juno,magnetosheath,magnetosphere,32.110,10.543,-64.878,73.153,Fuller,80
+2026-01-13T21:35:00Z,2026-01-13T21:35:00Z,Juno,magnetosphere,magnetosheath,32.096,10.515,-64.713,72.997,Fuller,80
+2026-01-15T19:15:00Z,2026-01-15T19:15:00Z,Juno,magnetosheath,magnetosphere,31.198,9.471,-58.562,67.027,Fuller,80
+2026-01-15T21:20:00Z,2026-01-15T21:20:00Z,Juno,magnetosphere,magnetosheath,31.136,9.416,-58.241,66.709,Fuller,80
+2026-01-16T15:15:00Z,2026-01-16T15:15:00Z,Juno,magnetosheath,magnetosphere,30.510,8.924,-55.311,63.795,Fuller,80
+2026-01-16T20:00:00Z,2026-01-16T20:00:00Z,Juno,magnetosphere,magnetosheath,30.316,8.785,-54.484,62.967,Fuller,80
+2026-01-17T01:45:00Z,2026-01-17T01:45:00Z,Juno,magnetosheath,magnetosphere,30.065,8.613,-53.453,61.930,Fuller,80
+2026-01-17T04:00:00Z,2026-01-17T04:00:00Z,Juno,magnetosphere,magnetosheath,29.962,8.544,-53.041,61.515,Fuller,80
+2026-01-17T09:45:00Z,2026-01-17T09:45:00Z,Juno,magnetosheath,magnetosphere,29.684,8.364,-51.963,60.426,Fuller,80
+2026-02-06T02:15:00Z,2026-02-06T02:15:00Z,Juno,magnetosphere,magnetosheath,26.158,11.147,-74.441,79.687,Fuller,81
+2026-02-07T12:10:00Z,2026-02-07T12:10:00Z,Juno,magnetosheath,magnetosphere,27.812,11.182,-75.155,80.913,Fuller,81
+2026-02-07T18:00:00Z,2026-02-07T18:00:00Z,Juno,magnetosphere,magnetosheath,28.069,11.176,-75.204,81.045,Fuller,81
+2026-02-11T03:45:00Z,2026-02-11T03:45:00Z,Juno,magnetosheath,magnetosphere,30.808,10.748,-73.626,80.532,Fuller,81
+2026-02-17T21:45:00Z,2026-02-17T21:45:00Z,Juno,magnetosphere,magnetosheath,30.453,7.967,-57.348,65.419,Fuller,81
+2026-02-20T17:05:00Z,2026-02-20T17:05:00Z,Juno,magnetosheath,magnetosphere,26.894,5.908,-43.989,51.896,Fuller,81
+2026-02-21T19:59:00Z,2026-02-21T19:59:00Z,Juno,magnetosphere,magnetosheath,24.481,4.872,-37.003,44.635,Fuller,81
+2026-02-22T00:30:00Z,2026-02-22T00:30:00Z,Juno,magnetosheath,magnetosphere,23.996,4.682,-35.708,43.276,Fuller,81
+2026-03-09T20:50:00Z,2026-03-09T20:50:00Z,Juno,magnetosphere,magnetosheath,24.376,10.080,-73.777,78.350,Fuller,82
+2026-03-10T03:00:00Z,2026-03-10T03:00:00Z,Juno,magnetosheath,magnetosphere,24.725,10.095,-74.051,78.720,Fuller,82
+2026-03-10T07:45:00Z,2026-03-10T07:45:00Z,Juno,magnetosphere,magnetosheath,24.988,10.104,-74.245,78.986,Fuller,82
+2026-03-11T14:30:00Z,2026-03-11T14:30:00Z,Juno,magnetosheath,magnetosphere,26.565,10.109,-75.136,80.332,Fuller,82
+2026-03-11T17:30:00Z,2026-03-11T17:30:00Z,Juno,magnetosphere,magnetosheath,26.707,10.105,-75.189,80.429,Fuller,82
+2026-03-12T12:35:00Z,2026-03-12T12:35:00Z,Juno,magnetosheath,magnetosphere,27.564,10.059,-75.393,80.902,Fuller,82
+2026-03-17T04:50:00Z,2026-03-17T04:50:00Z,Juno,magnetosphere,magnetosheath,30.797,9.139,-71.898,78.748,Fuller,82
+2026-03-17T15:00:00Z,2026-03-17T15:00:00Z,Juno,magnetosheath,magnetosphere,30.925,9.002,-71.179,78.128,Fuller,82
+2026-03-18T09:30:00Z,2026-03-18T09:30:00Z,Juno,magnetosphere,magnetosheath,31.080,8.731,-69.694,76.808,Fuller,82
+2026-03-18T19:00:00Z,2026-03-18T19:00:00Z,Juno,magnetosheath,magnetosphere,31.119,8.580,-68.840,76.032,Fuller,82
+2026-03-19T01:25:00Z,2026-03-19T01:25:00Z,Juno,magnetosphere,magnetosheath,31.129,8.473,-68.227,75.470,Fuller,82
+2026-03-21T14:15:00Z,2026-03-21T14:15:00Z,Juno,magnetosheath,magnetosphere,30.499,7.279,-60.887,68.487,Fuller,82
+2026-03-22T03:40:00Z,2026-03-22T03:40:00Z,Juno,magnetosphere,magnetosheath,30.161,6.967,-58.865,66.508,Fuller,82
+2026-03-24T05:38:00Z,2026-03-24T05:38:00Z,Juno,magnetosheath,magnetosphere,28.106,5.633,-49.819,57.477,Fuller,82
+2026-03-24T07:00:00Z,2026-03-24T07:00:00Z,Juno,magnetosphere,magnetosheath,28.029,5.592,-49.534,57.188,Fuller,82
+2026-03-24T13:58:00Z,2026-03-24T13:58:00Z,Juno,magnetosheath,magnetosphere,27.618,5.382,-48.046,55.679,Fuller,82
+2026-04-09T14:20:00Z,2026-04-09T14:20:00Z,Juno,magnetosphere,magnetosheath,21.003,9.113,-71.450,75.028,Fuller,83
+2026-04-16T08:30:00Z,2026-04-16T08:30:00Z,Juno,magnetosheath,magnetosphere,28.872,8.717,-75.328,81.141,Fuller,83
+2026-04-16T15:35:00Z,2026-04-16T15:35:00Z,Juno,magnetosphere,magnetosheath,29.078,8.651,-75.109,81.004,Fuller,83
+2026-04-18T00:30:00Z,2026-04-18T00:30:00Z,Juno,magnetosheath,magnetosphere,29.870,8.293,-73.670,79.927,Fuller,83
+2026-04-18T04:10:00Z,2026-04-18T04:10:00Z,Juno,magnetosphere,magnetosheath,29.941,8.248,-73.467,79.761,Fuller,83
+2026-04-19T15:30:00Z,2026-04-19T15:30:00Z,Juno,magnetosheath,magnetosphere,30.433,7.762,-71.053,77.685,Fuller,83
+2026-04-19T18:27:00Z,2026-04-19T18:27:00Z,Juno,magnetosphere,magnetosheath,30.458,7.717,-70.814,77.472,Fuller,83
+2026-04-19T23:08:00Z,2026-04-19T23:08:00Z,Juno,magnetosheath,magnetosphere,30.493,7.645,-70.421,77.120,Fuller,83
+2026-04-21T14:00:00Z,2026-04-21T14:00:00Z,Juno,magnetosphere,magnetosheath,30.516,6.977,-66.568,73.561,Fuller,83
+2026-04-21T16:33:00Z,2026-04-21T16:33:00Z,Juno,magnetosheath,magnetosphere,30.500,6.929,-66.276,73.286,Fuller,83
+2026-04-21T23:05:00Z,2026-04-21T23:05:00Z,Juno,magnetosphere,magnetosheath,30.449,6.805,-65.507,72.558,Fuller,83
+2026-04-22T01:23:00Z,2026-04-22T01:23:00Z,Juno,magnetosheath,magnetosphere,30.427,6.760,-65.229,72.293,Fuller,83
+2026-04-22T10:22:00Z,2026-04-22T10:22:00Z,Juno,magnetosphere,magnetosheath,30.324,6.581,-64.101,71.216,Fuller,83
+2026-04-22T23:01:00Z,2026-04-22T23:01:00Z,Juno,magnetosheath,magnetosphere,30.126,6.318,-62.403,69.582,Fuller,83
+2026-04-23T05:30:00Z,2026-04-23T05:30:00Z,Juno,magnetosphere,magnetosheath,30.000,6.178,-61.482,68.689,Fuller,83
+2026-04-23T08:20:00Z,2026-04-23T08:20:00Z,Juno,magnetosheath,magnetosphere,29.939,6.116,-61.068,68.287,Fuller,83
+2026-04-23T14:00:00Z,2026-04-23T14:00:00Z,Juno,magnetosphere,magnetosheath,29.808,5.990,-60.220,67.460,Fuller,83
+2026-04-23T17:35:00Z,2026-04-23T17:35:00Z,Juno,magnetosheath,magnetosphere,29.718,5.909,-59.669,66.921,Fuller,83
+2026-04-28T12:40:00Z,2026-04-28T12:40:00Z,Juno,magnetosphere,magnetosheath,22.618,2.625,-34.297,41.168,Fuller,83
+2026-04-28T16:10:00Z,2026-04-28T16:10:00Z,Juno,magnetosheath,magnetosphere,22.209,2.499,-33.205,40.025,Fuller,83
+2026-04-28T21:04:00Z,2026-04-28T21:04:00Z,Juno,magnetosphere,magnetosheath,21.603,2.321,-31.627,38.371,Fuller,83
+2026-04-29T00:05:00Z,2026-04-29T00:05:00Z,Juno,magnetosheath,magnetosphere,21.210,2.209,-30.626,37.318,Fuller,83
+2026-04-29T15:48:00Z,2026-04-29T15:48:00Z,Juno,magnetosphere,magnetosheath,18.860,1.598,-24.986,31.345,Fuller,83
+2026-04-29T19:28:00Z,2026-04-29T19:28:00Z,Juno,magnetosheath,magnetosphere,18.223,1.449,-23.551,29.813,Fuller,83
+2026-05-08T03:15:00Z,2026-05-08T03:15:00Z,Juno,magnetosphere,magnetosheath,12.749,7.582,-59.463,61.285,Fuller,84
+2026-05-12T19:15:00Z,2026-05-12T19:15:00Z,Juno,magnetosheath,magnetosphere,21.197,8.411,-72.654,76.149,Fuller,84
+2026-05-13T20:45:00Z,2026-05-13T20:45:00Z,Juno,magnetosphere,magnetosheath,22.735,8.414,-74.229,78.087,Fuller,84
+2026-05-14T02:00:00Z,2026-05-14T02:00:00Z,Juno,magnetosheath,magnetosphere,23.034,8.408,-74.496,78.428,Fuller,84
+2026-05-14T11:10:00Z,2026-05-14T11:10:00Z,Juno,magnetosphere,magnetosheath,23.543,8.391,-74.916,78.975,Fuller,84
+2026-05-14T12:48:00Z,2026-05-14T12:48:00Z,Juno,magnetosheath,magnetosphere,23.632,8.387,-74.985,79.067,Fuller,84
+2026-05-14T19:56:00Z,2026-05-14T19:56:00Z,Juno,magnetosphere,magnetosheath,24.013,8.368,-75.265,79.444,Fuller,84
+2026-05-18T18:00:00Z,2026-05-18T18:00:00Z,Juno,magnetosheath,magnetosphere,27.987,7.758,-75.828,81.200,Fuller,84
+2026-05-18T19:00:00Z,2026-05-18T19:00:00Z,Juno,magnetosphere,magnetosheath,28.019,7.749,-75.804,81.187,Fuller,84
+2026-05-19T09:30:00Z,2026-05-19T09:30:00Z,Juno,magnetosheath,magnetosphere,28.448,7.597,-75.377,80.924,Fuller,84
+2026-05-22T17:33:00Z,2026-05-22T17:33:00Z,Juno,magnetosphere,magnetosheath,29.862,6.509,-70.560,76.895,Fuller,84
+2026-05-26T13:00:00Z,2026-05-26T13:00:00Z,Juno,magnetosheath,magnetosphere,29.061,4.754,-59.460,66.353,Fuller,84
+2026-05-27T03:55:00Z,2026-05-27T03:55:00Z,Juno,magnetosphere,magnetosheath,28.617,4.412,-56.985,63.919,Fuller,84
+2026-05-27T05:30:00Z,2026-05-27T05:30:00Z,Juno,magnetosheath,magnetosphere,28.563,4.375,-56.710,63.647,Fuller,84
+2026-05-27T09:16:00Z,2026-05-27T09:16:00Z,Juno,magnetosphere,magnetosheath,28.431,4.286,-56.045,62.990,Fuller,84
+2026-05-27T12:00:00Z,2026-05-27T12:00:00Z,Juno,magnetosheath,magnetosphere,28.331,4.221,-55.553,62.503,Fuller,84
+2026-05-27T20:45:00Z,2026-05-27T20:45:00Z,Juno,magnetosphere,magnetosheath,27.982,4.009,-53.928,60.888,Fuller,84
+2026-05-28T03:00:00Z,2026-05-28T03:00:00Z,Juno,magnetosheath,magnetosphere,27.707,3.853,-52.717,59.680,Fuller,84
+2026-05-28T07:50:00Z,2026-05-28T07:50:00Z,Juno,magnetosphere,magnetosheath,27.478,3.731,-51.751,58.713,Fuller,84
+2026-05-28T20:00:00Z,2026-05-28T20:00:00Z,Juno,magnetosheath,magnetosphere,26.839,3.415,-49.198,56.147,Fuller,84
+2026-06-10T06:35:00Z,2026-06-10T06:35:00Z,Juno,magnetosphere,magnetosheath,13.219,7.337,-61.515,63.345,Fuller,85
+2026-06-17T09:01:00Z,2026-06-17T09:01:00Z,Juno,magnetosheath,magnetosphere,24.386,7.475,-76.160,80.318,Fuller,85
+2026-06-17T12:30:00Z,2026-06-17T12:30:00Z,Juno,magnetosphere,magnetosheath,24.550,7.452,-76.236,80.438,Fuller,85
+2026-06-17T18:02:00Z,2026-06-17T18:02:00Z,Juno,magnetosheath,magnetosphere,24.806,7.414,-76.341,80.612,Fuller,85
+2026-06-18T00:10:00Z,2026-06-18T00:10:00Z,Juno,magnetosphere,magnetosheath,25.082,7.370,-76.434,80.781,Fuller,85
+2026-06-18T04:20:00Z,2026-06-18T04:20:00Z,Juno,magnetosheath,magnetosphere,25.265,7.338,-76.482,80.881,Fuller,85
+2026-06-18T09:15:00Z,2026-06-18T09:15:00Z,Juno,magnetosphere,magnetosheath,25.475,7.299,-76.526,80.984,Fuller,85
+2026-06-18T15:50:00Z,2026-06-18T15:50:00Z,Juno,magnetosheath,magnetosphere,25.750,7.244,-76.559,81.097,Fuller,85
+2026-06-18T22:00:00Z,2026-06-18T22:00:00Z,Juno,magnetosphere,magnetosheath,25.998,7.190,-76.565,81.177,Fuller,85
+2026-06-19T01:12:00Z,2026-06-19T01:12:00Z,Juno,magnetosheath,magnetosphere,26.124,7.161,-76.558,81.209,Fuller,85
+2026-06-19T04:50:00Z,2026-06-19T04:50:00Z,Juno,magnetosphere,magnetosheath,26.264,7.127,-76.542,81.236,Fuller,85
+2026-06-19T10:16:00Z,2026-06-19T10:16:00Z,Juno,magnetosheath,magnetosphere,26.468,7.075,-76.503,81.261,Fuller,85
+2026-06-19T15:05:00Z,2026-06-19T15:05:00Z,Juno,magnetosphere,magnetosheath,26.643,7.028,-76.453,81.267,Fuller,85
+2026-06-19T20:02:00Z,2026-06-19T20:02:00Z,Juno,magnetosheath,magnetosphere,26.818,6.978,-76.386,81.257,Fuller,85
+2026-06-20T01:30:00Z,2026-06-20T01:30:00Z,Juno,magnetosphere,magnetosheath,27.005,6.920,-76.293,81.227,Fuller,85
+2026-06-20T06:25:00Z,2026-06-20T06:25:00Z,Juno,magnetosheath,magnetosphere,27.166,6.867,-76.193,81.183,Fuller,85
+2026-06-22T13:13:00Z,2026-06-22T13:13:00Z,Juno,magnetosphere,magnetosheath,28.582,6.178,-74.030,79.596,Fuller,85
+2026-06-25T17:15:00Z,2026-06-25T17:15:00Z,Juno,magnetosheath,magnetosphere,29.237,4.936,-67.697,73.906,Fuller,85
+2026-06-25T18:50:00Z,2026-06-25T18:50:00Z,Juno,magnetosphere,magnetosheath,29.233,4.906,-67.521,73.741,Fuller,85
+2026-06-28T15:59:00Z,2026-06-28T15:59:00Z,Juno,magnetosheath,magnetosphere,28.128,3.499,-57.854,64.424,Fuller,85
+2026-07-21T03:20:00Z,2026-07-21T03:20:00Z,Juno,magnetosphere,magnetosheath,24.888,6.483,-76.949,81.133,Fuller,86
+2026-07-23T21:55:00Z,2026-07-23T21:55:00Z,Juno,magnetosheath,magnetosphere,27.174,5.706,-75.941,80.858,Fuller,86
+2026-08-29T06:00:00Z,2026-08-29T06:00:00Z,Juno,magnetosphere,magnetosheath,75.785,27.826,3.454,-70.408,Fuller,87
+2026-08-30T12:45:00Z,2026-08-30T12:45:00Z,Juno,magnetosheath,magnetosphere,72.702,27.827,2.879,-67.104,Fuller,87
+2026-08-30T14:00:00Z,2026-08-30T14:00:00Z,Juno,magnetosphere,magnetosheath,72.560,27.821,2.855,-66.954,Fuller,87
+2026-08-30T15:33:00Z,2026-08-30T15:33:00Z,Juno,magnetosheath,magnetosphere,72.383,27.813,2.826,-66.767,Fuller,87
+2026-08-30T16:30:00Z,2026-08-30T16:30:00Z,Juno,magnetosphere,magnetosheath,72.274,27.807,2.807,-66.651,Fuller,87
+2026-09-03T11:30:00Z,2026-09-03T11:30:00Z,Juno,magnetosheath,magnetosphere,57.836,25.617,0.932,-51.845,Fuller,87
+2026-09-03T16:20:00Z,2026-09-03T16:20:00Z,Juno,magnetosphere,magnetosheath,56.814,25.388,0.827,-50.819,Fuller,87
+2026-09-04T06:10:00Z,2026-09-04T06:10:00Z,Juno,magnetosheath,magnetosphere,53.711,24.649,0.524,-47.719,Fuller,87
+2026-09-04T13:30:00Z,2026-09-04T13:30:00Z,Juno,magnetosphere,magnetosheath,51.953,24.202,0.363,-45.969,Fuller,87
+2026-09-04T17:40:00Z,2026-09-04T17:40:00Z,Juno,magnetosheath,magnetosphere,50.916,23.931,0.271,-44.940,Fuller,87
+2026-09-24T21:35:00Z,2026-09-24T21:35:00Z,Juno,magnetosphere,magnetosheath,81.258,23.806,4.980,-77.533,Fuller,88
+2026-09-29T02:50:00Z,2026-09-29T02:50:00Z,Juno,magnetosheath,magnetosphere,78.994,26.642,3.418,-74.287,Fuller,88
+2026-09-29T06:00:00Z,2026-09-29T06:00:00Z,Juno,magnetosphere,magnetosheath,78.811,26.693,3.363,-74.076,Fuller,88
+2026-09-29T09:55:00Z,2026-09-29T09:55:00Z,Juno,magnetosheath,magnetosphere,78.574,26.753,3.295,-73.806,Fuller,88
+2026-09-29T16:50:00Z,2026-09-29T16:50:00Z,Juno,magnetosphere,magnetosheath,78.131,26.849,3.173,-73.304,Fuller,88
+2026-09-30T10:11:00Z,2026-09-30T10:11:00Z,Juno,magnetosheath,magnetosphere,76.867,27.037,2.861,-71.898,Fuller,88
+2026-09-30T11:58:00Z,2026-09-30T11:58:00Z,Juno,magnetosphere,magnetosheath,76.724,27.052,2.829,-71.741,Fuller,88
+2026-09-30T13:15:00Z,2026-09-30T13:15:00Z,Juno,magnetosheath,magnetosphere,76.620,27.062,2.805,-71.627,Fuller,88
+2026-09-30T19:25:00Z,2026-09-30T19:25:00Z,Juno,magnetosphere,magnetosheath,76.103,27.103,2.691,-71.063,Fuller,88
+2026-09-30T21:26:00Z,2026-09-30T21:26:00Z,Juno,magnetosheath,magnetosphere,75.928,27.115,2.654,-70.872,Fuller,88
+2026-10-01T16:00:00Z,2026-10-01T16:00:00Z,Juno,magnetosphere,magnetosheath,74.169,27.166,2.304,-68.976,Fuller,88
+2026-10-02T03:15:00Z,2026-10-02T03:15:00Z,Juno,magnetosheath,magnetosphere,72.971,27.147,2.088,-67.701,Fuller,88
+2026-10-27T06:30:00Z,2026-10-27T06:30:00Z,Juno,magnetosphere,magnetosheath,81.092,22.746,4.482,-77.708,Fuller,89
+2026-10-29T11:00:00Z,2026-10-29T11:00:00Z,Juno,magnetosheath,magnetosphere,81.029,24.557,3.669,-77.131,Fuller,89
+2026-10-29T15:45:00Z,2026-10-29T15:45:00Z,Juno,magnetosphere,magnetosheath,80.933,24.693,3.590,-76.990,Fuller,89
+2026-10-29T18:55:00Z,2026-10-29T18:55:00Z,Juno,magnetosheath,magnetosphere,80.860,24.781,3.537,-76.888,Fuller,89
+2026-10-30T11:20:00Z,2026-10-30T11:20:00Z,Juno,magnetosphere,magnetosheath,80.377,25.204,3.258,-76.254,Fuller,89
+2026-10-31T02:50:00Z,2026-10-31T02:50:00Z,Juno,magnetosheath,magnetosphere,79.754,25.548,2.986,-75.492,Fuller,89
+2026-10-31T13:00:00Z,2026-10-31T13:00:00Z,Juno,magnetosphere,magnetosheath,79.255,25.745,2.803,-74.905,Fuller,89
+2026-11-05T06:15:00Z,2026-11-05T06:15:00Z,Juno,magnetosheath,magnetosphere,68.510,26.099,0.625,-63.342,Fuller,89

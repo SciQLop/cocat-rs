@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 240] = [
+static LISTS: [List; 242] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3070,6 +3070,28 @@ static LISTS: [List; 240] = [
         credit: "EMFISIS team (Kletzing, PI; list maintained by Christopher), Van Allen Probes B inner plasmapause list, University of Iowa, https://space.physics.uiowa.edu/emfisis/events/rbsp-b/plasmapause/ (NASA mission data, no licence stated); EMFISIS: Kletzing et al. (2013), Space Sci. Rev. 179, 127, https://doi.org/10.1007/s11214-013-9993-6.",
         url: "https://space.physics.uiowa.edu/emfisis/events/rbsp-b/plasmapause/",
         files: Files::Kept(include_str!("data/emfisis_rbspb_plasmapause.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "jupiter-magnetopause-all-missions-fuller",
+        folder: "Literature/Jupiter",
+        name: "Jupiter magnetopause crossings, all missions, 1973-2026 (Fuller et al. 2026)",
+        about: "The 1,217 crossings of Jupiter's magnetopause that Fuller, Bagenal, Wilson, Kurth and Hospodarsky compiled from every mission so far: Pioneer 10 and 11, Voyager 1 and 2, Ulysses and Galileo (130, from Collier et al. 2020) and Juno to 5 November 2026 (1,087, from Louis et al., Ranquist et al., Ebert et al., the Waves team and Fuller). Each crossing is a moment, to the minute. Attributes: the spacecraft, its distance from Jupiter `r_rj` and position in JSS coordinates (Rj = 71,492 km), the list the crossing comes from (`source`), and for Juno the region it left and entered (`from`, `to`) and the perijove. The workbook's \"All\" sheet holds 1,648 crossings, 54 fewer than its MP and BS sheets together (55 more Ranquist et al. magnetopause crossings in MP, one Louis et al. crossing fewer); these lists follow the MP and BS sheets. Juno's crossings to June 2022 are also in the Louis et al. (2023) lists. Converted once from the Zenodo workbook.",
+        credit: "Fuller, Bagenal, Wilson, Kurth and Hospodarsky (2026), Magnetopause and Bow Shock Boundary Crossings at Jupiter, Zenodo, https://doi.org/10.5281/zenodo.24207956, licence CC-BY-4.0 (October 2026 file); it compiles Collier et al. (2020), https://doi.org/10.1029/2019JE006366, Louis et al. (2023), https://doi.org/10.1029/2022JA031155, Ranquist et al. (2019), https://doi.org/10.1029/2019JA027382, Ebert et al., Hospodarsky et al. (2017), https://doi.org/10.1002/2017GL073177, and the Juno Waves team.",
+        url: "https://doi.org/10.5281/zenodo.24207956",
+        files: Files::Kept(include_str!("data/fuller_2026_jupiter_magnetopause.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "jupiter-bow-shock-all-missions-fuller",
+        folder: "Literature/Jupiter",
+        name: "Jupiter bow shock crossings, all missions, 1973-2026 (Fuller et al. 2026)",
+        about: "The 485 crossings of Jupiter's bow shock that Fuller, Bagenal, Wilson, Kurth and Hospodarsky compiled from every mission so far: Pioneer 10 and 11, Voyager 1 and 2, Ulysses and Galileo (156, from Collier et al. 2020) and Juno to 4 November 2026 (329). Each crossing is a moment, to the minute. Attributes: the spacecraft, its distance from Jupiter `r_rj` and position in JSS coordinates (Rj = 71,492 km), the list the crossing comes from (`source`), and for Juno the region it left and entered (`from`, `to`) and the perijove. The workbook's \"All\" sheet holds 1,648 crossings, 54 fewer than its MP and BS sheets together (55 more Ranquist et al. magnetopause crossings in MP, one Louis et al. crossing fewer); these lists follow the MP and BS sheets. Juno's crossings to June 2022 are also in the Louis et al. (2023) lists. Converted once from the Zenodo workbook.",
+        credit: "Fuller, Bagenal, Wilson, Kurth and Hospodarsky (2026), Magnetopause and Bow Shock Boundary Crossings at Jupiter, Zenodo, https://doi.org/10.5281/zenodo.24207956, licence CC-BY-4.0 (October 2026 file); it compiles Collier et al. (2020), https://doi.org/10.1029/2019JE006366, Louis et al. (2023), https://doi.org/10.1029/2022JA031155, Ranquist et al. (2019), https://doi.org/10.1029/2019JA027382, Ebert et al., Hospodarsky et al. (2017), https://doi.org/10.1002/2017GL073177, and the Juno Waves team.",
+        url: "https://doi.org/10.5281/zenodo.24207956",
+        files: Files::Kept(include_str!("data/fuller_2026_jupiter_bow_shock.csv")),
         read: kept_table,
         part: "",
     },
@@ -8476,6 +8498,23 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let probe_a = kept_events("van-allen-probe-a-plasmapause-emfisis");
         let first = starting_at(&probe_a, "2012-09-14T20:38:28.5Z");
         assert_eq!(first.stop, at("2012-09-14T22:53:09.9Z"));
+    }
+
+    #[test]
+    fn the_jupiter_crossings_follow_the_mp_and_bs_sheets() {
+        let magnetopause = kept_events("jupiter-magnetopause-all-missions-fuller");
+        let bow_shock = kept_events("jupiter-bow-shock-all-missions-fuller");
+        assert_eq!((magnetopause.len(), bow_shock.len()), (1_217, 485));
+        let first = starting_at(&magnetopause, "1973-11-27T19:53:00Z");
+        assert_eq!(first.attributes["spacecraft"], json!("Pioneer 10"));
+        let last = starting_at(&bow_shock, "2026-11-04T00:58:00Z");
+        assert_eq!(last.attributes["to"], json!("magnetosheath"));
+        assert!(
+            magnetopause
+                .iter()
+                .chain(&bow_shock)
+                .all(|crossing| crossing.stop == crossing.start)
+        );
     }
 
     #[test]
