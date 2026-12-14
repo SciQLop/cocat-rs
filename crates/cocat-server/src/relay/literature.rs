@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 237] = [
+static LISTS: [List; 238] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3012,7 +3012,9 @@ static LISTS: [List; 237] = [
         about: "The 48,051 crossings of the ionospheric cusp that Zhu, Michael and Toffoletto found in the precipitating particle spectra of thirteen DMSP satellites (F06 to F18), 12 January 1987 to 29 December 2014, from a preprint (the paper is under review at JGR Space Physics). 42,933 are in the northern hemisphere, 5,118 in the southern. Each event runs from the first to the last cusp spectrum of the pass (2 s to 5.4 min). Attributes: the hemisphere, the satellite, the magnetic latitude and MLT of the equatorward and poleward cusp boundaries and of the crossing's middle, and the number of cusp spectra. The file also matches 74 solar wind and IMF features (from OMNI) to each crossing for the authors' model; they are left out. Five crossings are listed twice: each is kept once. Converted once from the Zenodo file.",
         credit: "Zhu, Michael and Toffoletto (2026), DMSP Cusp Crossing Database (1987-2014) and Trained XGBoost Models for Cusp Boundary Prediction, Zenodo, https://doi.org/10.5281/zenodo.22223901, licence CC-BY-4.0; see Zhu, Michael and Toffoletto (2026), Predicting Ionospheric Cusp Location from Solar Wind: An XGBoost Model Trained on 27 Years of DMSP Data, JGR Space Physics (under review, preprint).",
         url: "https://doi.org/10.5281/zenodo.22223901",
-        files: Files::Kept(include_str!("data/zhu_2026_dmsp_cusp_crossings_preprint.csv")),
+        files: Files::Kept(include_str!(
+            "data/zhu_2026_dmsp_cusp_crossings_preprint.csv"
+        )),
         read: kept_table,
         part: "",
     },
@@ -3035,6 +3037,17 @@ static LISTS: [List; 237] = [
         credit: "O'Dwyer, Jackman, Domijan, Lamy and Louis (2023), Selection of Low Frequency Extensions of Saturn Kilometric Radiation detected by Cassini/RPWS, Zenodo, https://doi.org/10.5281/zenodo.8074022, licence CC-BY-4.0; see O'Dwyer, Jackman, Domijan and Lamy (2023), Image-Based Classification of Intense Radio Bursts From Spectrograms: An Application to Saturn Kilometric Radiation, JGR Space Physics, https://doi.org/10.1029/2023JA031926.",
         url: "https://doi.org/10.5281/zenodo.8074022",
         files: Files::Kept(include_str!("data/odwyer_2023_skr_lfes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "jupiter-decametric-emissions-nancay-marques",
+        folder: "Literature/Jupiter",
+        name: "Jupiter decametric radio emissions seen from Nançay, 1990-2015 (Marques et al. 2017)",
+        about: "The 11,463 Jupiter decametric (DAM) emissions that Marques, Zarka, Echer, Ryabov, Alves, Denis and Coffre drew by hand in the dynamic spectra of the Nançay Decameter Array (10-40 MHz), in 8,163 daily observation sessions from 18 September 1990 to 31 December 2015. `source_type` is the catalogue's class: Io-A, Io-A', Io-A'', Io-B, Io-B', Io-C, Io-D (emission driven by Io) and non-Io-A to non-Io-D, or undefined (3); `type_code` is its number, and code 8, used once, has no class in the catalogue's notes. `polarization` is the dominant circular polarization (LH or RH), `min_frequency_mhz` and `max_frequency_mhz` the emission's frequency range, `intensity_db` its average intensity above the Galactic background and `opposite_polarization_intensity_db` the same in the other polarization, `points_above_background_percent` and `circular_polarization_percent` (LH positive) as catalogued; `rank` and `observation_rank` are the emission's and its session's numbers. The catalogue gives each emission only clock times: the date is the session's, the day that puts the time nearest Jupiter's meridian transit, and an emission whose end is before its start ends the next day. 607 emissions reach beyond the recorded start or end of their session (298 by at most 5 min, 29 by more than 4 h); `minutes_outside_session` says by how much, and their times are kept as catalogued. The emission polygons are left out. Converted once from the VizieR tables em and obs.",
+        credit: "Marques, Zarka, Echer, Ryabov, Alves, Denis and Coffre (2017), Statistical analysis of 26 yr of observations of decametric radio emissions from Jupiter, A&A 604, A17, https://doi.org/10.1051/0004-6361/201630025; VizieR catalogue J/A+A/604/A17 (CDS), terms at https://cds.unistra.fr/vizier-org/licences_vizier.html.",
+        url: "https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/604/A17",
+        files: Files::Kept(include_str!("data/marques_2017_nancay_jupiter_dam.csv")),
         read: kept_table,
         part: "",
     },
@@ -8403,6 +8416,25 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let first = starting_at(&bursts, "2004-07-24T20:41:27Z");
         assert_eq!(first.stop, at("2004-07-25T02:13:52Z"));
         assert_eq!(first.attributes["max_frequency_khz"], json!(550.1));
+    }
+
+    #[test]
+    fn the_nancay_emissions_get_the_day_of_their_session() {
+        let emissions = kept_events("jupiter-decametric-emissions-nancay-marques");
+        assert_eq!(emissions.len(), 11_463);
+        let io_b = emissions
+            .iter()
+            .filter(|emission| emission.attributes["source_type"] == json!("Io-B"))
+            .count();
+        assert_eq!(io_b, 1_393);
+        let before_midnight = starting_at(&emissions, "1990-11-25T23:53:00Z");
+        assert_eq!(before_midnight.attributes["observation_rank"], json!(69.0));
+        assert_eq!(before_midnight.stop, at("1990-11-26T00:00:00Z"));
+        assert!(
+            emissions
+                .iter()
+                .all(|emission| emission.stop >= emission.start)
+        );
     }
 
     #[test]
