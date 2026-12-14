@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 238] = [
+static LISTS: [List; 240] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3048,6 +3048,28 @@ static LISTS: [List; 238] = [
         credit: "Marques, Zarka, Echer, Ryabov, Alves, Denis and Coffre (2017), Statistical analysis of 26 yr of observations of decametric radio emissions from Jupiter, A&A 604, A17, https://doi.org/10.1051/0004-6361/201630025; VizieR catalogue J/A+A/604/A17 (CDS), terms at https://cds.unistra.fr/vizier-org/licences_vizier.html.",
         url: "https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/604/A17",
         files: Files::Kept(include_str!("data/marques_2017_nancay_jupiter_dam.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "van-allen-probe-a-plasmapause-emfisis",
+        folder: "Literature/Earth",
+        name: "Outside the plasmasphere, Van Allen Probe A, 2012-2016 (EMFISIS plasmapause list)",
+        about: "Van Allen Probe A's passes outside the plasmasphere, orbit by orbit, from the EMFISIS team's plasmapause list: 3,531 orbits, 14 September 2012 to 1 May 2016. Each event runs from the outbound crossing of the plasmasphere's inner edge to the inbound one; `orbit` is the orbit number. The team marks the innermost point where the probe passes out of or into the plasmasphere, mainly where the density from the Waves instrument crosses 100 cm^-3, though the shape of the density curve can override that threshold; where in doubt it errs on the side of keeping only plasmasphere times inside the edge. On 30 orbits the probe never left the plasmasphere: as the team marks them, the event then lasts 2 s around apogee, and `no_exit` says so. Orbits 1158, 2975-2977, 3256-3259, 3287-3288 and 3379 are missing: data gaps hide both half-orbits. Final determination by Craig Kletzing (EMFISIS PI); list maintained by Ivar Christopher. Converted once from the team's file (December 2016).",
+        credit: "EMFISIS team (Kletzing, PI; list maintained by Christopher), Van Allen Probes A inner plasmapause list, University of Iowa, https://space.physics.uiowa.edu/emfisis/events/rbsp-a/plasmapause/ (NASA mission data, no licence stated); EMFISIS: Kletzing et al. (2013), Space Sci. Rev. 179, 127, https://doi.org/10.1007/s11214-013-9993-6.",
+        url: "https://space.physics.uiowa.edu/emfisis/events/rbsp-a/plasmapause/",
+        files: Files::Kept(include_str!("data/emfisis_rbspa_plasmapause.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "van-allen-probe-b-plasmapause-emfisis",
+        folder: "Literature/Earth",
+        name: "Outside the plasmasphere, Van Allen Probe B, 2012-2016 (EMFISIS plasmapause list)",
+        about: "Van Allen Probe B's passes outside the plasmasphere, orbit by orbit, from the EMFISIS team's plasmapause list: 3,500 orbits, 14 September 2012 to 1 May 2016. Each event runs from the outbound crossing of the plasmasphere's inner edge to the inbound one; `orbit` is the orbit number. The team marks the innermost point where the probe passes out of or into the plasmasphere, mainly where the density from the Waves instrument crosses 100 cm^-3, though the shape of the density curve can override that threshold; where in doubt it errs on the side of keeping only plasmasphere times inside the edge. Probe B left the plasmasphere on every orbit listed. Orbits 50, 60-61, 76-77, 1112, 2804-2807, 2966-2970, 3237-3240 and 3495 are missing: data gaps hide both half-orbits. Final determination by Craig Kletzing (EMFISIS PI); list maintained by Ivar Christopher. Converted once from the team's file (December 2016).",
+        credit: "EMFISIS team (Kletzing, PI; list maintained by Christopher), Van Allen Probes B inner plasmapause list, University of Iowa, https://space.physics.uiowa.edu/emfisis/events/rbsp-b/plasmapause/ (NASA mission data, no licence stated); EMFISIS: Kletzing et al. (2013), Space Sci. Rev. 179, 127, https://doi.org/10.1007/s11214-013-9993-6.",
+        url: "https://space.physics.uiowa.edu/emfisis/events/rbsp-b/plasmapause/",
+        files: Files::Kept(include_str!("data/emfisis_rbspb_plasmapause.csv")),
         read: kept_table,
         part: "",
     },
@@ -8435,6 +8457,25 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
                 .iter()
                 .all(|emission| emission.stop >= emission.start)
         );
+    }
+
+    #[test]
+    fn the_plasmapause_lists_have_one_pass_per_orbit() {
+        for (key, orbits, no_exit) in [
+            ("van-allen-probe-a-plasmapause-emfisis", 3_531, 30),
+            ("van-allen-probe-b-plasmapause-emfisis", 3_500, 0),
+        ] {
+            let passes = kept_events(key);
+            assert_eq!(passes.len(), orbits);
+            let stayed = passes
+                .iter()
+                .filter(|pass| pass.attributes.contains_key("no_exit"))
+                .count();
+            assert_eq!(stayed, no_exit);
+        }
+        let probe_a = kept_events("van-allen-probe-a-plasmapause-emfisis");
+        let first = starting_at(&probe_a, "2012-09-14T20:38:28.5Z");
+        assert_eq!(first.stop, at("2012-09-14T22:53:09.9Z"));
     }
 
     #[test]
