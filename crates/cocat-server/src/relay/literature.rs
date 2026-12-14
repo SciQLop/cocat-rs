@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 235] = [
+static LISTS: [List; 236] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3013,6 +3013,17 @@ static LISTS: [List; 235] = [
         credit: "Zhu, Michael and Toffoletto (2026), DMSP Cusp Crossing Database (1987-2014) and Trained XGBoost Models for Cusp Boundary Prediction, Zenodo, https://doi.org/10.5281/zenodo.22223901, licence CC-BY-4.0; see Zhu, Michael and Toffoletto (2026), Predicting Ionospheric Cusp Location from Solar Wind: An XGBoost Model Trained on 27 Years of DMSP Data, JGR Space Physics (under review, preprint).",
         url: "https://doi.org/10.5281/zenodo.22223901",
         files: Files::Kept(include_str!("data/zhu_2026_dmsp_cusp_crossings_preprint.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "banded-chorus-min",
+        folder: "Literature/Earth",
+        name: "Banded chorus with a power gap, Van Allen Probes and Arase, 2013-2018 (Min 2026)",
+        about: "The 8,392 banded whistler-mode chorus events, with a power gap between the lower and upper bands, that K. Min listed for a statistical study of the gap and nonlinear Landau damping: 4,060 from Van Allen Probe A, 4,291 from Probe B and 41 from Arase, January 2013 to December 2018. Each event is a burst snapshot of about 6 s. Attributes: the spacecraft, L, MLT, magnetic latitude, the local and equatorial electron cyclotron frequencies (Hz), and the lower-band peak, upper-band peak, gap bottom and gap top as fractions of the equatorial cyclotron frequency. The deposit names the study, \"Observational signature of nonlinear Landau damping associated with power gap generation\", but links no paper yet, so this list is built from the dataset alone. Converted once from the Zenodo file.",
+        credit: "Min (2026), Banded chorus event list used for a statistical study \"Observational signature of nonlinear Landau damping associated with power gap generation\", Zenodo, https://doi.org/10.5281/zenodo.20352400, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.20352400",
+        files: Files::Kept(include_str!("data/min_2026_banded_chorus.csv")),
         read: kept_table,
         part: "",
     },
@@ -8352,6 +8363,21 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let first = starting_at(&crossings, "1987-01-12T10:35:14Z");
         assert_eq!(first.attributes["spacecraft"], json!("DMSP F06"));
         assert_eq!(first.stop, at("1987-01-12T10:35:16Z"));
+    }
+
+    #[test]
+    fn the_banded_chorus_events_are_the_zenodo_file() {
+        let events = kept_events("banded-chorus-min");
+        assert_eq!(events.len(), 8_392);
+        let arase = events
+            .iter()
+            .filter(|event| event.attributes["spacecraft"] == json!("Arase"))
+            .count();
+        assert_eq!(arase, 41);
+        assert!(events.iter().all(|event| {
+            let gap = |name: &str| event.attributes[name].as_f64().unwrap();
+            gap("gap_bottom_fceeq") < gap("gap_top_fceeq")
+        }));
     }
 
     #[test]
