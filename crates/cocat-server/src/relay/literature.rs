@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 236] = [
+static LISTS: [List; 237] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3024,6 +3024,17 @@ static LISTS: [List; 236] = [
         credit: "Min (2026), Banded chorus event list used for a statistical study \"Observational signature of nonlinear Landau damping associated with power gap generation\", Zenodo, https://doi.org/10.5281/zenodo.20352400, licence CC-BY-4.0.",
         url: "https://doi.org/10.5281/zenodo.20352400",
         files: Files::Kept(include_str!("data/min_2026_banded_chorus.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "saturn-skr-low-frequency-extensions-odwyer",
+        folder: "Literature/Saturn",
+        name: "Low-frequency extensions of Saturn kilometric radiation, Cassini, 2004-2017 (O'Dwyer et al. 2023)",
+        about: "The 984 low-frequency extensions (LFEs) of Saturn kilometric radiation that O'Dwyer, Jackman, Domijan, Lamy and Louis selected in Cassini RPWS spectrograms, 24 July 2004 to 14 September 2017: bursts in which the radio emission extends to lower frequencies than usual, a proxy for tail reconnection and magnetospheric compression (Reed et al. 2018). The catalogue draws each LFE as a polygon in time and frequency; each event runs from the polygon's earliest to its latest time, to the second (25 min to 4 days), and `min_frequency_khz` and `max_frequency_khz` are its frequency range. `type` is the catalogue's class, `type_meaning` its definition: standard (479), intermediate extension, an excursion above 40 kHz but below 100 kHz (164), with a data gap (111), sparse emission (99), longer than a planetary rotation (96), and extinction at high frequencies (35). `feature_id` is the polygon's number in the file. Converted once from the Zenodo TFCat file (version 3).",
+        credit: "O'Dwyer, Jackman, Domijan, Lamy and Louis (2023), Selection of Low Frequency Extensions of Saturn Kilometric Radiation detected by Cassini/RPWS, Zenodo, https://doi.org/10.5281/zenodo.8074022, licence CC-BY-4.0; see O'Dwyer, Jackman, Domijan and Lamy (2023), Image-Based Classification of Intense Radio Bursts From Spectrograms: An Application to Saturn Kilometric Radiation, JGR Space Physics, https://doi.org/10.1029/2023JA031926.",
+        url: "https://doi.org/10.5281/zenodo.8074022",
+        files: Files::Kept(include_str!("data/odwyer_2023_skr_lfes.csv")),
         read: kept_table,
         part: "",
     },
@@ -8378,6 +8389,20 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             let gap = |name: &str| event.attributes[name].as_f64().unwrap();
             gap("gap_bottom_fceeq") < gap("gap_top_fceeq")
         }));
+    }
+
+    #[test]
+    fn the_skr_low_frequency_extensions_are_the_tfcat_polygons() {
+        let bursts = kept_events("saturn-skr-low-frequency-extensions-odwyer");
+        assert_eq!(bursts.len(), 984);
+        let standard = bursts
+            .iter()
+            .filter(|burst| burst.attributes["type"] == json!("LFE"))
+            .count();
+        assert_eq!(standard, 479);
+        let first = starting_at(&bursts, "2004-07-24T20:41:27Z");
+        assert_eq!(first.stop, at("2004-07-25T02:13:52Z"));
+        assert_eq!(first.attributes["max_frequency_khz"], json!(550.1));
     }
 
     #[test]
