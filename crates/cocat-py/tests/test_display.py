@@ -101,3 +101,27 @@ def test_a_search_shows_its_query_not_a_count(offline):
     filled(offline)
     smart = offline.create_smart_catalogue("tagged", "tags:t1")
     assert "search: tags:t1" in repr(smart)
+
+
+def test_the_catalogue_card_draws_each_event_on_a_time_axis(offline):
+    catalogue, _ = filled(offline, count=3)
+    html = catalogue._repr_html_()
+    assert html.count("<rect") == 3
+    assert "1 min" in html  # each event's duration
+
+
+def test_a_big_catalogue_draws_a_histogram_instead(offline, monkeypatch):
+    from cocat_rs import _html
+
+    monkeypatch.setattr(_html, "SPANS", 2)
+    catalogue, _ = filled(offline, count=3)
+    assert catalogue._repr_html_().count("<rect") == _html.BINS
+
+
+def test_an_empty_catalogue_says_so(offline):
+    catalogue = offline.create_catalogue(name="empty", author="a@x.org")
+    assert "No events." in catalogue._repr_html_()
+
+
+def test_the_cards_follow_a_dark_notebook_theme(offline):
+    assert '[data-jp-theme-light="false"]' in offline._repr_html_()
