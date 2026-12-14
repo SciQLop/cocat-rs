@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 234] = [
+static LISTS: [List; 235] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3002,6 +3002,17 @@ static LISTS: [List; 234] = [
         credit: "NOAA Space Weather Prediction Center and NCEI, GOES X-ray flare event reports (US government data, no licence stated), as compiled by the HELIO Heliophysics Event Catalogue (HEC), table goes_sxr_flare, Observatoire de Paris mirror https://voparis-helio.obspm.fr/hec/hec_gui.php; HELIO: Bentley et al. (2011), https://doi.org/10.1016/j.asr.2011.02.015.",
         url: "https://voparis-helio.obspm.fr/hec/hec_gui.php",
         files: Files::Kept(include_str!("data/goes_xray_flares.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "dmsp-cusp-crossings-zhu-preprint",
+        folder: "Literature/Earth",
+        name: "Cusp crossings by DMSP, 1987-2014 (Zhu et al. 2026, preprint)",
+        about: "The 48,051 crossings of the ionospheric cusp that Zhu, Michael and Toffoletto found in the precipitating particle spectra of thirteen DMSP satellites (F06 to F18), 12 January 1987 to 29 December 2014, from a preprint (the paper is under review at JGR Space Physics). 42,933 are in the northern hemisphere, 5,118 in the southern. Each event runs from the first to the last cusp spectrum of the pass (2 s to 5.4 min). Attributes: the hemisphere, the satellite, the magnetic latitude and MLT of the equatorward and poleward cusp boundaries and of the crossing's middle, and the number of cusp spectra. The file also matches 74 solar wind and IMF features (from OMNI) to each crossing for the authors' model; they are left out. Five crossings are listed twice: each is kept once. Converted once from the Zenodo file.",
+        credit: "Zhu, Michael and Toffoletto (2026), DMSP Cusp Crossing Database (1987-2014) and Trained XGBoost Models for Cusp Boundary Prediction, Zenodo, https://doi.org/10.5281/zenodo.22223901, licence CC-BY-4.0; see Zhu, Michael and Toffoletto (2026), Predicting Ionospheric Cusp Location from Solar Wind: An XGBoost Model Trained on 27 Years of DMSP Data, JGR Space Physics (under review, preprint).",
+        url: "https://doi.org/10.5281/zenodo.22223901",
+        files: Files::Kept(include_str!("data/zhu_2026_dmsp_cusp_crossings_preprint.csv")),
         read: kept_table,
         part: "",
     },
@@ -8327,6 +8338,20 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         );
         let no_end = starting_at(&flares, "1995-03-16T14:13:00Z");
         assert_eq!(no_end.stop, no_end.start);
+    }
+
+    #[test]
+    fn the_dmsp_cusp_crossings_are_the_zenodo_file_once_each() {
+        let crossings = kept_events("dmsp-cusp-crossings-zhu-preprint");
+        assert_eq!(crossings.len(), 48_051, "48,056 rows, 5 repeated");
+        let south = crossings
+            .iter()
+            .filter(|crossing| crossing.attributes["hemisphere"] == json!("S"))
+            .count();
+        assert_eq!(south, 5_118);
+        let first = starting_at(&crossings, "1987-01-12T10:35:14Z");
+        assert_eq!(first.attributes["spacecraft"], json!("DMSP F06"));
+        assert_eq!(first.stop, at("1987-01-12T10:35:16Z"));
     }
 
     #[test]
