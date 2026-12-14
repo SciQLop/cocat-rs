@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 251] = [
+static LISTS: [List; 252] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3199,6 +3199,17 @@ static LISTS: [List; 251] = [
         files: Files::Kept(include_str!(
             "data/dumbovic_spearhead_forbush_decreases.csv"
         )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "rhessi-flares",
+        folder: "Literature/Sun",
+        name: "Solar flares seen by RHESSI in hard X-rays, 2002-2018 (RHESSI flare list)",
+        about: "The 104,036 events of the RHESSI flare list, 12 February 2002 to 30 March 2018, in its final version (generated 14 September 2022 at NASA GSFC). Each event runs from the flare's start to its end in RHESSI's 6-12 keV counts; `peak_time` is the count peak. Attributes: the list's flare number, the duration (s), the peak rate (counts/s, 6-12 keV, with background) and total counts, the highest energy band in which the flare was seen, its position on the disk (arcsec from Sun centre) and the NOAA active region when there is one, and the list's flags (attenuator state, eclipse, SAA, data gaps, decimation, particle events, position quality Pn, data quality Qn...). As the list says, only events with a non-zero position and a highest band other than 3-6 keV are confirmed solar; 621 carry the non-solar flag NS. For the 74 largest flares the count columns overflow and run together in the file: their counts are left out and `overflowed_counts` marks them; their duration is end minus start. The HELIO event catalogue (HEC) copy of this list, table rhessi_hxr_flare, holds 110,849 rows: it is an older version, whose flare numbers match only about 68,000 of these. This list follows NASA's final file. Converted once from that file.",
+        credit: "RHESSI flare list, NASA Goddard Space Flight Center, https://hesperia.gsfc.nasa.gov/hessidata/dbase/hessi_flare_list.txt (NASA mission data, no licence stated); RHESSI: Lin et al. (2002), Solar Physics 210, 3, https://doi.org/10.1023/A:1022428818870.",
+        url: "https://hesperia.gsfc.nasa.gov/rhessi3/data-access/rhessi-data/flare-list/index.html",
+        files: Files::Kept(include_str!("data/rhessi_flares.csv")),
         read: kept_table,
         part: "",
     },
@@ -8707,6 +8718,22 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let first = starting_at(&entries, "1975-01-07T00:00:00Z");
         assert_eq!(first.attributes["spacecraft"], json!("Helios1"));
         assert!(entries.iter().all(|entry| entry.stop > entry.start));
+    }
+
+    #[test]
+    fn the_rhessi_flares_are_nasas_final_list() {
+        let flares = kept_events("rhessi-flares");
+        assert_eq!(flares.len(), 104_036, "the file's own total");
+        let overflowed = flares
+            .iter()
+            .filter(|flare| flare.attributes.contains_key("overflowed_counts"))
+            .count();
+        assert_eq!(overflowed, 74);
+        let merged = starting_at(&flares, "2002-03-14T01:29:00Z");
+        assert!(!merged.attributes.contains_key("total_counts"));
+        assert_eq!(merged.attributes["duration_s"], json!(1572.0));
+        let past_midnight = starting_at(&flares, "2003-05-27T23:03:24Z");
+        assert_eq!(past_midnight.stop, at("2003-05-28T00:06:48Z"));
     }
 
     #[test]
