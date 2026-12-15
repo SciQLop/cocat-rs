@@ -33,6 +33,7 @@ pub enum Form {
     Copy,
     Export,
     Rename,
+    Compare,
 }
 
 #[component]
@@ -117,6 +118,9 @@ pub fn Actions(
                             <button type="button" on:click=move |_| toggle(Form::Freeze)>"Freeze…"</button>
                             <button type="button" on:click=move |_| toggle(Form::RemoveSearch)>"Remove the search…"</button>
                         </Show>
+                    })}
+                    {editor.then(|| view! {
+                        <button type="button" on:click=move |_| toggle(Form::Compare)>"Compare with…"</button>
                     })}
                     <button type="button" on:click=move |_| toggle(Form::Export)>"Export…"</button>
                     {move || menu_proposes(public, relayed.with(Option::is_some)).then(|| view! {
@@ -221,6 +225,91 @@ pub fn Freeze(uuid: String, form: RwSignal<Form>) -> impl IntoView {
             <NameForm label="Name of the new catalogue" action="Freeze" initial=name open submit/>
         </div>
     }
+}
+
+/// Compares the catalogue on screen with another of the project: a new smart catalogue keeps
+/// its events near the other's, or all of them with their gap to the other's.
+#[component]
+pub fn Compare(uuid: String, form: RwSignal<Form>) -> impl IntoView {
+    use crate::compare::{self, Kept};
+    let room = expect_context::<Room>();
+    let listed: Vec<(String, String)> = room
+        .read_untracked(|txn| model::catalogues(txn))
+        .into_iter()
+        .filter(|catalogue| !catalogue.deleted)
+        .map(|catalogue| (catalogue.uuid, catalogue.name))
+        .collect();
+    let this = name_in(&listed, &uuid);
+    let others: Vec<(String, String)> = listed
+        .iter()
+        .filter(|(id, _)| *id != uuid)
+        .cloned()
+        .collect();
+    let other = RwSignal::new(others.first().map(|(id, _)| id.clone()).unwrap_or_default());
+    let kept = RwSignal::new(Kept::Near);
+    let typed = RwSignal::new("10".to_owned());
+    let error: Error = RwSignal::new(None);
+    let show = crate::views::links::opener();
+    let names = StoredValue::new(listed);
+    let make = move |event: leptos::ev::SubmitEvent| {
+        event.prevent_default();
+        let Some(minutes) = compare::minutes(&typed.get_untracked()) else {
+            error.set(Some("Type the minutes as a number, 0 or more.".to_owned()));
+            return;
+        };
+        let (b, how) = (other.get_untracked(), kept.get_untracked());
+        let rule = compare::rule(&uuid, &b, how, minutes);
+        let name = names.with_value(|names| {
+            compare::name(&name_in(names, &uuid), &name_in(names, &b), how, minutes)
+        });
+        let author = room.config.user_email.clone();
+        match room.write(|txn| edit::new_smart_catalogue(txn, &name, &author, &rule)) {
+            Ok(made) => {
+                form.set(Form::Closed);
+                show(made);
+            }
+            Err(failure) => error.set(Some(failure.to_string())),
+        }
+    };
+    let none = others.is_empty();
+    view! {
+        <form class="inline-form compare-form" on:submit=make>
+            <p class="quiet">{format!(
+                "A new smart catalogue compares “{this}” with another catalogue. It follows both as they change."
+            )}</p>
+            {none.then(|| view! { <p class="quiet">"This project has no other catalogue to compare with."</p> })}
+            <label>"Compare with"
+                <select disabled=none on:change=move |event| other.set(event_target_value(&event))>
+                    {others.into_iter().map(|(id, name)| view! { <option value=id>{name}</option> }).collect_view()}
+                </select>
+            </label>
+            <fieldset>
+                <legend>"Keep"</legend>
+                <label><input type="radio" name="compare-kept" checked=true
+                    on:change=move |_| kept.set(Kept::Near)/>
+                    "only its events within "
+                    <input type="text" inputmode="decimal" size="4" aria-label="Minutes"
+                        prop:value=move || typed.get() on:input=move |event| typed.set(event_target_value(&event))/>
+                    " minutes of an event there"</label>
+                <label><input type="radio" name="compare-kept"
+                    on:change=move |_| kept.set(Kept::Gaps)/>
+                    "every event, with its gap to the nearest event there"</label>
+            </fieldset>
+            {error_line(error)}
+            <div class="row-buttons">
+                <button type="submit" class="button primary" disabled=none>"Compare"</button>
+                <button type="button" class="button" on:click=move |_| form.set(Form::Closed)>"Cancel"</button>
+            </div>
+        </form>
+    }
+}
+
+fn name_in(listed: &[(String, String)], uuid: &str) -> String {
+    listed
+        .iter()
+        .find(|(id, _)| id == uuid)
+        .map(|(_, name)| name.clone())
+        .unwrap_or_default()
 }
 
 /// Asks before the smart catalogue on screen loses its search, in the words SciQLop uses too.

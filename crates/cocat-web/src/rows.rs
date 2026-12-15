@@ -33,6 +33,9 @@ pub struct Row {
     pub catalogue: Option<String>,
     /// Someone wrote a comment on the event: the table marks the row.
     pub commented: bool,
+    /// The distance in nanoseconds to the nearest event of the catalogue a `closest` rule
+    /// compares with.
+    pub gap: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -41,6 +44,8 @@ pub enum SortKey {
     Duration,
     /// The public catalogue an event was found in.
     Catalogue,
+    /// The distance to the nearest event of the catalogue compared with.
+    Gap,
     Tags,
     Confidence,
     Status,
@@ -57,7 +62,10 @@ pub fn rows<T: ReadTxn>(txn: &T, catalogue: &str) -> Result<Vec<Row>, RuleError>
     Ok(members?
         .into_iter()
         .map(|member| match member {
-            Member::Event { record, .. } => event_row(record, &mut origins),
+            Member::Event { record, gap } => Row {
+                gap: gap.map(|seconds| (seconds * 1e9) as i64),
+                ..event_row(record, &mut origins)
+            },
             Member::Derived {
                 start,
                 stop,
@@ -74,6 +82,7 @@ pub fn rows<T: ReadTxn>(txn: &T, catalogue: &str) -> Result<Vec<Row>, RuleError>
                 sources,
                 catalogue: None,
                 commented: false,
+                gap: None,
             },
         })
         .collect())
@@ -234,16 +243,19 @@ pub fn fixed_columns(rows: &[Row], order: &[usize], sorted: &SortKey) -> Vec<Sor
         SortKey::Confidence => shown().any(|row| row.confidence.is_some()),
         SortKey::Author => shown().any(|row| row.author.is_some()),
         SortKey::Catalogue => shown().any(|row| row.catalogue.is_some()),
+        SortKey::Gap => shown().any(|row| row.gap.is_some()),
         _ => true,
     };
     let shows = |key: &SortKey| match key {
-        // Only public events have one: the column never says it is missing.
-        SortKey::Catalogue => holds(key),
+        // Only public events have one, and only a comparison's a gap: these columns never
+        // say they are missing.
+        SortKey::Catalogue | SortKey::Gap => holds(key),
         _ => order.is_empty() || key == sorted || holds(key),
     };
     [
         SortKey::Start,
         SortKey::Duration,
+        SortKey::Gap,
         SortKey::Catalogue,
         SortKey::Tags,
         SortKey::Confidence,
@@ -318,6 +330,7 @@ fn sort_value(row: &Row, key: &SortKey) -> Option<SortValue> {
         SortKey::Status => position(row.status).map(|index| SortValue::Number(index as f64)),
         SortKey::Author => row.author.clone().map(SortValue::Text),
         SortKey::Catalogue => row.catalogue.clone().map(SortValue::Text),
+        SortKey::Gap => row.gap.map(|gap| SortValue::Number(gap as f64)),
         SortKey::Attribute(key) => row.attributes.get(key).map(|value| match value {
             Value::Number(number) => SortValue::Number(number.as_f64().unwrap_or_default()),
             other => SortValue::Text(value_text(other)),
@@ -334,6 +347,7 @@ fn event_row<T: ReadTxn>(mut record: EventRecord, origins: &mut OriginNames<'_, 
     Row {
         author,
         commented,
+        gap: None,
         ..record_row(record)
     }
 }
@@ -352,6 +366,7 @@ pub fn record_row(record: EventRecord) -> Row {
         sources: Vec::new(),
         catalogue: None,
         commented: false,
+        gap: None,
     }
 }
 
@@ -433,6 +448,24 @@ mod tests {
     }
 
     #[test]
+    fn a_comparisons_rows_carry_their_gap_and_the_table_shows_it() {
+        use crate::compare::{Kept, rule};
+        let doc = room();
+        let compared = rule("c-static", "c-smart", Kept::Gaps, 0.0);
+        let made =
+            crate::edit::new_smart_catalogue(&mut doc.transact_mut(), "Gaps", "me", &compared)
+                .unwrap();
+        let txn = doc.transact();
+        let rows = rows(&txn, &made).unwrap();
+        assert!(!rows.is_empty() && rows.iter().all(|row| row.gap.is_some()));
+        let order: Vec<usize> = (0..rows.len()).collect();
+        assert!(fixed_columns(&rows, &order, &SortKey::Start).contains(&SortKey::Gap));
+        let plain = catalogue("c-static");
+        let order: Vec<usize> = (0..plain.len()).collect();
+        assert!(!fixed_columns(&plain, &order, &SortKey::Start).contains(&SortKey::Gap));
+    }
+
+    #[test]
     fn a_row_says_whether_its_event_has_a_comment() {
         let doc = room();
         model::set_comment(&mut doc.transact_mut(), "e1", Some("check the field"));
@@ -499,6 +532,7 @@ mod tests {
                 sources: Vec::new(),
                 catalogue: None,
                 commented: false,
+                gap: None,
             }
         );
     }
@@ -623,6 +657,7 @@ mod tests {
             sources: Vec::new(),
             catalogue: None,
             commented: false,
+            gap: None,
         }
     }
 

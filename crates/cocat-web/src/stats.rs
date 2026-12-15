@@ -450,6 +450,7 @@ mod tests {
             sources: Vec::new(),
             catalogue: None,
             commented: false,
+            gap: None,
         }
     }
 

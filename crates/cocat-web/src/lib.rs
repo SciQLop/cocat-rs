@@ -5,6 +5,7 @@
 
 pub mod agent_tools;
 pub mod catalogues;
+pub mod compare;
 pub mod detail;
 pub mod edit;
 pub mod format;

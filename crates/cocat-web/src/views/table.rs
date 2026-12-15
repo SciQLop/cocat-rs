@@ -29,6 +29,7 @@ fn fixed(key: &SortKey) -> (&'static str, &'static str, f64) {
         SortKey::Start => ("Start", "w-start", 180.0),
         SortKey::Duration => ("Duration", "w-duration", 110.0),
         SortKey::Catalogue => ("Catalogue", "w-catalogue", 220.0),
+        SortKey::Gap => ("Gap", "w-duration", 110.0),
         SortKey::Tags => ("Tags", "w-tags", 190.0),
         SortKey::Confidence => ("Confidence", "w-confidence", 130.0),
         SortKey::Status => ("Status", "w-status", 120.0),
@@ -273,6 +274,10 @@ fn cell(row: &Row, key: &SortKey, hits: &Hits) -> AnyView {
             let name = row.catalogue.clone().unwrap_or_default();
             // Unmarked: a search's words never match the catalogue's name.
             view! { <td class="text" title=name.clone()>{name.clone()}</td> }.into_any()
+        }
+        SortKey::Gap => {
+            let gap = row.gap.map(duration_text).unwrap_or_default();
+            view! { <td class="mono">{gap}</td> }.into_any()
         }
         SortKey::Confidence => view! { <td>{confidence(row.confidence)}</td> }.into_any(),
         SortKey::Status => view! { <td>{status(row, hits)}</td> }.into_any(),
