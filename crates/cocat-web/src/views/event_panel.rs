@@ -54,12 +54,33 @@ pub fn EventPanel(
     let content = move || match shown.get() {
         Shown::Nothing => view! { <Statistics screen/> }.into_any(),
         Shown::Derived(row) => derived(&row).into_any(),
-        Shown::Public(row) => public(&row).into_any(),
-        Shown::Event(uuid) => view! {
-            <Event uuid=uuid.clone() selected/>
-            <LastChanges uuid shown=route/>
+        Shown::Public(row) => {
+            let range = (row.start, row.stop, Vec::new());
+            view! {
+                {public(&row)}
+                <CopyRange read=Callback::new(move |()| Some(range.clone()))/>
+            }
+            .into_any()
         }
-        .into_any(),
+        Shown::Event(uuid) => {
+            let room = use_context::<Room>().map(StoredValue::new_local);
+            let event = uuid.clone();
+            // Read when copied: the times may have been edited since the panel opened.
+            let read = Callback::new(move |()| {
+                let found = room?.with_value(|room| {
+                    room.read_untracked(|txn| cocat_core::model::event(txn, &event))
+                })?;
+                let nanos =
+                    |time: cocat_core::time::Timestamp| time.unix_nanos().unwrap_or_default();
+                Some((nanos(found.start), nanos(found.stop), found.products))
+            });
+            view! {
+                <Event uuid=uuid.clone() selected/>
+                <CopyRange read/>
+                <LastChanges uuid shown=route/>
+            }
+            .into_any()
+        }
     };
     view! {
         <aside class="panel" class:showing-event=move || shown.with(|shown| *shown != Shown::Nothing)
@@ -108,6 +129,48 @@ fn CopyLink(catalogue: String, event: String) -> impl IntoView {
             title="Copy a link that opens this event">
             {move || if copied.get() { "Link copied" } else { "Copy link" }}
         </button>
+    }
+}
+
+/// Copies the event's time range for another tool: ISO 8601, or a Speasy call with margins.
+#[component]
+fn CopyRange(read: Callback<(), Option<(i64, i64, Vec<String>)>>) -> impl IntoView {
+    use crate::time_range::{iso_range, speasy};
+    let copied = RwSignal::new(None::<&'static str>);
+    let menu = NodeRef::<leptos::html::Details>::new();
+    type Format = fn(i64, i64, &[String]) -> String;
+    let formats: [(&'static str, Format); 2] = [
+        ("ISO 8601", |start, stop, _| iso_range(start, stop)),
+        ("Speasy, with margins", speasy),
+    ];
+    let items = formats
+        .into_iter()
+        .map(|(label, format)| {
+            let copy = move |_| {
+                let Some((start, stop, products)) = read.run(()) else {
+                    return;
+                };
+                let text = format(start, stop, &products);
+                if let Some(menu) = menu.get_untracked() {
+                    menu.set_open(false);
+                }
+                leptos::task::spawn_local(async move {
+                    if crate::views::invite::write_clipboard(&text).await {
+                        copied.try_set(Some(label));
+                    }
+                });
+            };
+            view! { <button type="button" on:click=copy>{label}</button> }
+        })
+        .collect_view();
+    view! {
+        <div class="copy-range">
+            <details class="menu-button" data-menu node_ref=menu>
+                <summary class="button">"Copy time range"<span class="caret" aria-hidden="true">"▾"</span></summary>
+                <div class="menu">{items}</div>
+            </details>
+            <span class="quiet" role="status">{move || copied.get().map(|label| format!("Copied as {label}"))}</span>
+        </div>
     }
 }
 

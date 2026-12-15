@@ -12,6 +12,8 @@ const MINUTE: &[BorrowedFormatItem<'_>] =
     format_description!("[year]-[month]-[day] [hour]:[minute]");
 const DATE: &[BorrowedFormatItem<'_>] = format_description!("[year]-[month]-[day]");
 const CLOCK: &[BorrowedFormatItem<'_>] = format_description!("[hour]:[minute]:[second]");
+const ISO: &[BorrowedFormatItem<'_>] =
+    format_description!("[year]-[month]-[day]T[hour]:[minute]:[second]Z");
 
 /// A length in its two largest units: "41 s", "1 min 03 s", "2 h 05 min", "3 d 4 h", "20 min".
 pub fn duration_text(nanos: i64) -> String {
@@ -47,6 +49,11 @@ pub fn person_text(person: &str) -> &str {
 /// UTC, to the second.
 pub fn time_text(nanos: i64) -> String {
     formatted(nanos, TIME)
+}
+
+/// A time in ISO 8601, UTC, to the second: `2015-03-17T10:00:00Z`.
+pub fn iso_text(nanos: i64) -> String {
+    formatted(nanos, ISO)
 }
 
 pub fn minute_text(nanos: i64) -> String {

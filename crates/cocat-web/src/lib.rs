@@ -39,6 +39,7 @@ pub mod sql_tools;
 pub mod stats;
 pub mod submissions;
 pub mod sync;
+pub mod time_range;
 pub mod transfer;
 pub mod upload;
 pub mod workspace;

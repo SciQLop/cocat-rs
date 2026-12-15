@@ -1989,3 +1989,5 @@ a.home-project:hover { color: var(--accent); }
 .stat-chart .histogram-bar[disabled] { cursor: default; }
 .stat-attributes .stat-bars { margin-top: 6px; }
 .stat-attributes .stat-name.link-button { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.copy-range { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: 13px; }
