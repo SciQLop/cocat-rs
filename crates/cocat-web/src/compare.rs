@@ -34,6 +34,41 @@ pub fn name(a: &str, b: &str, kept: Kept, minutes: f64) -> String {
     }
 }
 
+/// The catalogue a comparison's rule holds its events against, to draw it beside them; none
+/// for any other rule.
+pub fn compared_with(rule: &Value) -> Option<String> {
+    let pair = rule.get("window").or_else(|| rule.get("closest"))?;
+    let other = pair.get(1)?.get("catalogue")?.as_str()?;
+    Some(other.to_owned())
+}
+
+/// What the form compares with: a catalogue of this project, or a public one, copied in
+/// first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Other {
+    Here(String),
+    Public(String),
+}
+
+const PUBLIC: &str = "public:";
+
+impl Other {
+    /// The value of its option in the form's list.
+    pub fn value(&self) -> String {
+        match self {
+            Other::Here(uuid) => uuid.clone(),
+            Other::Public(id) => format!("{PUBLIC}{id}"),
+        }
+    }
+
+    pub fn from_value(value: &str) -> Self {
+        value.strip_prefix(PUBLIC).map_or_else(
+            || Other::Here(value.to_owned()),
+            |id| Other::Public(id.to_owned()),
+        )
+    }
+}
+
 /// The minutes typed: a number, zero or more.
 pub fn minutes(typed: &str) -> Option<f64> {
     typed
@@ -81,6 +116,31 @@ mod tests {
             name("FTEs", "Shocks", Kept::Gaps, 10.0),
             "Gaps to Shocks: FTEs"
         );
+    }
+
+    #[test]
+    fn a_comparison_names_the_catalogue_it_compares_with() {
+        for kept in [Kept::Near, Kept::Gaps] {
+            assert_eq!(
+                compared_with(&rule("a", "b", kept, 1.0)).as_deref(),
+                Some("b")
+            );
+        }
+        assert_eq!(compared_with(&json!({"catalogue": "a"})), None);
+        let filtered = json!({"window": [{"catalogue": "a"}, {"filter": {"all": true}, "where": {}}], "within": 1});
+        assert_eq!(
+            compared_with(&filtered),
+            None,
+            "only a whole catalogue is drawn"
+        );
+    }
+
+    #[test]
+    fn the_other_side_is_this_projects_catalogue_or_a_public_one() {
+        for other in [Other::Here("c1".into()), Other::Public("p1".into())] {
+            assert_eq!(Other::from_value(&other.value()), other);
+        }
+        assert_eq!(Other::from_value("c1"), Other::Here("c1".into()));
     }
 
     #[test]

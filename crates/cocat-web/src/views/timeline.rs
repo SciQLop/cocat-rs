@@ -4,7 +4,8 @@ use leptos::html::Div;
 use leptos::prelude::*;
 use web_sys::PointerEvent;
 
-use crate::layout::{Bar, bars_against, histogram, slice_label, ticks};
+use crate::catalogues::Beside;
+use crate::layout::{Bar, bars_against, histogram, lane, slice_label, ticks};
 use crate::period::{Extent, Grip, Period, Tap, counts_text, strip_label};
 use crate::rows::Row;
 use crate::views::catalogue::Members;
@@ -35,6 +36,9 @@ pub fn Timeline(
     matching: Memo<Vec<usize>>,
     period: RwSignal<Option<Period>>,
     selected: RwSignal<Option<Row>>,
+    /// The catalogue a comparison compares with, drawn under the strip.
+    #[prop(optional)]
+    beside: Option<Memo<Option<Beside>>>,
 ) -> impl IntoView {
     let strip = Memo::new(move |_| {
         members.with(|members| {
@@ -95,11 +99,28 @@ pub fn Timeline(
                 {move || marker(extent.get()?, selected.get()?)}
                 {tip}
             </Brush>
+            {move || {
+                let other = beside?.get()?;
+                let bars = lane(&other.ranges, &extent.get()?, BUCKETS);
+                Some(view! {
+                    <div class="lane" aria-hidden="true">
+                        {bars.iter().map(|other| bar(other, "bar other")).collect_view()}
+                    </div>
+                })
+            }}
             <div class="axis">
                 {move || strip.with(|strip| {
                     strip.ticks.iter().map(|tick| view! { <span>{tick.clone()}</span> }).collect_view()
                 })}
             </div>
+            {move || {
+                let other = beside?.get()?;
+                let empty = extent.get().is_none_or(|extent| lane(&other.ranges, &extent, BUCKETS).is_empty());
+                Some(view! {
+                    <p class="lane-legend"><span class="swatch" aria-hidden="true"></span>
+                        {format!("Below: the events of {}", lane_name(&other.name, empty))}</p>
+                })
+            }}
         </section>
     }
 }
@@ -213,6 +234,14 @@ pub fn PeriodLine(
                 <button type="button" class="link-button" on:click=move |_| period.set(None)>"✕ Clear"</button>
             </p>
         </Show>
+    }
+}
+
+fn lane_name(name: &str, empty: bool) -> String {
+    if empty {
+        format!("{name} · no events in this period")
+    } else {
+        name.to_owned()
     }
 }
 

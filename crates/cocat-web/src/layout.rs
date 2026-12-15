@@ -127,6 +127,17 @@ pub fn bars_against(counts: &[u32], fullest: u32) -> Vec<Bar> {
         .collect()
 }
 
+/// The bars of a compared catalogue's events under the strip of `extent`: those outside it
+/// are left out, not heaped on its edges.
+pub fn lane(ranges: &[(i64, i64)], extent: &Extent, buckets: usize) -> Vec<Bar> {
+    let inside: Vec<(i64, i64)> = ranges
+        .iter()
+        .copied()
+        .filter(|&(start, stop)| stop >= extent.first && start <= extent.last)
+        .collect();
+    bars(&histogram(&inside, extent, buckets))
+}
+
 /// What the strip says of slice `at` under the pointer: its events, out of the whole
 /// catalogue's when a filter keeps fewer, then its dates.
 pub fn slice_label(at: usize, matched: &[u32], whole: &[u32], extent: &Extent) -> String {
@@ -350,6 +361,23 @@ mod tests {
                     height: 50.0
                 },
             ]
+        );
+    }
+
+    #[test]
+    fn the_compared_catalogue_draws_only_what_lies_in_the_strip() {
+        let extent = Extent {
+            first: 100,
+            last: 200,
+        };
+        let lane = lane(&[(0, 50), (100, 150), (250, 300)], &extent, 2);
+        assert_eq!(
+            lane,
+            [Bar {
+                left: 0.0,
+                width: 50.0,
+                height: 100.0
+            }]
         );
     }
 

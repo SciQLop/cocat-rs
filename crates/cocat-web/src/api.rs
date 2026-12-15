@@ -244,6 +244,18 @@ pub async fn copy_version(
     Ok(copied.room)
 }
 
+/// Copies public catalogue `public` into project `room`; the copy's uuid comes back.
+pub async fn copy_public(api: &str, public: &str, room: &str) -> Result<String, ApiError> {
+    #[derive(serde::Deserialize)]
+    struct Copied {
+        catalogue: String,
+    }
+    let url = at(api, &["public", public, "copies"])?;
+    let body = json!({ "room": room }).to_string();
+    let copied: Copied = json_body(Request::post(&url), body).await?;
+    Ok(copied.catalogue)
+}
+
 /// The visitor's projects, by name.
 pub async fn projects(api: &str) -> Result<Vec<Project>, ApiError> {
     json(Request::get(&at(api, &["rooms"])?)).await

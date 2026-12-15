@@ -2025,3 +2025,9 @@ a.home-project:hover { color: var(--accent); }
 }
 .strip-tip.flip { transform: translateX(calc(-100% - 6px)); }
 .own-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+
+/* The catalogue a comparison compares with, as a thin strip under the timeline. */
+.lane { position: relative; height: 14px; margin-top: 2px; border-bottom: 1px dashed var(--line); }
+.bar.other { background: var(--smart); opacity: 0.7; }
+.lane-legend { margin: 4px 0 0; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.lane-legend .swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--smart); opacity: 0.7; flex: none; }

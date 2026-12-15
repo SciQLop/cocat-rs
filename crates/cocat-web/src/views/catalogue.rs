@@ -137,6 +137,11 @@ fn CatalogueView(
     if let Some(uuid) = kept.selected {
         selected.set(room.read_untracked(|txn| crate::rows::event(txn, &uuid)));
     }
+    let compared = room.clone();
+    let beside = Memo::new(move |_| match shown.get() {
+        Route::Catalogue(uuid) => compared.read(|txn| crate::catalogues::beside(txn, &uuid)),
+        _ => None,
+    });
     let linked = room.clone();
     let select_linked = move || {
         let hash = window().location().hash().unwrap_or_default();
@@ -427,7 +432,7 @@ fn CatalogueView(
             <TrashedCatalogues/>
         })}
         <Show when=move || members.with(|members| members.is_ok_and(|rows| !rows.is_empty()))>
-            <Timeline members matching period selected/>
+            <Timeline members matching period selected beside/>
         </Show>
         <PeriodLine period order members/>
         <Table members order sorting columns selected empty empty_link scroll_top hits/>

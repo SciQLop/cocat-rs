@@ -68,6 +68,39 @@ pub struct CatalogueList {
     pub trashed: Vec<Named>,
 }
 
+/// The catalogue a comparison holds its events against, drawn under its timeline.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Beside {
+    pub name: String,
+    pub ranges: Vec<(i64, i64)>,
+}
+
+/// What catalogue `uuid` compares with, when its rule is a comparison of the project's
+/// catalogues; none for any other catalogue.
+pub fn beside<T: ReadTxn>(txn: &T, uuid: &str) -> Option<Beside> {
+    let listed = model::catalogues(txn);
+    let rule = listed
+        .iter()
+        .find(|item| item.uuid == uuid)?
+        .rule
+        .as_ref()?;
+    let other = crate::compare::compared_with(rule)?;
+    let name = listed.iter().find(|item| item.uuid == other)?.name.clone();
+    let members = model::catalogue_members(txn, &other)?.ok()?;
+    Some(Beside {
+        name,
+        ranges: members.iter().filter_map(span).collect(),
+    })
+}
+
+fn span(member: &model::Member) -> Option<(i64, i64)> {
+    let (start, stop) = match member {
+        model::Member::Event { record, .. } => (record.start, record.stop),
+        model::Member::Derived { start, stop, .. } => (*start, *stop),
+    };
+    Some((start.unix_nanos()?, stop.unix_nanos()?))
+}
+
 /// The tags the catalogues carry, each with how many carry it, by name ignoring case.
 pub fn tag_counts(items: &[CatalogueItem]) -> Vec<(String, usize)> {
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
@@ -193,6 +226,33 @@ mod tests {
             model::delete_catalogue(&mut txn, "c-old");
         }
         doc
+    }
+
+    #[test]
+    fn a_comparison_brings_the_events_of_the_catalogue_it_compares_with() {
+        let doc = room();
+        {
+            let mut txn = doc.transact_mut();
+            model::create_catalogue(&mut txn, &catalogue("c-near", "Near")).unwrap();
+            let rule = crate::compare::rule("c-s", "c-b", crate::compare::Kept::Near, 5.0);
+            model::set_catalogue_rule(&mut txn, "c-near", Some(&rule)).unwrap();
+        }
+        let txn = doc.transact();
+
+        let other = beside(&txn, "c-near").unwrap();
+
+        assert_eq!(other.name, "Bow shock crossings");
+        let second = |at: i64| (1_573_000_000 + at) * 1_000_000_000;
+        assert_eq!(
+            other.ranges,
+            [(second(0), second(30)), (second(200), second(230))]
+        );
+        assert_eq!(
+            beside(&txn, "c-b"),
+            None,
+            "a plain catalogue compares nothing"
+        );
+        assert_eq!(beside(&txn, "c-s"), None, "nor does another smart one");
     }
 
     fn item(name: &str, tags: &[&str]) -> CatalogueItem {

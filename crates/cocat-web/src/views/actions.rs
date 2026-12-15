@@ -227,12 +227,17 @@ pub fn Freeze(uuid: String, form: RwSignal<Form>) -> impl IntoView {
     }
 }
 
-/// Compares the catalogue on screen with another of the project: a new smart catalogue keeps
-/// its events near the other's, or all of them with their gap to the other's.
+/// Compares the catalogue on screen with another of the project, or a public one copied in
+/// first: a new smart catalogue keeps its events near the other's, or all of them with their
+/// gap to the other's.
 #[component]
 pub fn Compare(uuid: String, form: RwSignal<Form>) -> impl IntoView {
-    use crate::compare::{self, Kept};
+    use crate::compare::{self, Kept, Other};
     let room = expect_context::<Room>();
+    let projects = expect_context::<Projects>();
+    if projects.public.with_untracked(Option::is_none) {
+        projects.reload_public(|_| {});
+    }
     let listed: Vec<(String, String)> = room
         .read_untracked(|txn| model::catalogues(txn))
         .into_iter()
@@ -245,44 +250,111 @@ pub fn Compare(uuid: String, form: RwSignal<Form>) -> impl IntoView {
         .filter(|(id, _)| *id != uuid)
         .cloned()
         .collect();
-    let other = RwSignal::new(others.first().map(|(id, _)| id.clone()).unwrap_or_default());
+    let public = move || -> Vec<(String, String)> {
+        projects.public.with(|all| {
+            all.iter()
+                .flatten()
+                .map(|catalogue| (catalogue.id.clone(), catalogue.name.clone()))
+                .collect()
+        })
+    };
+    let first = others
+        .first()
+        .map(|(id, _)| Other::Here(id.clone()).value())
+        .unwrap_or_default();
+    let other = RwSignal::new(first);
     let kept = RwSignal::new(Kept::Near);
     let typed = RwSignal::new("10".to_owned());
     let error: Error = RwSignal::new(None);
-    let show = crate::views::links::opener();
+    let busy = RwSignal::new(false);
+    let show = StoredValue::new_local(crate::views::links::opener());
     let names = StoredValue::new(listed);
+    let (room, this_uuid) = (StoredValue::new_local(room), StoredValue::new(uuid));
+    let finish = move |b: String, b_name: String, how: Kept, minutes: f64| {
+        let a = this_uuid.get_value();
+        let rule = compare::rule(&a, &b, how, minutes);
+        let name = compare::name(
+            &names.with_value(|names| name_in(names, &a)),
+            &b_name,
+            how,
+            minutes,
+        );
+        let written = room.with_value(|room| {
+            let author = room.config.user_email.clone();
+            room.write(|txn| edit::new_smart_catalogue(txn, &name, &author, &rule))
+        });
+        match written {
+            Ok(made) => {
+                form.set(Form::Closed);
+                show.with_value(|show| show(made));
+            }
+            Err(failure) => error.set(Some(failure.to_string())),
+        }
+    };
     let make = move |event: leptos::ev::SubmitEvent| {
         event.prevent_default();
         let Some(minutes) = compare::minutes(&typed.get_untracked()) else {
             error.set(Some("Type the minutes as a number, 0 or more.".to_owned()));
             return;
         };
-        let (b, how) = (other.get_untracked(), kept.get_untracked());
-        let rule = compare::rule(&uuid, &b, how, minutes);
-        let name = names.with_value(|names| {
-            compare::name(&name_in(names, &uuid), &name_in(names, &b), how, minutes)
-        });
-        let author = room.config.user_email.clone();
-        match room.write(|txn| edit::new_smart_catalogue(txn, &name, &author, &rule)) {
-            Ok(made) => {
-                form.set(Form::Closed);
-                show(made);
+        let how = kept.get_untracked();
+        match Other::from_value(&other.get_untracked()) {
+            Other::Here(b) => {
+                let b_name = names.with_value(|names| name_in(names, &b));
+                finish(b, b_name, how, minutes);
             }
-            Err(failure) => error.set(Some(failure.to_string())),
+            Other::Public(id) => {
+                let b_name = untrack(public)
+                    .into_iter()
+                    .find(|(public, _)| *public == id)
+                    .map(|(_, name)| name)
+                    .unwrap_or_default();
+                let project = room.with_value(|room| room.config.room_id.clone());
+                busy.set(true);
+                leptos::task::spawn_local(async move {
+                    match crate::api::copy_public(&projects.api(), &id, &project).await {
+                        Ok(b) => finish(b, b_name, how, minutes),
+                        Err(failure) => error.set(Some(failure.to_string())),
+                    }
+                    busy.set(false);
+                });
+            }
         }
     };
-    let none = others.is_empty();
+    let alone = others.is_empty();
+    let none = move || alone && public().is_empty();
+    Effect::new(move |_| {
+        if other.with_untracked(String::is_empty)
+            && let Some((id, _)) = public().into_iter().next()
+        {
+            other.set(Other::Public(id).value());
+        }
+    });
     view! {
         <form class="inline-form compare-form" on:submit=make>
             <p class="quiet">{format!(
                 "A new smart catalogue compares “{this}” with another catalogue. It follows both as they change."
             )}</p>
-            {none.then(|| view! { <p class="quiet">"This project has no other catalogue to compare with."</p> })}
+            <Show when=none>
+                <p class="quiet">"There is no other catalogue to compare with."</p>
+            </Show>
             <label>"Compare with"
                 <select disabled=none on:change=move |event| other.set(event_target_value(&event))>
-                    {others.into_iter().map(|(id, name)| view! { <option value=id>{name}</option> }).collect_view()}
+                    <optgroup label="In this project">
+                        {others.into_iter().map(|(id, name)| view! {
+                            <option value=Other::Here(id).value()>{name}</option>
+                        }).collect_view()}
+                    </optgroup>
+                    <optgroup label="Public catalogues">
+                        {move || public().into_iter().map(|(id, name)| view! {
+                            <option value=Other::Public(id).value()>{name}</option>
+                        }).collect_view()}
+                    </optgroup>
                 </select>
             </label>
+            <Show when=move || other.with(|value| matches!(Other::from_value(value), Other::Public(_)))>
+                <p class="quiet">"A public catalogue is copied into this project first. The comparison follows the copy, not later changes to the public one."</p>
+            </Show>
             <fieldset>
                 <legend>"Keep"</legend>
                 <label><input type="radio" name="compare-kept" checked=true
@@ -297,7 +369,9 @@ pub fn Compare(uuid: String, form: RwSignal<Form>) -> impl IntoView {
             </fieldset>
             {error_line(error)}
             <div class="row-buttons">
-                <button type="submit" class="button primary" disabled=none>"Compare"</button>
+                <button type="submit" class="button primary" disabled=move || none() || busy.get()>
+                    {move || if busy.get() { "Copying…" } else { "Compare" }}
+                </button>
                 <button type="button" class="button" on:click=move |_| form.set(Form::Closed)>"Cancel"</button>
             </div>
         </form>
