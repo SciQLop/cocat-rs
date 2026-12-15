@@ -112,6 +112,8 @@ fn App(config: RoomConfig) -> impl IntoView {
     let loader_config = config.clone();
     let room = Room::new(config);
     provide_context(room.clone());
+    let selected = RwSignal::new(None::<Row>);
+    crate::views::unseen::Unseen::provide(&room, selected);
     Lookups::provide(&room);
     let files: ProjectFiles = RwSignal::new(FilesState::initial(config_has_files));
     provide_context(files);
@@ -139,7 +141,6 @@ fn App(config: RoomConfig) -> impl IntoView {
         }
         now
     });
-    let selected = RwSignal::new(None::<Row>);
     let screen = RwSignal::new(None);
     let importer = Importer::new();
     provide_context(importer);

@@ -14,6 +14,7 @@ use crate::preview::sort_hint;
 use crate::rows::{Row, SortKey, alike, fixed_columns, left_out, stepped};
 use crate::state::Room;
 use crate::views::catalogue::Members;
+use crate::views::unseen::Unseen;
 
 /// Every row's height in pixels; the stylesheet sets the same.
 const ROW: f64 = 40.0;
@@ -233,6 +234,17 @@ fn row(
         }
     };
     let editor = Memo::new(move |_| editor());
+    let unseen = use_context::<Unseen>();
+    let changed = {
+        let uuid = row.uuid.clone();
+        Memo::new(move |_| unseen.is_some_and(|unseen| unseen.has(uuid.as_deref())))
+    };
+    let title = move || match editor.get() {
+        Some(peer) => Some(format!("{} is editing this event", peer.email)),
+        None => changed
+            .get()
+            .then(|| "Changed by others since your last visit".to_owned()),
+    };
     let is_selected = {
         let key = (row.uuid.clone(), row.start, row.stop);
         move || {
@@ -255,7 +267,8 @@ fn row(
         <tr class="row" aria-selected=move || is_selected().to_string()
             class:peer=move || editor.with(Option::is_some)
             style=move || editor.with(|peer| peer.as_ref().map(|peer| format!("--peer: {}", peer.color)))
-            title=move || editor.with(|peer| peer.as_ref().map(|peer| format!("{} is editing this event", peer.email)))
+            class:unseen=changed
+            title=title
             on:click=move |_| selected.set(Some(picked.clone()))>
             {keys.iter().map(|key| cell(row, key, hits)).collect_view()}
             {attributes}

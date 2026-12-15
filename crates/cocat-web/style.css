@@ -1994,3 +1994,10 @@ a.home-project:hover { color: var(--accent); }
 
 .avatar.follow { border: 0; padding: 0; font: inherit; cursor: pointer; }
 .avatar.follow:hover, .avatar.follow:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Changed by others since the last visit: an unread mark, as in a mail list. */
+.events tr.row.unseen td:first-child { font-weight: 600; }
+.events tr.row.unseen td:first-child::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px;
+  border-radius: 50%; background: var(--accent); vertical-align: middle;
+}

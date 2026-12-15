@@ -2,6 +2,7 @@
 //! their projects since they last opened them.
 
 use std::cmp::Reverse;
+use std::collections::BTreeSet;
 
 use axum::Json;
 use axum::extract::State;
@@ -12,7 +13,7 @@ use uuid::Uuid;
 
 use cocat_core::role::Role;
 
-use crate::api::{ApiError, CurrentUser};
+use crate::api::{ApiError, ApiPath, CurrentUser, membership};
 use crate::db::{self, RoomRow};
 use crate::history::versions::Version;
 use crate::history_api::{VersionView, room_versions, views};
@@ -27,7 +28,9 @@ const NEWS_WINDOW_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 const CHANGES_SHOWN: usize = 5;
 
 pub fn router() -> OpenApiRouter<AppState> {
-    OpenApiRouter::new().routes(routes!(home))
+    OpenApiRouter::new()
+        .routes(routes!(home))
+        .routes(routes!(news))
 }
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]
@@ -175,6 +178,52 @@ async fn readable_versions(state: &AppState, room_id: &str) -> Vec<Version> {
         tracing::warn!(?error, room = %room_id, "the home page skips a project's history");
         Vec::new()
     })
+}
+
+#[derive(Debug, Serialize, utoipa::ToSchema)]
+struct News {
+    /// The visit before this one, or 30 days ago when later or on a first visit.
+    since_ms: i64,
+    /// The events others added or changed since, in no particular order.
+    events: Vec<String>,
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/rooms/{room_id}/news",
+    params(("room_id" = String, Path, description = "Project id (a room in the API)")),
+    security(("cookie" = [])),
+    responses(
+        (status = 200, description = "The events others changed since the caller's visit before this one", body = News),
+        (status = 401, description = "No valid session", body = Detail),
+        (status = 404, description = "Not a project the caller is a member of", body = Detail),
+    )
+)]
+async fn news(
+    State(state): State<AppState>,
+    CurrentUser(user): CurrentUser,
+    ApiPath(room_id): ApiPath<String>,
+) -> Result<Json<News>, ApiError> {
+    membership(&state, &room_id, user.id).await?;
+    let horizon = room::now_ms() - NEWS_WINDOW_MS;
+    let previous = db::room_previously_seen(&state.pool, user.id, &room_id).await?;
+    let since_ms = previous.map_or(horizon, |seen| seen.max(horizon));
+    let events: BTreeSet<String> = room_versions(&state, &room_id)
+        .await?
+        .into_iter()
+        .filter(|version| is_news(version, user.id, since_ms))
+        .flat_map(|version| {
+            version
+                .events
+                .added
+                .into_iter()
+                .chain(version.events.changed)
+        })
+        .collect();
+    Ok(Json(News {
+        since_ms,
+        events: events.into_iter().collect(),
+    }))
 }
 
 /// Someone else's version that ended after `since`; one's own changes are not news.

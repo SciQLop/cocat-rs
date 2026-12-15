@@ -598,3 +598,28 @@ async fn leaving_a_project_marks_it_seen() {
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
 }
+
+#[tokio::test]
+async fn a_project_tells_which_events_others_changed_since_the_visit_before_this_one() {
+    let world = World::start().await;
+    let seen = now_ms() - DAY;
+    world.write(LAB, world.bob, seen - 20 * MINUTE, "before");
+    world.write(LAB, world.bob, seen + 10 * MINUTE, "theirs");
+    world.write(LAB, world.alice, seen + 20 * MINUTE, "mine");
+    world.seen(LAB, world.alice, seen).await;
+    db::open_room_seen(&world.state.pool, world.alice, LAB, now_ms())
+        .await
+        .unwrap();
+
+    let (status, news) = world
+        .call(Method::GET, &format!("/api/rooms/{LAB}/news"), world.alice)
+        .await;
+
+    assert_eq!(status, StatusCode::OK, "{news}");
+    assert_eq!(news["since_ms"], seen);
+    assert_eq!(news["events"], serde_json::json!(["theirs"]));
+    let (status, _) = world
+        .call(Method::GET, &format!("/api/rooms/{LAB}/news"), world.carol)
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "not a member");
+}

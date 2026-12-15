@@ -157,7 +157,9 @@ async fn open_socket(
     let Some(session) = auth::request_token_hash(&headers) else {
         return StatusCode::UNAUTHORIZED.into_response();
     };
-    mark_seen(&state, &project, user.id).await;
+    if let Err(error) = db::open_room_seen(&state.pool, user.id, &project, room::now_ms()).await {
+        tracing::warn!(%error, room = %project, "cannot mark the project seen");
+    }
     let limit = max_message_bytes(role);
     let mut response = upgrade
         .max_message_size(limit)

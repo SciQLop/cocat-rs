@@ -438,6 +438,13 @@ const ROWS: &[Row] = &[
     .room_any(),
     row(
         "GET",
+        "/api/rooms/{room}/news",
+        Guard::RoomViewer,
+        Style::Api,
+    )
+    .room_any(),
+    row(
+        "GET",
         "/api/rooms/{room}/history/{version}",
         Guard::RoomViewer,
         Style::Api,

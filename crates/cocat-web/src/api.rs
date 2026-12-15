@@ -40,6 +40,22 @@ pub async fn history(
     Ok(history.versions)
 }
 
+#[derive(serde::Deserialize)]
+struct News {
+    events: Vec<String>,
+}
+
+/// The events others added or changed since the visitor's visit before this one.
+pub async fn news(config: &RoomConfig) -> Result<Vec<String>, ApiError> {
+    let mut url = url::Url::parse(&config.api_url).map_err(|_| ApiError::Url)?;
+    url.path_segments_mut()
+        .map_err(|_| ApiError::Url)?
+        .pop_if_empty()
+        .extend(["rooms", &config.room_id, "news"]);
+    let news: News = json(Request::get(url.as_str())).await?;
+    Ok(news.events)
+}
+
 /// One page of what the version changed, for a catalogue or the room: the first without a
 /// cursor, else the one the previous page named.
 pub async fn changes_page(

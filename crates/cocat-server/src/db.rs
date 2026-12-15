@@ -1322,6 +1322,42 @@ pub async fn touch_room_seen(
     Ok(())
 }
 
+/// Records that `user` opens `room_id` at `seen_ms`, keeping the visit before as the
+/// previous one.
+pub async fn open_room_seen(
+    pool: &SqlitePool,
+    user: Uuid,
+    room_id: &str,
+    seen_ms: i64,
+) -> Result<(), DbError> {
+    sqlx::query(
+        "INSERT INTO room_seen (user_id, room_id, seen_ms) VALUES (?, ?, ?)
+         ON CONFLICT (user_id, room_id)
+         DO UPDATE SET previous_seen_ms = room_seen.seen_ms, seen_ms = excluded.seen_ms",
+    )
+    .bind(user.to_string())
+    .bind(room_id)
+    .bind(seen_ms)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+/// When `user` saw `room_id` before the current visit; none on a first visit.
+pub async fn room_previously_seen(
+    pool: &SqlitePool,
+    user: Uuid,
+    room_id: &str,
+) -> Result<Option<i64>, DbError> {
+    let seen: Option<(Option<i64>,)> =
+        sqlx::query_as("SELECT previous_seen_ms FROM room_seen WHERE user_id = ? AND room_id = ?")
+            .bind(user.to_string())
+            .bind(room_id)
+            .fetch_optional(pool)
+            .await?;
+    Ok(seen.and_then(|(previous,)| previous))
+}
+
 /// When `user` last opened each project they opened, by project.
 pub async fn rooms_seen(pool: &SqlitePool, user: Uuid) -> Result<HashMap<String, i64>, DbError> {
     let rows: Vec<(String, i64)> =
