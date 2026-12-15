@@ -1101,7 +1101,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20Interplanetary%20magnetic%20clouds",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_interplanetary-magnetic-clouds.txt",
         ]),
         read: hpevent,
         part: "",
@@ -1114,7 +1114,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20interplanetary%20shocks",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_interplanetary-shocks.txt",
         ]),
         read: hpevent,
         part: "",
@@ -1127,7 +1127,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20SW%20high%20speed%20streams",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_solar-wind-high-speed-streams.txt",
         ]),
         read: hpevent,
         part: "",
@@ -1140,7 +1140,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20low%20speed%20stream%20intervals%20in%20the%20SW",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_low-speed-stream-intervals-solar-wind.txt",
         ]),
         read: hpevent,
         part: "",
@@ -1153,7 +1153,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20interactive%20regions%20in%20the%20SW",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_interactive-regions-SW.txt",
         ]),
         read: hpevent,
         part: "",
@@ -1166,7 +1166,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20magnetic%20field%20sector%20boundary%20crossings",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_magnetic-field-sector-boundary-crossings.txt",
         ]),
         read: hpevent,
         part: "",
@@ -1179,7 +1179,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20intervals%20of%20IMF%20Bz%20northward",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_intervals-IMF-Bz-northward.txt",
         ]),
         read: hpevent,
         part: "",
@@ -1192,7 +1192,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20intervals%20of%20IMF%20Bz%20southward",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_intervals-IMF-Bz-southward.txt",
         ]),
         read: hpevent,
         part: "",
@@ -1205,7 +1205,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20changes%20in%20the%20direction%20of%20the%20Ey%20component%20of%20the%20electric%20field",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_changes-direction-Ey-component-electric-field.txt",
         ]),
         read: hpevent,
         part: "",
@@ -1218,7 +1218,7 @@ static LISTS: [List; 254] = [
         credit: "Lepping and Berdichevsky, ISTP Solar Wind Catalog (spase://NASA/Catalog/ISTP/SWCAT), from the CDAWeb event lists, https://cdaweb.gsfc.nasa.gov/pub/event_lists/.",
         url: "https://cdaweb.gsfc.nasa.gov/pub/event_lists/",
         files: Files::Remote(&[
-            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/Berdichevsky%20-%20miscelaneous%20features%20in%20the%20SW",
+            "https://cdaweb.gsfc.nasa.gov/pub/event_lists/berdichevsky_miscellaneous-features-solar-wind.txt",
         ]),
         read: hpevent,
         part: "",
