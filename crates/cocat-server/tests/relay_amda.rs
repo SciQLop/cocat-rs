@@ -228,6 +228,7 @@ impl ScriptList {
             counted_file: None,
             public_attributes: None,
             public_values: None,
+            public_summary: None,
         }
     }
 }

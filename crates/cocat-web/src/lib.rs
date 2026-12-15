@@ -24,6 +24,7 @@ pub mod projects;
 pub mod prose;
 pub mod public;
 pub mod public_events;
+pub mod public_tags;
 pub mod review;
 pub mod rounds;
 pub mod route;

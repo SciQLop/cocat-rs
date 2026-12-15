@@ -240,6 +240,7 @@ async fn a_public_catalogue_shows_as_public_and_takes_no_owner() {
         counted_file: None,
         public_attributes: None,
         public_values: None,
+        public_summary: None,
     };
     assert!(
         db::create_public_room(&fixture.state.pool, &room, Some(heir))

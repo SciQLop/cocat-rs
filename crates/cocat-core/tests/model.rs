@@ -680,3 +680,29 @@ fn the_attribute_keys_are_those_of_the_live_events() {
         ["flag", "only_in_the_trash", "q", "registered"]
     );
 }
+
+#[test]
+fn the_live_span_runs_from_the_first_start_to_the_last_stop() {
+    let doc = Doc::new();
+    assert_eq!(model::live_event_span(&doc.transact()), None);
+    let mut early = hand_made("00000000-0000-4000-8000-0000000000a1");
+    early.start = at("2001-01-01T00:00:00Z");
+    early.stop = at("2001-01-02T00:00:00Z");
+    let mut late = hand_made("00000000-0000-4000-8000-0000000000a2");
+    late.start = at("2005-06-01T00:00:00Z");
+    late.stop = at("2005-06-03T00:00:00Z");
+    let mut gone = hand_made("00000000-0000-4000-8000-0000000000a3");
+    gone.start = at("2010-01-01T00:00:00Z");
+    gone.stop = at("2010-01-01T00:00:00Z");
+    {
+        let mut txn = doc.transact_mut();
+        for event in [&early, &late, &gone] {
+            model::create_event(&mut txn, event).unwrap();
+        }
+        assert!(model::delete_event(&mut txn, &gone.uuid));
+    }
+    assert_eq!(
+        model::live_event_span(&doc.transact()),
+        Some((early.start, late.stop))
+    );
+}

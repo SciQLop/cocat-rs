@@ -521,6 +521,7 @@ async fn place(
         counted_file: None,
         public_attributes: None,
         public_values: None,
+        public_summary: None,
     };
     let followed = store::relayed(&state.pool, room).await?.is_some();
     let created = db::create_public_room(&state.pool, &public, None).await?;

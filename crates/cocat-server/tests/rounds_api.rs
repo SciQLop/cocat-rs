@@ -1246,6 +1246,7 @@ async fn candidates_come_from_a_public_catalogue_too() {
             counted_file: None,
             public_attributes: None,
             public_values: None,
+            public_summary: None,
         },
         Some(curator_id),
     )

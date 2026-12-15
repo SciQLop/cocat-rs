@@ -31,6 +31,7 @@ pub mod presence;
 pub mod public_api;
 pub mod public_search;
 pub mod public_snapshot;
+pub mod public_tags;
 pub mod ratelimit;
 pub mod relay;
 pub mod room;

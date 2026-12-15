@@ -1477,6 +1477,7 @@ async fn public_catalogue(state: &AppState, by: Uuid) -> String {
         counted_file: None,
         public_attributes: None,
         public_values: None,
+        public_summary: None,
     };
     assert!(
         db::create_public_room(&state.pool, &room, Some(by))

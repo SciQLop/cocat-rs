@@ -321,6 +321,7 @@ fn PublicPage(folder: Option<String>, error: Error) -> impl IntoView {
     let title = label.unwrap_or_else(|| "All public catalogues".to_owned());
     let none_yet = move || all.with(|all| all.as_ref().is_some_and(Vec::is_empty));
     let here = folder.clone();
+    let chips_folder = folder.clone();
     // The request form, open with the title it starts with.
     let asking = RwSignal::new(None::<String>);
     let close = Callback::new(move |()| asking.set(None));
@@ -345,6 +346,7 @@ fn PublicPage(folder: Option<String>, error: Error) -> impl IntoView {
                 aria-label=placeholder
                 prop:value=move || search.get() on:input=move |event| search.set(event_target_value(&event))/>
             {move || search.with(|search| legend(search))}
+            <TagChips folder=chips_folder search/>
             {error_line(error)}
             {move || shown().map(|(empty, shelves)| match (empty, shelves.is_empty()) {
                 (true, _) => view! { <NoneYet/> }.into_any(),
@@ -357,11 +359,58 @@ fn PublicPage(folder: Option<String>, error: Error) -> impl IntoView {
                 }.into_any(),
                 (false, false) => shelves.into_iter().map(|shelf| {
                     let titled = shelf.folder != here;
-                    let words = search.get_untracked();
+                    let words = search.with_untracked(|search| crate::public_tags::picks(search).1);
                     view! { <PublicShelf shelf titled words/> }
                 }).collect_view().into_any(),
             })}
         </main>
+    }
+}
+
+/// The tags of the catalogues in scope, by kind. A click picks a tag, a second leaves its
+/// catalogues out, a third forgets it; the search box shows the filter as text.
+#[component]
+fn TagChips(folder: Option<String>, search: RwSignal<String>) -> impl IntoView {
+    use crate::public_tags::{State, groups, toggle};
+    let all = expect_context::<Projects>().public;
+    let groups = move || {
+        all.with(|all| {
+            let scope =
+                crate::public::in_scope(all.as_deref().unwrap_or_default(), folder.as_deref());
+            search.with(|search| groups(&scope, search))
+        })
+    };
+    let chip = move |name: String, count: usize, state: State| {
+        let (class, pressed, hint) = match state {
+            State::Off => ("tag-chip", "false", "Only catalogues with this tag"),
+            State::On => (
+                "tag-chip on",
+                "true",
+                "Click again to leave these catalogues out",
+            ),
+            State::Out => (
+                "tag-chip out",
+                "mixed",
+                "Left out; click again to forget it",
+            ),
+        };
+        let clicked = name.clone();
+        view! {
+            <button type="button" class=class aria-pressed=pressed title=hint
+                on:click=move |_| search.update(|search| *search = toggle(search, &clicked))>
+                {name}<small>{count}</small>
+            </button>
+        }
+    };
+    view! {
+        <div class="tag-chips">
+            {move || groups().into_iter().map(|group| view! {
+                <div class="tag-group" role="group" aria-label=group.label>
+                    <span class="tag-kind">{group.label}</span>
+                    {group.chips.into_iter().map(|(name, count, state)| chip(name, count, state)).collect_view()}
+                </div>
+            }).collect_view()}
+        </div>
     }
 }
 
@@ -446,6 +495,7 @@ fn PublicRow(catalogue: PublicCatalogue, words: String) -> impl IntoView {
                         None => catalogue.source.as_deref().map(|source| view! { <span class="source">{mark(source)}</span> }).into_any(),
                     }}
                     {catalogue.events().map(|events| view! { <span>{events}</span> })}
+                    {catalogue.span().map(|span| view! { <span class="nowrap">{span}</span> })}
                     {day.map(|day| view! { <span>{day}</span> })}
                 </span>
             </div>

@@ -493,6 +493,9 @@ mod tests {
             count: None,
             attributes: None,
             attribute_values: None,
+            first: None,
+            last: None,
+            tags: Vec::new(),
             relay: None,
         };
         let index = [
@@ -517,6 +520,9 @@ mod tests {
             count: None,
             attributes: None,
             attribute_values: None,
+            first: None,
+            last: None,
+            tags: Vec::new(),
             relay: None,
         };
         let index = [

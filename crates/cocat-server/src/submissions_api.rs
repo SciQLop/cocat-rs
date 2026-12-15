@@ -1053,6 +1053,7 @@ async fn create_public(
             counted_file: None,
             public_attributes: None,
             public_values: None,
+            public_summary: None,
         };
         if db::create_public_room(&state.pool, &room, Some(curator)).await? {
             return Ok(room);

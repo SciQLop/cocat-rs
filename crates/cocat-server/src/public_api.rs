@@ -23,6 +23,7 @@ use crate::api::{ApiError, ApiPath, CurrentUser, JsonBody};
 use crate::db::{self, PublicRoom};
 use crate::lifecycle::{self, Noun};
 use crate::openapi::Detail;
+use crate::public_tags;
 use crate::relay::store::{self, RelayedRow};
 
 const NOT_A_CURATOR: &str = "Only curators can create public catalogues";
@@ -64,6 +65,13 @@ struct PublicOut {
     /// most frequent first, which the completions of a search of the public catalogues
     /// offer; `null` when not read.
     attribute_values: Option<BTreeMap<String, Vec<String>>>,
+    /// The first start of its events (RFC 3339); `null` while it holds none or when not read.
+    first: Option<String>,
+    /// The last stop of its events (RFC 3339).
+    last: Option<String>,
+    /// Its tags by kind: its collection, phenomenon and observer from the survey's rules,
+    /// then those set on its catalogues.
+    tags: Vec<public_tags::Tag>,
     /// The provider it follows; `null` for a catalogue people keep.
     relay: Option<RelayOut>,
 }
@@ -248,7 +256,10 @@ async fn out(
         count,
         attributes,
         values,
+        summary,
     } = counted(state, &room).await;
+    let summary = summary.unwrap_or_default();
+    let tags = public_tags::tags(room.folder.as_deref(), &room.name, &summary.tags);
     PublicOut {
         id: room.id,
         name: room.name,
@@ -260,6 +271,9 @@ async fn out(
         count,
         attributes,
         attribute_values: values,
+        first: summary.first,
+        last: summary.last,
+        tags,
         relay: relay.map(RelayOut::from),
     }
 }
@@ -270,6 +284,34 @@ struct Counted {
     count: Option<i64>,
     attributes: Option<Vec<String>>,
     values: Option<BTreeMap<String, Vec<String>>>,
+    summary: Option<Summary>,
+}
+
+/// The span of a catalogue's events and the tags set on its catalogues, stored as JSON with
+/// its count.
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct Summary {
+    first: Option<String>,
+    last: Option<String>,
+    tags: Vec<String>,
+}
+
+impl Summary {
+    fn read<T: yrs::ReadTxn>(txn: &T) -> Self {
+        let time = |at: cocat_core::time::Timestamp| at.to_string();
+        let span = model::live_event_span(txn);
+        let mut tags: Vec<String> = model::catalogues(txn)
+            .into_iter()
+            .flat_map(|catalogue| catalogue.tags)
+            .collect();
+        tags.sort();
+        tags.dedup();
+        Self {
+            first: span.map(|(first, _)| time(first)),
+            last: span.map(|(_, last)| time(last)),
+            tags,
+        }
+    }
 }
 
 /// The catalogue's events counted: as stored while the room file is the one they were read
@@ -285,9 +327,14 @@ async fn counted(state: &AppState, room: &PublicRoom) -> Counted {
             .public_values
             .as_deref()
             .and_then(|values| serde_json::from_str(values).ok()),
+        summary: room
+            .public_summary
+            .as_deref()
+            .and_then(|summary| serde_json::from_str(summary).ok()),
     };
     let file = file_stamp(state, &room.id);
-    let complete = stored.attributes.is_some() && stored.values.is_some();
+    let complete =
+        stored.attributes.is_some() && stored.values.is_some() && stored.summary.is_some();
     if room.counted_file.as_deref() == Some(file.as_str()) && complete {
         return stored;
     }
@@ -299,12 +346,13 @@ async fn counted(state: &AppState, room: &PublicRoom) -> Counted {
                 model::live_event_count(&txn),
                 model::attribute_keys(&txn),
                 pickable(model::vocabulary(&txn).attribute_values),
+                Summary::read(&txn),
             )
         })
         .await;
-    let (count, attributes, values) = match read {
-        Ok((count, attributes, values)) => match i64::try_from(count) {
-            Ok(count) => (count, attributes, values),
+    let (count, attributes, values, summary) = match read {
+        Ok((count, attributes, values, summary)) => match i64::try_from(count) {
+            Ok(count) => (count, attributes, values, summary),
             Err(_) => return stored,
         },
         Err(error) => {
@@ -312,8 +360,17 @@ async fn counted(state: &AppState, room: &PublicRoom) -> Counted {
             return stored;
         }
     };
-    let kept =
-        db::store_public_count(&state.pool, &room.id, count, &attributes, &values, &file).await;
+    let summary_json = serde_json::to_string(&summary).unwrap_or_else(|_| "{}".to_owned());
+    let kept = db::store_public_count(
+        &state.pool,
+        &room.id,
+        count,
+        &attributes,
+        &values,
+        &summary_json,
+        &file,
+    )
+    .await;
     if let Err(error) = kept {
         tracing::warn!(room = %room.id, %error, "the public catalogue count was not stored");
     }
@@ -321,6 +378,7 @@ async fn counted(state: &AppState, room: &PublicRoom) -> Counted {
         count: Some(count),
         attributes: Some(attributes),
         values: Some(values),
+        summary: Some(summary),
     }
 }
 
@@ -367,6 +425,7 @@ fn checked(body: NewPublic) -> Result<PublicRoom, ApiError> {
         counted_file: None,
         public_attributes: None,
         public_values: None,
+        public_summary: None,
     })
 }
 

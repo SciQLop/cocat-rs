@@ -27,6 +27,14 @@ pub struct PublicCatalogue {
     /// completions; `None` when the server did not read them.
     #[serde(default)]
     pub attribute_values: Option<std::collections::BTreeMap<String, Vec<String>>>,
+    /// The first start and the last stop of its events (RFC 3339), when the server read them.
+    #[serde(default)]
+    pub first: Option<String>,
+    #[serde(default)]
+    pub last: Option<String>,
+    /// Its tags by kind, for the chips above the index.
+    #[serde(default)]
+    pub tags: Vec<crate::public_tags::Tag>,
     /// The provider it follows, when the server keeps it in step with one.
     #[serde(default)]
     pub relay: Option<Relay>,
@@ -76,6 +84,13 @@ impl PublicCatalogue {
     pub fn events(&self) -> Option<String> {
         let count = usize::try_from(self.count?).ok()?;
         Some(crate::stats::heading(count, count))
+    }
+
+    /// When its events run, to the day: "2014-12-14 → 2016-02-28".
+    pub fn span(&self) -> Option<String> {
+        let day =
+            |at: &Option<String>| at.as_deref().and_then(|at| at.get(..10)).map(str::to_owned);
+        Some(format!("{} → {}", day(&self.first)?, day(&self.last)?))
     }
 
     /// Its folder as the tree names it, `AMDA/EARTH`; `None` when filed nowhere.
@@ -188,20 +203,24 @@ pub fn open_folders(path: &str) -> Vec<String> {
     (1..=parts.len()).map(|n| parts[..n].join("/")).collect()
 }
 
-/// What the index lists: the catalogues of `folder` (all of them when `None`) that hold
-/// every word of `search`, shelved.
+/// What the index lists: the catalogues of `folder` (all of them when `None`) that the tags
+/// `search` names keep (see [`crate::public_tags`]), ranked by its other words and shelved.
 pub fn index(all: &[PublicCatalogue], folder: Option<&str>, search: &str) -> Vec<Shelf> {
-    match folder {
-        None => shelves(all, search),
-        Some(path) => {
-            let scoped: Vec<PublicCatalogue> = all
-                .iter()
-                .filter(|catalogue| catalogue.in_folder(path))
-                .cloned()
-                .collect();
-            shelves(&scoped, search)
-        }
-    }
+    let scoped = in_scope(all, folder);
+    let (picks, words) = crate::public_tags::picks(search);
+    let tagged: Vec<PublicCatalogue> = crate::public_tags::kept(&scoped, &picks)
+        .into_iter()
+        .cloned()
+        .collect();
+    shelves(&tagged, &words)
+}
+
+/// The catalogues of `folder` and its subfolders; all of them when `None`.
+pub fn in_scope(all: &[PublicCatalogue], folder: Option<&str>) -> Vec<PublicCatalogue> {
+    all.iter()
+        .filter(|catalogue| folder.is_none_or(|path| catalogue.in_folder(path)))
+        .cloned()
+        .collect()
 }
 
 /// The folder a label names in the page's words: `AMDA / EARTH`.
@@ -255,10 +274,14 @@ fn ranked<'a>(all: &'a [PublicCatalogue], search: &str) -> Vec<&'a PublicCatalog
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    fn entry(name: &str, folder: Option<&str>, description: Option<&str>) -> PublicCatalogue {
+    pub(crate) fn entry(
+        name: &str,
+        folder: Option<&str>,
+        description: Option<&str>,
+    ) -> PublicCatalogue {
         PublicCatalogue {
             id: format!("public.{name}"),
             name: name.into(),
@@ -270,6 +293,9 @@ mod tests {
             count: Some(1),
             attributes: None,
             attribute_values: None,
+            first: None,
+            last: None,
+            tags: Vec::new(),
             relay: None,
         }
     }

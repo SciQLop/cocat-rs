@@ -129,6 +129,9 @@ mod tests {
             count: Some(146),
             attributes: None,
             attribute_values: None,
+            first: None,
+            last: None,
+            tags: Vec::new(),
             relay: None,
         }
     }

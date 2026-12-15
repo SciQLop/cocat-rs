@@ -1134,3 +1134,52 @@ async fn the_public_index_lists_the_values_of_text_attributes() {
         "text values only, the most frequent first; none of a free text (51 different notes)"
     );
 }
+
+/// The index says when a catalogue's events run and how it is tagged, so the list can show
+/// the span and filter by phenomenon, observer, collection and the curators' own tags.
+#[tokio::test]
+async fn the_public_index_gives_each_catalogue_its_span_and_tags() {
+    let world = World::start().await;
+    let id = world
+        .public(json!({"name": "Bow shock crossings, MESSENGER", "folder": "Literature/Mercury"}))
+        .await;
+    let doc = Doc::new();
+    let update = {
+        let mut txn = doc.transact_mut();
+        let at = |text| Timestamp::parse(text).unwrap();
+        for (uuid, start, stop) in [
+            ("b1", "2011-04-01T00:00:00Z", "2011-04-01T00:10:00Z"),
+            ("b2", "2014-02-03T00:00:00Z", "2014-02-03T00:05:00Z"),
+        ] {
+            model::create_event(&mut txn, &EventRecord::new(uuid, at(start), at(stop))).unwrap();
+        }
+        let catalogue = model::NewCatalogue {
+            uuid: "c1".into(),
+            name: "Bow shock crossings, MESSENGER".into(),
+            tags: vec!["checked".into()],
+            ..model::NewCatalogue::default()
+        };
+        model::create_catalogue(&mut txn, &catalogue).unwrap();
+        txn.encode_update_v1()
+    };
+    let (mut store, _) = FileRoomStore::open(&world.update_dir, &id).unwrap();
+    store.append(bytes::Bytes::from(update)).unwrap();
+    store.flush().unwrap();
+
+    let (status, listed) = world
+        .call(Some(world.reader), Method::GET, "/api/public", None)
+        .await;
+
+    assert_eq!(status, StatusCode::OK, "{listed}");
+    assert_eq!(listed[0]["first"], json!("2011-04-01T00:00:00.000000Z"));
+    assert_eq!(listed[0]["last"], json!("2014-02-03T00:05:00.000000Z"));
+    assert_eq!(
+        listed[0]["tags"],
+        json!([
+            {"kind": "collection", "name": "Literature"},
+            {"kind": "phenomenon", "name": "Bow shocks"},
+            {"kind": "observer", "name": "Mercury"},
+            {"kind": "tag", "name": "checked"},
+        ])
+    );
+}

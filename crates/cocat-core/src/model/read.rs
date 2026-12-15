@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use crate::time::Timestamp;
 use serde_json::{Map, Value};
 use yrs::{Any, Map as _, MapRef, Out, ReadTxn};
 
@@ -99,6 +100,16 @@ pub fn live_event_count<T: ReadTxn>(txn: &T) -> usize {
         .iter()
         .filter(|(_, map)| !is_deleted(txn, map))
         .count()
+}
+
+/// The first start and the last stop of the events outside the trash; none without any.
+pub fn live_event_span<T: ReadTxn>(txn: &T) -> Option<(Timestamp, Timestamp)> {
+    entries(txn, EVENTS)
+        .into_iter()
+        .filter(|(_, map)| !is_deleted(txn, map))
+        .filter_map(|(uuid, map)| record(txn, &uuid, &map))
+        .map(|event| (event.start, event.stop))
+        .reduce(|(first, last), (start, stop)| (first.min(start), last.max(stop)))
 }
 
 /// The events in the trash, in time order.
