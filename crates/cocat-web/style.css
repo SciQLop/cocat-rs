@@ -2024,3 +2024,4 @@ a.home-project:hover { color: var(--accent); }
   background: var(--ink); color: var(--surface); font-size: 12px; z-index: 3;
 }
 .strip-tip.flip { transform: translateX(calc(-100% - 6px)); }
+.own-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }

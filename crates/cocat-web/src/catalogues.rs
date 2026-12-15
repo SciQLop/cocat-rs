@@ -1,5 +1,7 @@
 //! The sidebar's list: the room's catalogues with their member counts, and the trash.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use cocat_core::model;
 use serde_json::{Map, Value};
 use yrs::{Map as _, ReadTxn};
@@ -49,6 +51,7 @@ pub struct CatalogueItem {
     /// Its rule takes events from the public catalogues: the server counts those, when the
     /// catalogue is open.
     pub public: bool,
+    pub tags: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -63,6 +66,26 @@ pub struct CatalogueList {
     /// What the trash holds: events and catalogues.
     pub trash: usize,
     pub trashed: Vec<Named>,
+}
+
+/// The tags the catalogues carry, each with how many carry it, by name ignoring case.
+pub fn tag_counts(items: &[CatalogueItem]) -> Vec<(String, usize)> {
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    for tag in items.iter().flat_map(|item| &item.tags) {
+        *counts.entry(tag.clone()).or_default() += 1;
+    }
+    let mut counts: Vec<(String, usize)> = counts.into_iter().collect();
+    counts.sort_by_cached_key(|(tag, _)| tag.to_lowercase());
+    counts
+}
+
+/// The catalogues that carry every picked tag; all of them when none is picked.
+pub fn with_tags(items: &[CatalogueItem], picked: &BTreeSet<String>) -> Vec<CatalogueItem> {
+    items
+        .iter()
+        .filter(|item| picked.iter().all(|tag| item.tags.contains(tag)))
+        .cloned()
+        .collect()
 }
 
 // simplify: every smart catalogue's rule runs on each room update (about 70 ms each at
@@ -91,6 +114,7 @@ pub fn catalogue_list<T: ReadTxn>(txn: &T) -> CatalogueList {
                 smart,
                 count,
                 public,
+                tags: summary.tags,
             }
         })
         .collect();
@@ -171,6 +195,49 @@ mod tests {
         doc
     }
 
+    fn item(name: &str, tags: &[&str]) -> CatalogueItem {
+        CatalogueItem {
+            uuid: name.into(),
+            name: name.into(),
+            smart: false,
+            count: Some(0),
+            public: false,
+            tags: tags.iter().map(|tag| (*tag).to_owned()).collect(),
+        }
+    }
+
+    #[test]
+    fn the_tags_of_a_projects_catalogues_come_with_their_counts() {
+        let items = [
+            item("a", &["Mercury", "bow shock"]),
+            item("b", &["Mercury"]),
+            item("c", &[]),
+        ];
+        assert_eq!(
+            tag_counts(&items),
+            [("bow shock".to_owned(), 1), ("Mercury".to_owned(), 2)]
+        );
+    }
+
+    #[test]
+    fn picked_tags_keep_the_catalogues_with_all_of_them() {
+        let items = [
+            item("a", &["Mercury", "bow shock"]),
+            item("b", &["Mercury"]),
+            item("c", &[]),
+        ];
+        let names = |picked: &[&str]| -> Vec<String> {
+            let picked: BTreeSet<String> = picked.iter().map(|tag| (*tag).to_owned()).collect();
+            with_tags(&items, &picked)
+                .into_iter()
+                .map(|item| item.name)
+                .collect()
+        };
+        assert_eq!(names(&[]), ["a", "b", "c"]);
+        assert_eq!(names(&["Mercury"]), ["a", "b"]);
+        assert_eq!(names(&["Mercury", "bow shock"]), ["a"]);
+    }
+
     #[test]
     fn the_list_names_each_catalogue_with_its_members_and_marks_smart_ones() {
         let list = catalogue_list(&room().transact());
@@ -183,6 +250,7 @@ mod tests {
                     smart: false,
                     count: Some(2),
                     public: false,
+                    tags: Vec::new(),
                 },
                 CatalogueItem {
                     uuid: "c-s".into(),
@@ -190,6 +258,7 @@ mod tests {
                     smart: true,
                     count: Some(2),
                     public: false,
+                    tags: Vec::new(),
                 },
             ]
         );

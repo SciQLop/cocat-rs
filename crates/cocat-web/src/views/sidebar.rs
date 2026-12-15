@@ -18,6 +18,14 @@ pub fn Sidebar(shown: Memo<Route>) -> impl IntoView {
     let room = expect_context::<Room>();
     let reader = room.clone();
     let list = Memo::new(move |_| reader.read(|txn| catalogue_list(txn)));
+    let picked = RwSignal::new(std::collections::BTreeSet::<String>::new());
+    let tags =
+        Memo::new(move |_| list.with(|list| crate::catalogues::tag_counts(&list.catalogues)));
+    let kept = Memo::new(move |_| {
+        list.with(|list| {
+            picked.with(|picked| crate::catalogues::with_tags(&list.catalogues, picked))
+        })
+    });
     let files = expect_context::<ProjectFiles>();
     let page = window().location().pathname().unwrap_or_default();
     let trash = Route::Trash.href(&page);
@@ -52,6 +60,7 @@ pub fn Sidebar(shown: Memo<Route>) -> impl IntoView {
                 <h2 class="eyebrow">"Catalogues"</h2>
                 {room.can_write().then(|| view! { <NewCatalogue/> })}
             </div>
+            <OwnTagChips tags picked/>
             <nav class="catalogue-list" node_ref=entries>
                 <a class="catalogue all-events" href=all
                     aria-current=move || current(shown.get() == Route::AllEvents)>
@@ -61,7 +70,7 @@ pub fn Sidebar(shown: Memo<Route>) -> impl IntoView {
                     </span>
                     <span class="count">{move || everything.get()}</span>
                 </a>
-                <For each=move || list.get().catalogues key=Clone::clone let:item>
+                <For each=move || kept.get() key=Clone::clone let:item>
                     <Entry item shown page=page.clone()/>
                 </For>
                 <Show when=move || list.with(|list| list.catalogues.is_empty())>
@@ -91,6 +100,43 @@ pub fn Sidebar(shown: Memo<Route>) -> impl IntoView {
             </Show>
             <PublicEntry page=public/>
         </aside>
+    }
+}
+
+/// The tags the project's catalogues carry, as chips: picking some keeps the catalogues
+/// that carry them all. Nothing shows while no catalogue has a tag.
+#[component]
+fn OwnTagChips(
+    tags: Memo<Vec<(String, usize)>>,
+    picked: RwSignal<std::collections::BTreeSet<String>>,
+) -> impl IntoView {
+    let chip = move |(name, count): (String, usize)| {
+        let on = {
+            let name = name.clone();
+            move || picked.with(|picked| picked.contains(&name))
+        };
+        let clicked = name.clone();
+        let flip = move |_| {
+            picked.update(|picked| {
+                if !picked.remove(&clicked) {
+                    picked.insert(clicked.clone());
+                }
+            })
+        };
+        view! {
+            <button type="button" class="tag-chip" class:on=on.clone()
+                aria-pressed=move || on().to_string()
+                title="Only the catalogues with this tag" on:click=flip>
+                {name}<small>{count}</small>
+            </button>
+        }
+    };
+    view! {
+        <Show when=move || tags.with(|tags| !tags.is_empty())>
+            <div class="own-tags" role="group" aria-label="Catalogue tags">
+                {move || tags.get().into_iter().map(chip).collect_view()}
+            </div>
+        </Show>
     }
 }
 
