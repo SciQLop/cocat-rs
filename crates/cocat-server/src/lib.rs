@@ -24,6 +24,7 @@ pub mod invitations_api;
 pub mod lifecycle;
 pub mod links;
 pub mod mail;
+pub mod mentions;
 pub mod oidc;
 pub mod openapi;
 pub mod password;

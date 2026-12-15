@@ -1,23 +1,71 @@
-//! The discussion under an event: its messages, read from the project as it syncs, and a
-//! box to post one. The server writes the messages, so viewers post too.
+//! The discussion under an event. Messages are a server feature, outside the project's
+//! document: the panel reads the thread when it opens, again every half minute while open,
+//! and after the visitor posts or deletes. The table reads the counts.
 
-use cocat_core::model::{self, Message};
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::Duration;
+
 use cocat_core::role::Role;
 use leptos::ev::KeyboardEvent;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
-use crate::api;
+use crate::api::{self, Message};
 use crate::history::when_text;
 use crate::mention_input::{complete, suggestions};
+use crate::session::RoomConfig;
 use crate::state::Room;
 use crate::views::history::offset;
 
-type Config = std::sync::Arc<crate::session::RoomConfig>;
+const REFRESH: Duration = Duration::from_secs(30);
+
+type Config = Arc<RoomConfig>;
+
+/// How many messages each event of the project has, for the table.
+#[derive(Clone, Copy)]
+pub struct MessageCounts {
+    counts: RwSignal<HashMap<String, usize>>,
+    config: StoredValue<Option<Config>>,
+}
+
+impl MessageCounts {
+    /// Asks once now; a public project has no messages.
+    pub fn provide(room: &Room) {
+        let private = !cocat_core::room_id::is_public_id(&room.config.room_id);
+        let counts = MessageCounts {
+            counts: RwSignal::new(HashMap::new()),
+            config: StoredValue::new(private.then(|| room.config.clone())),
+        };
+        provide_context(counts);
+        counts.reload();
+    }
+
+    pub fn reload(self) {
+        let Some(config) = self.config.get_value() else {
+            return;
+        };
+        spawn_local(async move {
+            if let Ok(counts) = api::message_counts(&config).await {
+                self.counts.try_set(counts);
+            }
+        });
+    }
+
+    pub fn of(self, event: Option<&str>) -> usize {
+        event.map_or(0, |event| {
+            self.counts
+                .with(|counts| counts.get(event).copied().unwrap_or(0))
+        })
+    }
+}
 
 #[component]
 pub fn Thread(uuid: String) -> impl IntoView {
     let room = expect_context::<Room>();
+    let Some(counts) = use_context::<MessageCounts>() else {
+        return ().into_any();
+    };
     if cocat_core::room_id::is_public_id(&room.config.room_id) {
         return ().into_any();
     }
@@ -26,18 +74,34 @@ pub fn Thread(uuid: String) -> impl IntoView {
         room.config.user_email.clone(),
         room.config.role == Role::Owner,
     );
-    let event = StoredValue::new(uuid.clone());
-    let messages = Memo::new({
-        let room = room.clone();
-        move |_| room.read(|txn| model::thread(txn, &uuid))
-    });
-    see_my_mentions(config, event, messages, me.clone());
+    let event = StoredValue::new(uuid);
+    let messages = RwSignal::new(Vec::<Message>::new());
+    let error = RwSignal::new(None::<String>);
+    let load = move || {
+        spawn_local(async move {
+            match api::thread(&config.get_value(), &event.get_value()).await {
+                Ok(read) => {
+                    messages.try_set(read);
+                }
+                Err(failed) => {
+                    error.try_set(Some(failed.to_string()));
+                }
+            }
+        });
+    };
+    load();
+    if let Ok(timer) = set_interval_with_handle(load, REFRESH) {
+        on_cleanup(move || timer.clear());
+    }
+    let changed = move || {
+        load();
+        counts.reload();
+    };
     let people = LocalResource::new(move || {
         let config = config.get_value();
         async move { api::people(&config).await.unwrap_or_default() }
     });
     let draft = RwSignal::new(String::new());
-    let error = RwSignal::new(None::<String>);
     let sending = RwSignal::new(false);
     let post = move || {
         let text = draft.get_untracked();
@@ -46,11 +110,11 @@ pub fn Thread(uuid: String) -> impl IntoView {
         }
         sending.set(true);
         spawn_local(async move {
-            let posted = api::post_message(&config.get_value(), &event.get_value(), &text).await;
-            match posted {
+            match api::post_message(&config.get_value(), &event.get_value(), &text).await {
                 Ok(()) => {
                     draft.set(String::new());
                     error.set(None);
+                    changed();
                 }
                 Err(failed) => error.set(Some(failed.to_string())),
             }
@@ -74,8 +138,8 @@ pub fn Thread(uuid: String) -> impl IntoView {
         })
     };
     let entry = move |message: Message| {
-        let mine = message.author == me || owner;
-        message_view(message, mine, config, error)
+        let deletable = message.author == me || owner;
+        message_view(message, deletable, config, error, changed)
     };
     view! {
         <section class="thread">
@@ -118,8 +182,9 @@ fn message_view(
     deletable: bool,
     config: StoredValue<Config>,
     error: RwSignal<Option<String>>,
+    changed: impl Fn() + Copy + 'static,
 ) -> impl IntoView {
-    let when = when_text(message.at, offset(message.at));
+    let when = when_text(message.at_ms, offset(message.at_ms));
     if message.deleted {
         return view! { <li class="message deleted quiet">{format!("Message deleted · {when}")}</li> }
             .into_any();
@@ -128,8 +193,9 @@ fn message_view(
     let delete = move |_| {
         let id = id.clone();
         spawn_local(async move {
-            if let Err(failed) = api::delete_message(&config.get_value(), &id).await {
-                error.set(Some(failed.to_string()));
+            match api::delete_message(&config.get_value(), &id).await {
+                Ok(()) => changed(),
+                Err(failed) => error.set(Some(failed.to_string())),
             }
         });
     };
@@ -146,29 +212,4 @@ fn message_view(
         </li>
     }
     .into_any()
-}
-
-/// Once the visitor sees a message that mentions them, Home stops listing its mentions.
-fn see_my_mentions(
-    config: StoredValue<Config>,
-    event: StoredValue<String>,
-    messages: Memo<Vec<Message>>,
-    me: String,
-) {
-    Effect::new(move |told: Option<bool>| {
-        if told == Some(true) {
-            return true;
-        }
-        let mentioned = messages.with(|messages| {
-            messages
-                .iter()
-                .any(|message| message.mentions.contains(&me))
-        });
-        if mentioned {
-            spawn_local(async move {
-                let _ = api::see_mentions(&config.get_value(), &event.get_value()).await;
-            });
-        }
-        mentioned
-    });
 }

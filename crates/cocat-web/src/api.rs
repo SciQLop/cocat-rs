@@ -83,20 +83,46 @@ pub async fn delete_message(config: &RoomConfig, message: &str) -> Result<(), Ap
     send(Request::delete(&url)).await
 }
 
-/// Tells the server the visitor opened the event, so Home stops listing its mentions.
-pub async fn see_mentions(config: &RoomConfig, event: &str) -> Result<(), ApiError> {
+/// A message under an event, as the server keeps it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+pub struct Message {
+    pub id: String,
+    pub author: String,
+    pub at_ms: i64,
+    pub text: String,
+    pub deleted: bool,
+}
+
+#[derive(serde::Deserialize)]
+struct Thread {
+    messages: Vec<Message>,
+}
+
+/// The event's messages, oldest first; reading them sees the visitor's mentions there.
+pub async fn thread(config: &RoomConfig, event: &str) -> Result<Vec<Message>, ApiError> {
     let url = at(
         &config.api_url,
-        &[
-            "rooms",
-            &config.room_id,
-            "events",
-            event,
-            "mentions",
-            "seen",
-        ],
+        &["rooms", &config.room_id, "events", event, "messages"],
     )?;
-    send(Request::post(&url)).await
+    let thread: Thread = json(Request::get(&url)).await?;
+    Ok(thread.messages)
+}
+
+#[derive(serde::Deserialize)]
+struct Counts {
+    counts: std::collections::HashMap<String, usize>,
+}
+
+/// How many messages each event has, for the events that have some.
+pub async fn message_counts(
+    config: &RoomConfig,
+) -> Result<std::collections::HashMap<String, usize>, ApiError> {
+    let url = at(
+        &config.api_url,
+        &["rooms", &config.room_id, "messages", "counts"],
+    )?;
+    let counts: Counts = json(Request::get(&url)).await?;
+    Ok(counts.counts)
 }
 
 /// One page of what the version changed, for a catalogue or the room: the first without a

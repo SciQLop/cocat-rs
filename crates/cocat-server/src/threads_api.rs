@@ -1,38 +1,70 @@
-//! Messages under events. The server writes them into the project on the poster's behalf,
-//! as review rounds do: it signs them with the session's account, so a message cannot
-//! claim another author, and viewers can post without writing anything else.
+//! Messages under events: a server feature that clients opt into through these routes.
+//! They live in the server's database, outside the projects' documents, so they never
+//! weigh on a project's sync, history restores leave them alone, and each one is signed with
+//! the account of the session that posted it. Viewers post too; public projects refuse.
+
+use std::collections::BTreeMap;
 
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
-use cocat_core::model::{self, MessageError, NewMessage};
+use cocat_core::model;
 use cocat_core::role::Role;
 use serde::{Deserialize, Serialize};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 use uuid::Uuid;
-use yrs::Transact;
+use yrs::{Doc, Transact};
 
 use crate::api::{ApiError, ApiPath, CurrentUser, JsonBody, membership};
-use crate::history::diff::replay_until;
+use crate::db::{self, MessageRow};
+use crate::mentions::mentions;
 use crate::openapi::Detail;
-use crate::room::{self, Author};
-use crate::{AppState, db};
+use crate::{AppState, room};
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
-        .routes(routes!(post_message))
+        .routes(routes!(read_thread, post_message))
         .routes(routes!(delete_message))
-        .routes(routes!(see_mentions))
+        .routes(routes!(counts))
         .routes(routes!(people))
+}
+
+#[derive(Debug, Serialize, utoipa::ToSchema)]
+struct Thread {
+    /// Oldest first.
+    messages: Vec<MessageRow>,
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/rooms/{room_id}/events/{event}/messages",
+    params(
+        ("room_id" = String, Path, description = "Project id (a room in the API)"),
+        ("event" = String, Path, description = "The event the messages are about"),
+    ),
+    security(("cookie" = [])),
+    responses(
+        (status = 200, description = "The event's messages; reading them sees the caller's mentions there", body = Thread),
+        (status = 401, description = "No valid session", body = Detail),
+        (status = 403, description = "A public project, which has no messages", body = Detail),
+        (status = 404, description = "Not a member", body = Detail),
+    )
+)]
+async fn read_thread(
+    State(state): State<AppState>,
+    CurrentUser(user): CurrentUser,
+    ApiPath((room_id, event)): ApiPath<(String, String)>,
+) -> Result<Json<Thread>, ApiError> {
+    member_of_private(&state, &room_id, user.id).await?;
+    let messages = db::thread(&state.pool, &room_id, &event).await?;
+    db::see_mentions(&state.pool, user.id, &room_id, &event, room::now_ms()).await?;
+    Ok(Json(Thread { messages }))
 }
 
 #[derive(Debug, Deserialize, utoipa::ToSchema)]
 struct MessageIn {
     text: String,
-    /// The message this one answers.
-    #[serde(default)]
-    reply_to: Option<String>,
 }
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]
@@ -64,37 +96,26 @@ async fn post_message(
     JsonBody(body): JsonBody<MessageIn>,
 ) -> Result<(StatusCode, Json<Posted>), ApiError> {
     member_of_private(&state, &room_id, user.id).await?;
-    let people = db::room_people(&state.pool, &room_id).await?;
-    let others: Vec<String> = people
-        .iter()
-        .filter(|(id, _)| *id != user.id)
-        .map(|(_, email)| email.clone())
-        .collect();
-    let message = NewMessage {
-        event: event.clone(),
+    if body.text.trim().is_empty() {
+        return Err(ApiError::Unprocessable(
+            "A message needs some text".to_owned(),
+        ));
+    }
+    if !event_exists(&state, &room_id, &event).await? {
+        return Err(ApiError::NotFound(
+            "No such event in this project".to_owned(),
+        ));
+    }
+    let message = MessageRow {
+        id: Uuid::new_v4().to_string(),
         author: user.email.clone(),
-        at: room::now_ms(),
-        mentions: model::mentions(&body.text, &others),
+        at_ms: room::now_ms(),
         text: body.text,
-        reply_to: body.reply_to,
+        deleted: false,
     };
-    let posted = message.clone();
-    let (id, update) = write(&state, &room_id, move |txn| {
-        model::post_message(txn, posted)
-    })
-    .await?;
-    let id = id.map_err(message_error)?;
-    state
-        .rooms
-        .write_as(
-            &room_id,
-            allowance(&state, &room_id).await?,
-            Author::Client(user.id),
-            update,
-        )
-        .await?;
-    record_mentions(&state, &room_id, &people, &id, &message).await?;
-    Ok((StatusCode::CREATED, Json(Posted { id })))
+    db::insert_message(&state.pool, &room_id, &event, &user, &message).await?;
+    record_mentions(&state, &room_id, &event, user.id, &message).await?;
+    Ok((StatusCode::CREATED, Json(Posted { id: message.id })))
 }
 
 #[utoipa::path(
@@ -106,7 +127,7 @@ async fn post_message(
     ),
     security(("cookie" = [])),
     responses(
-        (status = 204, description = "Deleted: emptied, its place kept for the replies"),
+        (status = 204, description = "Deleted: emptied, its place kept, its mentions forgotten"),
         (status = 401, description = "No valid session", body = Detail),
         (status = 403, description = "Neither its author nor an owner", body = Detail),
         (status = 404, description = "Not a member, or no such message", body = Detail),
@@ -118,60 +139,45 @@ async fn delete_message(
     ApiPath((room_id, message)): ApiPath<(String, String)>,
 ) -> Result<StatusCode, ApiError> {
     let role = member_of_private(&state, &room_id, user.id).await?;
-    let (email, owner) = (user.email.clone(), role == Role::Owner);
-    let deleted = message.clone();
-    let (allowed, update) = write(&state, &room_id, move |txn| {
-        let allowed = owner || model::message(txn, &deleted)?.author == email;
-        if allowed {
-            model::delete_message(txn, &deleted);
-        }
-        Some(allowed)
-    })
-    .await?;
-    match allowed {
-        None => return Err(ApiError::NotFound("No such message".to_owned())),
-        Some(false) => {
-            return Err(ApiError::Forbidden(
-                "Only its author or an owner deletes a message".to_owned(),
-            ));
-        }
-        Some(true) => {}
+    let author = db::message_author(&state.pool, &room_id, &message)
+        .await?
+        .ok_or_else(|| ApiError::NotFound("No such message".to_owned()))?;
+    if role != Role::Owner && author != Some(user.id) {
+        return Err(ApiError::Forbidden(
+            "Only its author or an owner deletes a message".to_owned(),
+        ));
     }
-    state
-        .rooms
-        .write_as(
-            &room_id,
-            allowance(&state, &room_id).await?,
-            Author::Client(user.id),
-            update,
-        )
-        .await?;
+    db::delete_message(&state.pool, &room_id, &message).await?;
     db::forget_mentions(&state.pool, &room_id, &message).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
+#[derive(Debug, Serialize, utoipa::ToSchema)]
+struct Counts {
+    /// Messages not deleted, by event; events without any are left out.
+    counts: BTreeMap<String, i64>,
+}
+
 #[utoipa::path(
-    post,
-    path = "/api/rooms/{room_id}/events/{event}/mentions/seen",
-    params(
-        ("room_id" = String, Path, description = "Project id (a room in the API)"),
-        ("event" = String, Path, description = "The event the caller opened"),
-    ),
+    get,
+    path = "/api/rooms/{room_id}/messages/counts",
+    params(("room_id" = String, Path, description = "Project id (a room in the API)")),
     security(("cookie" = [])),
     responses(
-        (status = 204, description = "The caller's mentions under the event are seen"),
+        (status = 200, description = "How many messages each event has", body = Counts),
         (status = 401, description = "No valid session", body = Detail),
+        (status = 403, description = "A public project, which has no messages", body = Detail),
         (status = 404, description = "Not a member", body = Detail),
     )
 )]
-async fn see_mentions(
+async fn counts(
     State(state): State<AppState>,
     CurrentUser(user): CurrentUser,
-    ApiPath((room_id, event)): ApiPath<(String, String)>,
-) -> Result<StatusCode, ApiError> {
-    membership(&state, &room_id, user.id).await?;
-    db::see_mentions(&state.pool, user.id, &room_id, &event, room::now_ms()).await?;
-    Ok(StatusCode::NO_CONTENT)
+    ApiPath(room_id): ApiPath<String>,
+) -> Result<Json<Counts>, ApiError> {
+    member_of_private(&state, &room_id, user.id).await?;
+    let counts = db::message_counts(&state.pool, &room_id).await?;
+    Ok(Json(Counts { counts }))
 }
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]
@@ -204,65 +210,55 @@ async fn people(
 }
 
 /// The caller's role in a project that is not public: anyone signed in reads a public
-/// one, and posting there would be open to all.
+/// one, and messages there would be open to all.
 async fn member_of_private(state: &AppState, room_id: &str, user: Uuid) -> Result<Role, ApiError> {
     let role = membership(state, room_id, user).await?;
     if db::is_public(&state.pool, room_id).await? {
         return Err(ApiError::Forbidden(
-            "Nobody posts in a public project".to_owned(),
+            "Public projects have no messages".to_owned(),
         ));
     }
     Ok(role)
 }
 
-/// Runs `edit` on the project as it stands and answers its result with the update it made.
-async fn write<T: Send + 'static>(
-    state: &AppState,
-    room_id: &str,
-    edit: impl FnOnce(&mut yrs::TransactionMut<'_>) -> T + Send + 'static,
-) -> Result<(T, Vec<u8>), ApiError> {
+async fn event_exists(state: &AppState, room_id: &str, event: &str) -> Result<bool, ApiError> {
+    let event = event.to_owned();
     Ok(state
         .rooms
-        .read_log(room_id, 1, move |records, _| {
-            let present = replay_until(records, u64::MAX);
-            let mut txn = present.transact_mut();
-            let answer = edit(&mut txn);
-            (answer, txn.encode_update_v1())
+        .read(room_id, move |doc: &Doc| {
+            model::event(&doc.transact(), &event).is_some()
         })
         .await?)
 }
 
-async fn allowance(state: &AppState, room_id: &str) -> Result<u64, ApiError> {
-    Ok(state.rooms.allowance(&state.pool, room_id).await?)
-}
-
+/// Records a mention for each other member the message names.
 async fn record_mentions(
     state: &AppState,
     room_id: &str,
-    people: &[(Uuid, String)],
-    id: &str,
-    message: &NewMessage,
+    event: &str,
+    author: Uuid,
+    message: &MessageRow,
 ) -> Result<(), ApiError> {
-    let mentioned: Vec<Uuid> = people
+    let others: Vec<(Uuid, String)> = db::room_people(&state.pool, room_id)
+        .await?
+        .into_iter()
+        .filter(|(id, _)| *id != author)
+        .collect();
+    let emails: Vec<String> = others.iter().map(|(_, email)| email.clone()).collect();
+    let named = mentions(&message.text, &emails);
+    let mentioned: Vec<Uuid> = others
         .iter()
-        .filter(|(_, email)| message.mentions.contains(email))
+        .filter(|(_, email)| named.contains(email))
         .map(|(id, _)| *id)
         .collect();
     let row = db::MentionRow {
         room_id: room_id.to_owned(),
         room_name: String::new(),
-        event: message.event.clone(),
-        message: id.to_owned(),
+        event: event.to_owned(),
+        message: message.id.clone(),
         author: message.author.clone(),
         text: message.text.clone(),
-        at_ms: message.at,
+        at_ms: message.at_ms,
     };
     Ok(db::add_mentions(&state.pool, &mentioned, &row).await?)
-}
-
-fn message_error(error: MessageError) -> ApiError {
-    match error {
-        MessageError::NoSuchEvent => ApiError::NotFound(error.to_string()),
-        MessageError::Empty => ApiError::Unprocessable(error.to_string()),
-    }
 }

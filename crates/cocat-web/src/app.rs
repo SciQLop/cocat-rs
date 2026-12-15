@@ -114,6 +114,7 @@ fn App(config: RoomConfig) -> impl IntoView {
     provide_context(room.clone());
     let selected = RwSignal::new(None::<Row>);
     crate::views::unseen::Unseen::provide(&room, selected);
+    crate::views::thread::MessageCounts::provide(&room);
     Lookups::provide(&room);
     let files: ProjectFiles = RwSignal::new(FilesState::initial(config_has_files));
     provide_context(files);

@@ -5,88 +5,60 @@
 People discuss an event in a thread under it, and can mention a colleague, who then
 finds the mention on their Home page.
 
-## The constraint
+## Decision: a server feature, outside the project document
 
-Released clients (cocat-rs 0.13.x, used by SciQLop and cocat-py) must keep working
-against the new server and on documents that hold threads.
+Messages live in the server's database. Clients opt in through HTTP routes; the shared
+Yrs document of a project does not change.
 
-What the released code does with a document, and what that rules out:
+A first version stored messages in a `threads` root of the document. It was dropped the
+same day, because:
 
-- Its undo manager calls `get_or_insert_map` on **every root** of the document.
-  → A new root must be a Y.Map. An Array or Text root would be misread.
-- It reads `comments` as a map from event uuid to one string, and edits it.
-  → `comments` keeps its meaning. It becomes the event's *note*; threads are separate.
-- It purges an event without knowing about threads.
-  → New code ignores messages of an event that no longer exists.
-- It does not check `meta.layout`, and nothing else in the format changes.
-  → `LAYOUT` stays 2. The socket protocol does not change.
+- the document only grows, and every client (SciQLop, cocat-py) downloaded every
+  discussion it never shows;
+- an editor's socket could write a message with any `author`;
+- restoring an old version reset the discussions with the rest of the document;
+- only the server writes messages, so the CRDT merges nothing.
 
-Precedent: the `links` root was added the same way in November 2026, after releases had
-shipped, and those releases kept working.
+Released clients (cocat-rs 0.13.x) are untouched: nothing they sync or read changes. The
+event's single comment stays in the document's `comments` map; the web calls it the *note*.
 
 ## Data
 
-A new root map, `threads`. One entry per message, flat, keyed by a fresh uuid:
-
 ```
-threads: {
-  "<message uuid>": { event, author, at, text, mentions: [email], reply_to?, deleted? }
-}
+message(id, room_id, event, author_id, author, at_ms, text, deleted)
+mention(user_id, room_id, event, message, author, text, at_ms, seen_ms)
 ```
 
-Flat on purpose: a map per event would be created concurrently by two first
-posters, and Yrs keeps only one of two concurrent nested types under the same key,
-losing the other's message. Unique keys in one map never collide.
+- `author` is the poster's email, from the session; `author_id` goes null if the account
+  is deleted, the email stays.
+- Deleting a message empties it and keeps its place; its mentions are deleted.
+- A project deleted takes its messages and mentions with it (foreign keys).
 
-- `author` is an email, `at` milliseconds since the epoch, as in `links`.
-- A thread is the messages whose `event` is the event, ordered by `at` then uuid.
-- Deleting a message sets `deleted` and empties `text`, so replies keep their place.
+## Routes
 
-## Writing
+All refuse public projects (403), where every signed-in account is a reader.
 
-Messages are written by the server, never by the client's socket:
-
-- `POST /api/rooms/{room}/events/{event}/messages` `{text, reply_to?}`
+- `GET /api/rooms/{room}/events/{event}/messages`: the thread, oldest first. Reading it
+  marks the caller's mentions under that event seen.
+- `POST` same path, `{text}`: posts, signed with the session. Viewers post too.
 - `DELETE /api/rooms/{room}/messages/{message}`: the author, or an owner.
-- `POST /api/rooms/{room}/events/{event}/mentions/seen`: the caller opened the event.
+- `GET /api/rooms/{room}/messages/counts`: messages not deleted, per event.
+- `GET /api/rooms/{room}/people`: who can be mentioned, group members included.
 
-The server fills `author` and `at` from the session, finds the mentions in the text
-(`@` followed by a member's email), and writes through `write_as`, like review rounds.
-So:
-
-- authorship is the server's word, not the client's;
-- **viewers can take part in a thread**, without gaining write access to anything else;
-- public projects refuse messages: every signed-in account is a viewer there.
-
-A raw socket write to `threads` by an editor is still possible, as for any field today;
-the history's stamps show who really wrote it.
-
-## Mentions
-
-When a message mentions members, the server records one row per mentioned member in a
-new `mention` table (user, room, event, message, at, seen). Home lists unseen mentions
-with a link to the event; opening the event marks them seen.
+A mention is `@` followed by a member's email. Home lists unseen mentions.
 
 → skipped: email on mention, add when users ask (the mailer exists).
 
 ## Web UI
 
-- The event panel shows the note (today's comment field, renamed "Note") and, below,
-  the thread with a box to post. `@` completes members' emails.
-- The table's comment mark also shows for an event with a thread, with the count.
-- Home gets a "Mentions" section.
-
-## Compatibility test
-
-A test in a worktree at the latest release tag (v0.13.21) opens a document saved by the
-new code (events, a note and a thread). It runs the released client's load, edit and
-undo paths, and checks two things:
-
-- no error;
-- the `threads` entries survive the released client's edits.
+- The event panel shows the note, then the discussion with a box to post; `@` completes
+  the project's people. The thread reloads every 30 s while the panel is open, and after
+  posting or deleting.
+- The table shows a count badge beside the time of an event with messages.
+- Home's "Waiting for you" lists mentions, linking to `#all&event=<uuid>`.
 
 ## Out of scope
 
-- A `comment:` term in the shared rule language: it would change rules that SciQLop
-  and cocat-py evaluate.
-- Reactions and editing a posted message.
+- Live push of new messages (30 s polling is enough for a discussion).
+- A `comment:` term in the shared rule language.
+- Reactions, editing a posted message, threads in SciQLop and cocat-py.

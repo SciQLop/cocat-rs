@@ -244,7 +244,6 @@ pub fn purge_event(txn: &mut TransactionMut<'_>, uuid: &str) -> bool {
     if let Some(comments) = txn.get_map(COMMENTS) {
         comments.remove(txn, uuid);
     }
-    super::threads::purge_thread(txn, uuid);
     true
 }
 

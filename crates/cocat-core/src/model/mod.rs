@@ -22,7 +22,6 @@ mod relay;
 mod restore;
 mod search;
 mod submission;
-mod threads;
 mod values;
 mod write;
 
@@ -55,10 +54,6 @@ pub use search::{
     words_mask,
 };
 pub use submission::{adopt, extract};
-pub use threads::{
-    Message, MessageError, NewMessage, THREADS, delete_message, mentions, message, post_message,
-    thread, thread_sizes,
-};
 pub use write::{
     add_catalogue_events, create_catalogue, create_event, delete_catalogue, delete_event,
     purge_catalogue, purge_event, remove_catalogue_attributes, remove_catalogue_events,

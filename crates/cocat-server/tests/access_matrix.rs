@@ -467,8 +467,15 @@ const ROWS: &[Row] = &[
     )
     .room_any(),
     row(
-        "POST",
-        "/api/rooms/{room}/events/{event}/mentions/seen",
+        "GET",
+        "/api/rooms/{room}/events/{event}/messages",
+        Guard::RoomViewer,
+        Style::Api,
+    )
+    .room_any(),
+    row(
+        "GET",
+        "/api/rooms/{room}/messages/counts",
         Guard::RoomViewer,
         Style::Api,
     )

@@ -1380,6 +1380,96 @@ pub async fn room_people(pool: &SqlitePool, room_id: &str) -> Result<Vec<(Uuid, 
         .collect())
 }
 
+/// A message under an event.
+#[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow, serde::Serialize, utoipa::ToSchema)]
+pub struct MessageRow {
+    pub id: String,
+    pub author: String,
+    pub at_ms: i64,
+    /// Empty once deleted.
+    pub text: String,
+    pub deleted: bool,
+}
+
+pub async fn insert_message(
+    pool: &SqlitePool,
+    room_id: &str,
+    event: &str,
+    author: &User,
+    message: &MessageRow,
+) -> Result<(), DbError> {
+    sqlx::query(
+        "INSERT INTO message (id, room_id, event, author_id, author, at_ms, text)
+         VALUES (?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(&message.id)
+    .bind(room_id)
+    .bind(event)
+    .bind(author.id.to_string())
+    .bind(&author.email)
+    .bind(message.at_ms)
+    .bind(&message.text)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+/// The event's messages, oldest first.
+pub async fn thread(
+    pool: &SqlitePool,
+    room_id: &str,
+    event: &str,
+) -> Result<Vec<MessageRow>, DbError> {
+    Ok(sqlx::query_as(
+        "SELECT id, author, at_ms, text, deleted != 0 AS deleted FROM message
+         WHERE room_id = ? AND event = ? ORDER BY at_ms, id",
+    )
+    .bind(room_id)
+    .bind(event)
+    .fetch_all(pool)
+    .await?)
+}
+
+/// Who wrote a message of `room_id`, by account; none when there is no such message, and
+/// `Some(None)` when its author's account is gone.
+pub async fn message_author(
+    pool: &SqlitePool,
+    room_id: &str,
+    id: &str,
+) -> Result<Option<Option<Uuid>>, DbError> {
+    let author: Option<(Option<String>,)> =
+        sqlx::query_as("SELECT author_id FROM message WHERE room_id = ? AND id = ?")
+            .bind(room_id)
+            .bind(id)
+            .fetch_optional(pool)
+            .await?;
+    Ok(author.map(|(author,)| author.and_then(|id| Uuid::parse_str(&id).ok())))
+}
+
+/// Empties a message and marks it deleted, so the replies keep their place.
+pub async fn delete_message(pool: &SqlitePool, room_id: &str, id: &str) -> Result<(), DbError> {
+    sqlx::query("UPDATE message SET text = '', deleted = 1 WHERE room_id = ? AND id = ?")
+        .bind(room_id)
+        .bind(id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+/// How many messages, not deleted, each event of `room_id` has.
+pub async fn message_counts(
+    pool: &SqlitePool,
+    room_id: &str,
+) -> Result<BTreeMap<String, i64>, DbError> {
+    let rows: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT event, COUNT(*) FROM message WHERE room_id = ? AND deleted = 0 GROUP BY event",
+    )
+    .bind(room_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().collect())
+}
+
 /// A message under an event, as a mention records it.
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct MentionRow {

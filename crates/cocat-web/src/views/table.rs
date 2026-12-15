@@ -282,7 +282,7 @@ fn cell(row: &Row, key: &SortKey, hits: &Hits) -> AnyView {
             <td class="mono">
                 {marked(hits, START, &time_text(row.start))}
                 {row.commented.then(comment_mark)}
-                {(row.messages > 0).then(|| messages_mark(row.messages))}
+                {messages_mark(row.uuid.clone())}
             </td>
         }
         .into_any(),
@@ -395,12 +395,17 @@ fn comment_mark() -> impl IntoView {
     }
 }
 
-fn messages_mark(count: usize) -> impl IntoView {
-    let label = match count {
-        1 => "1 message".to_owned(),
-        count => format!("{count} messages"),
-    };
-    view! { <span class="messages-mark" title=label.clone() aria-label=label>{count}</span> }
+/// How many messages the event has, when it has some: the server counts them.
+fn messages_mark(event: Option<String>) -> impl IntoView {
+    let counts = use_context::<crate::views::thread::MessageCounts>();
+    move || {
+        let count = counts.map_or(0, |counts| counts.of(event.as_deref()));
+        let label = match count {
+            1 => "1 message".to_owned(),
+            count => format!("{count} messages"),
+        };
+        (count > 0).then(|| view! { <span class="messages-mark" title=label.clone() aria-label=label>{count}</span> })
+    }
 }
 
 pub fn marked(hits: &Hits, field: &str, text: &str) -> AnyView {

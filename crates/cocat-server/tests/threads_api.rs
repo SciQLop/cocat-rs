@@ -1,5 +1,5 @@
-//! Messages under events, written by the server on the poster's behalf, and the
-//! mentions they make.
+//! Messages under events: a server feature, outside the projects' documents, signed
+//! with the poster's account; and the mentions they make.
 
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
@@ -12,8 +12,7 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 use tower::ServiceExt;
 use uuid::Uuid;
-use yrs::updates::decoder::Decode;
-use yrs::{Doc, Transact, Update};
+use yrs::{Doc, ReadTxn, Transact};
 
 const ROOM: &str = "11111111-2222-4333-8444-555555555555";
 const EVENT: &str = "e1";
@@ -138,23 +137,12 @@ impl Fixture {
             .await
     }
 
-    /// The room's messages as the server holds them now.
-    async fn thread(&self) -> Vec<model::Message> {
-        let state = self
-            .state
-            .rooms
-            .read_log(ROOM, 1, |records, _| {
-                let doc = Doc::new();
-                let mut txn = doc.transact_mut();
-                for record in records {
-                    txn.apply_update(Update::decode_v1(record).unwrap())
-                        .unwrap();
-                }
-                drop(txn);
-                model::thread(&doc.transact(), EVENT)
-            })
-            .await;
-        state.unwrap()
+    /// The event's thread, as `user` reads it.
+    async fn thread(&self, user: Uuid) -> Vec<Value> {
+        let path = format!("/api/rooms/{ROOM}/events/{EVENT}/messages");
+        let (status, body) = self.call(Method::GET, &path, user, None).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        body["messages"].as_array().unwrap().clone()
     }
 
     async fn mentions(&self, user: Uuid) -> Vec<Value> {
@@ -177,15 +165,64 @@ async fn a_viewer_posts_a_message_the_server_signs() {
         .await;
 
     assert_eq!(status, StatusCode::CREATED, "{body}");
-    let thread = fixture.thread().await;
+    let thread = fixture.thread(fixture.alice).await;
     assert_eq!(thread.len(), 1);
-    assert_eq!(thread[0].id, body["id"].as_str().unwrap());
-    assert_eq!(thread[0].author, "carol@x.org");
+    assert_eq!(thread[0]["id"], body["id"]);
+    assert_eq!(thread[0]["author"], "carol@x.org");
     assert_eq!(
-        thread[0].mentions,
-        ["bob@x.org"],
+        thread[0]["text"],
+        "Is this a bow shock? @bob@x.org @dan@x.org"
+    );
+    assert_eq!(fixture.mentions(fixture.bob).await.len(), 1);
+    assert!(
+        fixture.mentions(fixture.dan).await.is_empty(),
         "Dan is not in the project"
     );
+}
+
+#[tokio::test]
+async fn a_message_stays_out_of_the_projects_document() {
+    let fixture = Fixture::start().await;
+    fixture.post(fixture.bob, EVENT, "server side only").await;
+
+    let roots: Vec<String> = fixture
+        .state
+        .rooms
+        .read(ROOM, |doc: &Doc| {
+            doc.transact()
+                .root_refs()
+                .map(|(name, _)| name.to_owned())
+                .collect()
+        })
+        .await
+        .unwrap();
+
+    assert!(!roots.iter().any(|root| root == "threads"), "{roots:?}");
+}
+
+#[tokio::test]
+async fn a_project_counts_each_events_messages_not_deleted() {
+    let fixture = Fixture::start().await;
+    fixture.add_event(ROOM, "e2").await;
+    fixture.post(fixture.bob, EVENT, "one").await;
+    let (_, two) = fixture.post(fixture.bob, EVENT, "two").await;
+    fixture.post(fixture.carol, "e2", "three").await;
+    let delete = format!("/api/rooms/{ROOM}/messages/{}", two["id"].as_str().unwrap());
+    fixture
+        .call(Method::DELETE, &delete, fixture.bob, None)
+        .await;
+
+    let (status, counts) = fixture
+        .call(
+            Method::GET,
+            &format!("/api/rooms/{ROOM}/messages/counts"),
+            fixture.carol,
+            None,
+        )
+        .await;
+
+    assert_eq!(status, StatusCode::OK, "{counts}");
+    assert_eq!(counts["counts"], json!({ "e1": 1, "e2": 1 }));
 }
 
 #[tokio::test]
@@ -205,11 +242,12 @@ async fn a_mention_waits_on_home_until_the_event_is_opened() {
     assert_eq!(mentions[0]["text"], "@bob@x.org have a look");
     assert!(fixture.mentions(fixture.carol).await.is_empty());
 
-    let seen = format!("/api/rooms/{ROOM}/events/{EVENT}/mentions/seen");
-    let (status, _) = fixture.call(Method::POST, &seen, fixture.bob, None).await;
+    fixture.thread(fixture.bob).await;
 
-    assert_eq!(status, StatusCode::NO_CONTENT);
-    assert!(fixture.mentions(fixture.bob).await.is_empty());
+    assert!(
+        fixture.mentions(fixture.bob).await.is_empty(),
+        "reading the thread saw it"
+    );
 }
 
 #[tokio::test]
@@ -277,7 +315,12 @@ async fn the_author_or_an_owner_deletes_a_message() {
     assert_eq!(by_bob, StatusCode::FORBIDDEN, "an editor is not the author");
     assert_eq!(by_carol, StatusCode::NO_CONTENT);
     assert_eq!(by_alice, StatusCode::NO_CONTENT);
-    assert!(fixture.thread().await.iter().all(|message| message.deleted));
+    let thread = fixture.thread(fixture.alice).await;
+    assert!(
+        thread
+            .iter()
+            .all(|message| message["deleted"] == true && message["text"] == "")
+    );
 }
 
 #[tokio::test]
