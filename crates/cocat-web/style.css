@@ -1991,3 +1991,6 @@ a.home-project:hover { color: var(--accent); }
 .stat-attributes .stat-name.link-button { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .copy-range { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: 13px; }
+
+.avatar.follow { border: 0; padding: 0; font: inherit; cursor: pointer; }
+.avatar.follow:hover, .avatar.follow:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

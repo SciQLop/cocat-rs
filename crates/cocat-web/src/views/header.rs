@@ -39,7 +39,7 @@ pub fn Header(shown: Memo<Route>) -> impl IntoView {
         <header class="app-header">
             <Crumbs shown/>
             <div class="header-end">
-                <Avatars/>
+                <Avatars shown/>
                 <Show when=shareable>
                     <ShareButton/>
                 </Show>
@@ -117,8 +117,9 @@ fn HelpButton() -> impl IntoView {
 
 /// The others in the room, each in the colour the server gave the account.
 #[component]
-fn Avatars() -> impl IntoView {
-    let peers = expect_context::<Room>().peers;
+fn Avatars(shown: Memo<Route>) -> impl IntoView {
+    let room = StoredValue::new_local(expect_context::<Room>());
+    let peers = room.with_value(|room| room.peers);
     let label = move || {
         let count = peers.with(Vec::len);
         let plural = if count == 1 { "person" } else { "people" };
@@ -126,21 +127,40 @@ fn Avatars() -> impl IntoView {
     };
     let title = move || {
         format!(
-            "{}. A row in someone's colour is the event they are editing.",
+            "{}. A row in someone's colour is the event they are editing; click their avatar to open it.",
             label()
         )
     };
-    let avatar = |peer: Peer| {
-        view! {
-            <span class="avatar" title=peer.email style=format!("background: {}", peer.color)>
-                {peer.initials}
-            </span>
+    let avatar = move |peer: Peer| {
+        let style = format!("background: {}", peer.color);
+        let here = match shown.get_untracked() {
+            Route::Catalogue(uuid) => Some(uuid),
+            _ => None,
+        };
+        let followed = room.with_value(|room| {
+            room.read_untracked(|txn| crate::presence::followed(txn, &peer, here.as_deref()))
+        });
+        match followed {
+            Some(hash) => {
+                let label = format!("{}: open the event they have open", peer.email);
+                view! {
+                    <button type="button" class="avatar follow" title=label.clone() aria-label=label style=style
+                        on:click=move |_| crate::views::controls::go_to(&hash)>{peer.initials}</button>
+                }
+                .into_any()
+            }
+            None => view! {
+                <span class="avatar" title=format!("{} is in this project", peer.email) style=style>
+                    {peer.initials}
+                </span>
+            }
+            .into_any(),
         }
     };
     view! {
         <Show when=move || peers.with(|peers| !peers.is_empty())>
             <div class="avatars" role="group" aria-label=label title=title>
-                <For each=move || peers.get() key=|peer| peer.email.clone() children=avatar/>
+                <For each=move || peers.get() key=|peer| (peer.email.clone(), peer.editing.clone()) children=avatar/>
             </div>
         </Show>
     }

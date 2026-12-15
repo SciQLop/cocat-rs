@@ -20,6 +20,19 @@ pub struct Peer {
     pub editing: Option<String>,
 }
 
+/// Where following `peer` leads: the event they have open, in the catalogue on screen
+/// (`here`) when it lists it, else in the first that does; none when they have no event open
+/// or no catalogue lists it.
+pub fn followed<T: yrs::ReadTxn>(txn: &T, peer: &Peer, here: Option<&str>) -> Option<String> {
+    let event = peer.editing.as_deref()?;
+    let listing = cocat_core::model::event_catalogues(txn, event);
+    let catalogue = here
+        .filter(|here| listing.iter().any(|listed| listed == here))
+        .map(str::to_owned)
+        .or_else(|| listing.into_iter().next())?;
+    Some(crate::route::event_hash(&catalogue, event))
+}
+
 pub struct Presence {
     awareness: Awareness,
     /// A public catalogue is read by every account: the server relays no presence there,
@@ -170,6 +183,37 @@ mod tests {
             entry.json = Arc::from(state.to_string());
         }
         Message::Awareness(update).encode_v1()
+    }
+
+    #[test]
+    fn following_someone_opens_their_event_here_if_listed_else_where_it_is() {
+        use yrs::Transact;
+        let doc = crate::fixture::room();
+        let txn = doc.transact();
+        let peer = |editing: Option<&str>| Peer {
+            email: "bob@x.org".into(),
+            initials: "BO".into(),
+            color: "#123".into(),
+            editing: editing.map(str::to_owned),
+        };
+        assert_eq!(
+            followed(&txn, &peer(Some("e1")), None).as_deref(),
+            Some("#c=c-static&event=e1")
+        );
+        assert_eq!(
+            followed(&txn, &peer(Some("e1")), Some("c-static")).as_deref(),
+            Some("#c=c-static&event=e1")
+        );
+        assert_eq!(
+            followed(&txn, &peer(None), None),
+            None,
+            "nothing open: nowhere to go"
+        );
+        assert_eq!(
+            followed(&txn, &peer(Some("e2")), None),
+            None,
+            "e2 is in no catalogue"
+        );
     }
 
     /// The server's word that a client left: its state is `null`, one tick past its last.
