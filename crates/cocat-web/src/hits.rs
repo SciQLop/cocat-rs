@@ -83,11 +83,17 @@ impl Hits {
     /// and the names its acronyms stand for, marked apart where whole words write them. Words
     /// end where the search ends them, at anything but a letter or digit: `_` too.
     pub fn words(text: &str) -> Self {
-        let starts = text
+        let words: Vec<&str> = text
             .split(|c: char| !c.is_alphanumeric())
             .filter(|word| !word.is_empty())
-            .filter_map(contains)
             .collect();
+        let telling: Vec<&str> = words
+            .iter()
+            .copied()
+            .filter(|word| !SMALL_WORDS.contains(&word.to_lowercase().as_str()))
+            .collect();
+        let marked = if telling.is_empty() { words } else { telling };
+        let starts = marked.into_iter().filter_map(contains).collect();
         let related = cocat_core::text_search::related(text)
             .iter()
             .filter_map(|words| pattern(&name(words)))
@@ -177,6 +183,13 @@ impl Hits {
     }
 }
 
+/// Words a sentence holds that say nothing of what is sought: marking them would light up
+/// every description. The ranking weighs them down by itself.
+const SMALL_WORDS: [&str; 16] = [
+    "a", "an", "and", "at", "by", "for", "from", "in", "is", "of", "on", "or", "the", "to", "with",
+    "vs",
+];
+
 fn contains(word: &str) -> Option<Regex> {
     pattern(&regex::escape(word))
 }
@@ -265,6 +278,14 @@ mod tests {
         assert_eq!(marked(&hits, TAGS, "Bow Shock"), ["Shock"]);
         assert_eq!(marked(&hits, "#spacecraft", "MMS1"), ["MMS"]);
         assert_eq!(marked(&hits, AUTHOR, "alice"), Vec::<String>::new());
+    }
+
+    #[test]
+    fn the_small_words_of_a_sentence_mark_nothing() {
+        let hits = Hits::words("Mirror modes at comet");
+        assert_eq!(marked(&hits, "text", "Saturn at a comet"), ["comet"]);
+        let alone = Hits::words("at");
+        assert_eq!(marked(&alone, "text", "at L1"), ["at"]);
     }
 
     #[test]

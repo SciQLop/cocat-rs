@@ -230,8 +230,9 @@ pub fn folder_label(path: &str) -> String {
 
 /// The catalogues that answer `search`, shelved by folder. Without a search: every one, shelves
 /// by folder (unfiled last), each by name. With one: those ranked by BM25 (see
-/// [`cocat_core::text_search`]) best first, a shelf where its best catalogue ranks; then those
-/// holding a word only inside a longer one (`reconn`), while it is being typed.
+/// [`cocat_core::text_search`]) best first, then those holding a word only inside a longer one
+/// (`reconn`, being typed); a shelf holds the neighbours of one folder, so a folder comes back
+/// when its catalogues rank apart.
 pub fn shelves(all: &[PublicCatalogue], search: &str) -> Vec<Shelf> {
     let kept = if search.trim().is_empty() {
         by_folder(all)
@@ -241,7 +242,7 @@ pub fn shelves(all: &[PublicCatalogue], search: &str) -> Vec<Shelf> {
     let mut shelves: Vec<Shelf> = Vec::new();
     for catalogue in kept {
         let folder = catalogue.folder_path();
-        match shelves.iter_mut().find(|shelf| shelf.folder == folder) {
+        match shelves.last_mut().filter(|shelf| shelf.folder == folder) {
             Some(shelf) => shelf.catalogues.push(catalogue.clone()),
             None => shelves.push(Shelf {
                 folder,
@@ -399,7 +400,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_search_ranks_the_best_answer_first_and_its_shelf_with_it() {
+    fn a_search_lists_in_rank_order_and_shelves_only_neighbours() {
         let all = [
             entry(
                 "Wind ICMEs",
@@ -414,18 +415,52 @@ pub(crate) mod tests {
             ),
             entry("Reconnection at Saturn", Some("Literature/Saturn"), None),
         ];
+        let search = "solar orbiter reconnection";
+        let shelved = shelves(&all, search);
+        let listed: Vec<&str> = shelved
+            .iter()
+            .flat_map(|shelf| &shelf.catalogues)
+            .map(|catalogue| catalogue.name.as_str())
+            .collect();
+        let best_first: Vec<&str> = ranked(&all, search)
+            .iter()
+            .map(|catalogue| catalogue.name.as_str())
+            .collect();
+        assert_eq!(listed, best_first);
+        assert_eq!(listed[0], "Solar Orbiter reconnection exhausts");
+        assert!(
+            shelved
+                .windows(2)
+                .all(|pair| pair[0].folder != pair[1].folder),
+            "a shelf holds every neighbour of its folder"
+        );
+        let interleaved = [
+            entry(
+                "Reconnection exhausts",
+                Some("Literature/Heliosphere"),
+                None,
+            ),
+            entry(
+                "Wind ICMEs",
+                Some("Literature/Heliosphere"),
+                Some("Some show reconnection."),
+            ),
+            entry("Reconnection at Saturn", Some("Literature/Saturn"), None),
+        ];
         assert_eq!(
-            names(&shelves(&all, "solar orbiter reconnection")),
+            names(&shelves(&interleaved, "reconnection")),
             vec![
                 (
                     "Literature / Heliosphere".to_owned(),
-                    vec!["Solar Orbiter reconnection exhausts", "Wind ICMEs"],
+                    vec!["Reconnection exhausts"]
                 ),
                 (
                     "Literature / Saturn".to_owned(),
                     vec!["Reconnection at Saturn"]
                 ),
-            ]
+                ("Literature / Heliosphere".to_owned(), vec!["Wind ICMEs"]),
+            ],
+            "a title match at Saturn comes before a passing mention in the description"
         );
     }
 
