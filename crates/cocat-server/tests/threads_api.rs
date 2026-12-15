@@ -226,6 +226,48 @@ async fn the_members_a_message_names_are_mailed_a_link_to_it() {
 }
 
 #[tokio::test]
+async fn an_address_never_confirmed_is_not_mailed() {
+    let fixture = Fixture::start().await;
+    let eve = db::create_user(&fixture.state.pool, "eve@x.org", "hunter2", false, false)
+        .await
+        .unwrap();
+    db::add_member(&fixture.state.pool, ROOM, eve, Role::Viewer)
+        .await
+        .unwrap();
+
+    fixture
+        .post(fixture.alice, EVENT, "@eve@x.org click here")
+        .await;
+
+    assert_eq!(
+        fixture.mentions(eve).await.len(),
+        1,
+        "the mention still waits on Home"
+    );
+    assert_eq!(fixture.mails(1).await, Vec::<String>::new());
+}
+
+#[tokio::test]
+async fn an_odd_event_id_is_escaped_in_the_mailed_link() {
+    let fixture = Fixture::start().await;
+    fixture.add_event(ROOM, "e 2").await;
+
+    let path = format!("/api/rooms/{ROOM}/events/e%202/messages");
+    let (status, body) = fixture
+        .call(
+            Method::POST,
+            &path,
+            fixture.alice,
+            Some(json!({"text": "@bob@x.org"})),
+        )
+        .await;
+
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let mails = fixture.mails(1).await;
+    assert!(mails[0].contains("#all&event=e%202\r\n"), "{mails:?}");
+}
+
+#[tokio::test]
 async fn a_message_naming_no_one_mails_no_one() {
     let fixture = Fixture::start().await;
 

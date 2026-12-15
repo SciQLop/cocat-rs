@@ -266,8 +266,17 @@ async fn record_mentions(
     Ok(db::add_mentions(&state.pool, &mentioned, &row).await?)
 }
 
+async fn confirmed(state: &AppState, email: &str) -> bool {
+    matches!(
+        db::user_by_email(&state.pool, email).await,
+        Ok(Some(user)) if user.is_active && user.is_verified
+    )
+}
+
 /// Mails the members `named` in `message` a link to its thread, in the background, so a
-/// relay that stalls or refuses never slows or fails the post.
+/// relay that stalls or refuses never slows or fails the post. Only confirmed addresses
+/// get it: else anyone could sign a stranger's address up and have the server mail them.
+// simplify: no cap on mention mails per author; add one if members start spamming.
 fn mail_mentioned(
     state: &AppState,
     room_id: &str,
@@ -280,8 +289,9 @@ fn mail_mentioned(
     }
     let (state, room_id, message) = (state.clone(), room_id.to_owned(), message.clone());
     let link = state.links.ui(&format!(
-        "/rooms/{}/browse#all&event={event}",
-        segment(&room_id)
+        "/rooms/{}/browse#all&event={}",
+        segment(&room_id),
+        segment(event)
     ));
     tokio::spawn(async move {
         let (Some(mailer), Ok(Some(room_name))) =
@@ -291,6 +301,9 @@ fn mail_mentioned(
         };
         let (subject, body) = mail::mention_mail(&room_name, &message.author, &message.text, &link);
         for to in named.iter().filter(|to| !mail::is_placeholder(to)) {
+            if !confirmed(&state, to).await {
+                continue;
+            }
             if let Err(error) = mailer.send(to, &subject, &body).await {
                 tracing::warn!(%error, "could not mail a mention");
             }

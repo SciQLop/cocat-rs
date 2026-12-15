@@ -52,7 +52,8 @@ const EVENT: &str = "&event=";
 /// The event a link to a catalogue points at: `#c=<catalogue>&event=<event>`.
 pub fn event_in(hash: &str) -> Option<String> {
     let (_, event) = hash.split_once(EVENT)?;
-    (!event.is_empty()).then(|| event.to_owned())
+    let event = percent_encoding::percent_decode_str(event).decode_utf8_lossy();
+    (!event.is_empty()).then(|| event.into_owned())
 }
 
 /// The hash of the link to one event among all the project's, for a link that knows no
@@ -344,6 +345,8 @@ mod tests {
         assert_eq!(event_in("#c=abc&event=e1").as_deref(), Some("e1"));
         assert_eq!(event_in("#c=abc"), None);
         assert_eq!(event_in("#c=abc&event="), None);
+        assert_eq!(event_in("#all&event=e%202").as_deref(), Some("e 2"));
+        assert_eq!(event_in("#all&event=a+b").as_deref(), Some("a+b"));
         assert_eq!(event_hash("abc", "e1"), "#c=abc&event=e1");
         assert_eq!(
             Route::parse(&event_hash("abc", "e1")),
