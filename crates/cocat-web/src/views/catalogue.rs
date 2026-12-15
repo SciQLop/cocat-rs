@@ -135,6 +135,19 @@ fn CatalogueView(
     if let Some(uuid) = kept.selected {
         selected.set(room.read_untracked(|txn| crate::rows::event(txn, &uuid)));
     }
+    let linked = room.clone();
+    let select_linked = move || {
+        let hash = window().location().hash().unwrap_or_default();
+        let found = crate::route::event_in(&hash)
+            .and_then(|uuid| linked.read_untracked(|txn| crate::rows::event(txn, &uuid)));
+        if let Some(row) = found {
+            selected.set(Some(row));
+        }
+    };
+    select_linked();
+    // `#c=<catalogue>&event=<event>` is the same page as `#c=<catalogue>`: only the hash says
+    // which event to open.
+    let _ = window_event_listener(leptos::ev::hashchange, move |_| select_linked());
     let scroll_top = RwSignal::new(kept.scroll_top);
     let boxed = Boxed::new();
     let query = boxed.query;

@@ -14,6 +14,7 @@ use crate::format::value_text;
 use crate::rows::Row;
 
 const SECOND: i64 = 1_000_000_000;
+const DAY: i64 = 86_400 * SECOND;
 /// The log histograms cover 1 s to 10^6 s (11.6 days) in half-decades; what falls outside
 /// counts in the first or last bin.
 pub const LOG_BINS: usize = 12;
@@ -50,6 +51,29 @@ impl CatalogueStats {
     pub fn coverage_percent(&self) -> Option<f64> {
         let (first, last) = self.span?;
         (last > first).then(|| self.covered as f64 / (last - first) as f64 * 100.0)
+    }
+
+    /// Every event is an instant (a crossing, an onset): coverage and durations say nothing.
+    pub fn instants(&self) -> bool {
+        self.duration.is_some_and(|spread| spread.max == 0)
+    }
+
+    /// How often events come over the span: "12 per day", "1.5 per year".
+    pub fn rate_text(&self) -> Option<String> {
+        let (first, last) = self.span?;
+        let days = (last - first) as f64 / DAY as f64;
+        let per_day = (days > 0.0).then(|| self.count as f64 / days)?;
+        let (rate, unit) = if per_day >= 1.0 {
+            (per_day, "day")
+        } else {
+            (per_day * 365.25, "year")
+        };
+        let text = if rate >= 10.0 {
+            format!("{rate:.0}")
+        } else {
+            number_text((rate * 10.0).round() / 10.0)
+        };
+        Some(format!("{text} per {unit}"))
     }
 }
 
@@ -425,6 +449,7 @@ mod tests {
             attributes: Map::new(),
             sources: Vec::new(),
             catalogue: None,
+            commented: false,
         }
     }
 
@@ -451,6 +476,33 @@ mod tests {
             name: name.into(),
             count,
         }
+    }
+
+    #[test]
+    fn a_catalogue_of_instants_is_told_by_its_rate() {
+        let rows: Vec<Row> = (0..30)
+            .map(|day| row(day * 86_400 * SECOND, day * 86_400 * SECOND))
+            .collect();
+        let stats = summary(&refs(&rows));
+        assert!(stats.instants());
+        assert_eq!(stats.rate_text().as_deref(), Some("1 per day"));
+    }
+
+    #[test]
+    fn a_rare_kind_of_instant_counts_per_year() {
+        let year = 365 * 86_400 * SECOND;
+        let rows = [row(0, 0), row(year, year), row(2 * year, 2 * year)];
+        assert_eq!(
+            summary(&refs(&rows)).rate_text().as_deref(),
+            Some("1.5 per year")
+        );
+    }
+
+    #[test]
+    fn events_that_last_are_not_instants() {
+        let rows = [row(0, 0), row(HOUR, 2 * HOUR)];
+        assert!(!summary(&refs(&rows)).instants());
+        assert!(!summary(&[]).instants());
     }
 
     #[test]

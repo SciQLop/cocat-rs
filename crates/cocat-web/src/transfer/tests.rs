@@ -2,8 +2,8 @@ use serde_json::Value;
 use yrs::{Doc, Transact};
 
 use super::{
-    Format, Incoming, Summary, TransferError, export, file_name, files, needs_range, read, summary,
-    tfcat_warnings, value_range, write,
+    Format, Incoming, Summary, TransferError, export, file_name, files, needs_range, proposed_name,
+    read, renamed, summary, tfcat_warnings, value_range, write,
 };
 use crate::fixture::{DAY0, at, room};
 use cocat_core::model::{self, ShapeAxis, Vertex};
@@ -397,6 +397,30 @@ fn a_csv_file_says_what_it_adds_and_writes_one_catalogue() {
     assert_eq!(
         model::catalogue(&txn, &written.catalogues[0]).unwrap().name,
         "picked"
+    );
+}
+
+#[test]
+fn a_file_that_makes_one_catalogue_can_be_named_before_it_is_written() {
+    let doc = room();
+    let incoming = read("start,stop\n2020-01-01,2020-01-02\n", "feng_2025_bbfs.csv").unwrap();
+    assert_eq!(proposed_name(&incoming).as_deref(), Some("feng_2025_bbfs"));
+    let incoming = renamed(incoming, "THEMIS bursty bulk flows");
+    let written = write(&mut doc.transact_mut(), &incoming, at(DAY0)).unwrap();
+    assert_eq!(
+        model::catalogue(&doc.transact(), &written.catalogues[0])
+            .unwrap()
+            .name,
+        "THEMIS bursty bulk flows"
+    );
+}
+
+#[test]
+fn an_hpevent_list_proposes_its_title() {
+    let incoming = read(HPEVENT, "list.txt").unwrap();
+    assert_eq!(
+        proposed_name(&incoming).as_deref(),
+        Some("Shocks at STEREO A")
     );
 }
 

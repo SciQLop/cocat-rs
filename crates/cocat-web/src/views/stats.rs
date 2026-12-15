@@ -67,6 +67,31 @@ fn summary_view(stats: &CatalogueStats) -> impl IntoView + use<> {
             .map(|end| view! { <span class="nowrap">{end.to_owned()}</span> })
             .collect::<Vec<_>>()
     });
+    let lengths = (!stats.instants()).then(|| {
+        view! {
+            <dl class="facts stat-facts">
+                <dt>"Coverage"</dt>
+                <dd>
+                    {format!("{} covered", duration_text(stats.covered))}
+                    {percent.map(|percent| view! { <span class="stat-note">{percent}</span> })}
+                    {overlaps.map(|overlaps| view! { <span class="stat-warning">{overlaps}</span> })}
+                </dd>
+                <dt>"Duration"</dt><dd>{stats.duration.map(spread_view)}</dd>
+            </dl>
+            <Histogram bins=stats.durations.clone() ticks=log_ticks() label="Durations"/>
+        }
+    });
+    let rate = stats.instants().then(|| {
+        view! {
+            <dl class="facts stat-facts">
+                <dt>"Rate"</dt>
+                <dd>
+                    {stats.rate_text()}
+                    <span class="stat-note">"instant events: no durations"</span>
+                </dd>
+            </dl>
+        }
+    });
     view! {
         <dl class="facts stat-facts">
             <dt>"Span"</dt>
@@ -74,15 +99,9 @@ fn summary_view(stats: &CatalogueStats) -> impl IntoView + use<> {
                 let last = ends.pop();
                 view! { {ends}" → "{last} }
             })}</dd>
-            <dt>"Coverage"</dt>
-            <dd>
-                {format!("{} covered", duration_text(stats.covered))}
-                {percent.map(|percent| view! { <span class="stat-note">{percent}</span> })}
-                {overlaps.map(|overlaps| view! { <span class="stat-warning">{overlaps}</span> })}
-            </dd>
-            <dt>"Duration"</dt><dd>{stats.duration.map(spread_view)}</dd>
         </dl>
-        <Histogram bins=stats.durations.clone() ticks=log_ticks() label="Durations"/>
+        {rate}
+        {lengths}
         <section>
             <h3 class="section-label">"Event tags"</h3>
             <Shares counted=stats.tags.clone() total=stats.count missing="untagged"/>

@@ -31,6 +31,8 @@ pub struct Row {
     /// The public catalogue holding it, by name, for an event found in the public
     /// catalogues: it is not an event of the project.
     pub catalogue: Option<String>,
+    /// Someone wrote a comment on the event: the table marks the row.
+    pub commented: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,6 +73,7 @@ pub fn rows<T: ReadTxn>(txn: &T, catalogue: &str) -> Result<Vec<Row>, RuleError>
                 attributes: Map::new(),
                 sources,
                 catalogue: None,
+                commented: false,
             },
         })
         .collect())
@@ -219,11 +222,14 @@ pub fn sort(rows: &[Row], order: &mut [usize], key: &SortKey, descending: bool) 
 }
 
 /// The fixed columns the table shows for the rows in `order`, left to right. Tags,
-/// confidence and author go when no row there holds one, unless the table is sorted by
-/// them; an empty table keeps them all, so its header reads as usual.
+/// confidence and author go when no row there holds one, duration when every row is an
+/// instant, status when every row has the same; unless the table is sorted by them. An
+/// empty table keeps them all, so its header reads as usual.
 pub fn fixed_columns(rows: &[Row], order: &[usize], sorted: &SortKey) -> Vec<SortKey> {
     let shown = || order.iter().map(|&index| &rows[index]);
     let holds = |key: &SortKey| match key {
+        SortKey::Duration => shown().any(|row| row.stop != row.start),
+        SortKey::Status => shown().any(|row| row.status != rows[order[0]].status),
         SortKey::Tags => shown().any(|row| !row.tags.is_empty() || row.uuid.is_none()),
         SortKey::Confidence => shown().any(|row| row.confidence.is_some()),
         SortKey::Author => shown().any(|row| row.author.is_some()),
@@ -269,6 +275,21 @@ pub fn left_out(shown: &[SortKey]) -> Option<String> {
     Some(format!("No {list} in these events."))
 }
 
+/// What the table says of the fixed columns [`fixed_columns`] left out because every row
+/// says the same: "Every event here is confirmed and an instant."
+pub fn alike(rows: &[Row], order: &[usize], shown: &[SortKey]) -> Option<String> {
+    let first = &rows[*order.first()?];
+    let said: Vec<&str> = [
+        (SortKey::Status, first.status.name()),
+        (SortKey::Duration, "an instant"),
+    ]
+    .into_iter()
+    .filter(|(key, _)| !shown.contains(key))
+    .map(|(_, word)| word)
+    .collect();
+    (!said.is_empty()).then(|| format!("Every event here is {}.", said.join(" and ")))
+}
+
 /// Every attribute key the rows hold, sorted: the columns the table can show.
 pub fn attribute_keys(rows: &[Row]) -> Vec<String> {
     let keys: BTreeSet<&String> = rows.iter().flat_map(|row| row.attributes.keys()).collect();
@@ -309,8 +330,10 @@ fn event_row<T: ReadTxn>(mut record: EventRecord, origins: &mut OriginNames<'_, 
         .author
         .take()
         .or_else(|| origins.name(record.origin.as_deref()?));
+    let commented = model::comment(origins.txn, &record.uuid).is_some();
     Row {
         author,
+        commented,
         ..record_row(record)
     }
 }
@@ -328,6 +351,7 @@ pub fn record_row(record: EventRecord) -> Row {
         attributes: record.attributes,
         sources: Vec::new(),
         catalogue: None,
+        commented: false,
     }
 }
 
@@ -409,6 +433,26 @@ mod tests {
     }
 
     #[test]
+    fn a_row_says_whether_its_event_has_a_comment() {
+        let doc = room();
+        model::set_comment(&mut doc.transact_mut(), "e1", Some("check the field"));
+        let txn = doc.transact();
+        let commented: Vec<(Option<String>, bool)> = rows(&txn, "c-static")
+            .unwrap()
+            .into_iter()
+            .map(|row| (row.uuid, row.commented))
+            .collect();
+        assert!(
+            commented.contains(&(Some("e1".into()), true)),
+            "{commented:?}"
+        );
+        assert!(
+            commented.iter().filter(|(_, has)| *has).count() == 1,
+            "{commented:?}"
+        );
+    }
+
+    #[test]
     fn a_preview_holds_the_picked_events_and_what_the_search_finds() {
         let doc = room();
         let txn = doc.transact();
@@ -454,6 +498,7 @@ mod tests {
                     .unwrap(),
                 sources: Vec::new(),
                 catalogue: None,
+                commented: false,
             }
         );
     }
@@ -577,6 +622,7 @@ mod tests {
             attributes: serde_json::Map::new(),
             sources: Vec::new(),
             catalogue: None,
+            commented: false,
         }
     }
 
@@ -587,21 +633,48 @@ mod tests {
         let rows = [plain("b"), tagged];
         let shown = |order: &[usize], sorted: SortKey| fixed_columns(&rows, order, &sorted);
         use SortKey::*;
-        assert_eq!(shown(&[0, 1], Start), [Start, Duration, Tags, Status]);
+        assert_eq!(shown(&[0, 1], Start), [Start, Duration, Tags]);
         assert_eq!(
             shown(&[0], Start),
-            [Start, Duration, Status],
+            [Start, Duration],
             "only what the view shows counts"
         );
         assert_eq!(
             shown(&[0], Author),
-            [Start, Duration, Status, Author],
+            [Start, Duration, Author],
             "the sorted column stays"
         );
         assert_eq!(
             shown(&[], Start),
             [Start, Duration, Tags, Confidence, Status, Author],
             "an empty table keeps its header"
+        );
+    }
+
+    #[test]
+    fn a_column_where_every_event_says_the_same_goes_into_the_note() {
+        let mut instant = plain("a");
+        instant.stop = instant.start;
+        let mut reviewed = plain("b");
+        reviewed.status = model::Status::Reviewed;
+        let rows = [instant.clone(), reviewed, instant];
+        let shown = |order: &[usize]| fixed_columns(&rows, order, &SortKey::Start);
+        use SortKey::*;
+        assert_eq!(shown(&[0, 1]), [Start, Duration, Status]);
+        assert_eq!(shown(&[0, 2]), [Start]);
+        assert_eq!(
+            alike(&rows, &[0, 2], &shown(&[0, 2])).as_deref(),
+            Some("Every event here is confirmed and an instant.")
+        );
+        assert_eq!(
+            alike(&rows, &[1], &shown(&[1])).as_deref(),
+            Some("Every event here is reviewed.")
+        );
+        assert_eq!(alike(&rows, &[0, 1], &shown(&[0, 1])), None);
+        assert_eq!(
+            fixed_columns(&rows, &[0, 2], &Status),
+            [Start, Status],
+            "the sorted column stays"
         );
     }
 
@@ -627,8 +700,9 @@ mod tests {
         let rows = [found];
         let columns = fixed_columns(&rows, &[0], &SortKey::Start);
         assert_eq!(
-            columns[..3],
-            [SortKey::Start, SortKey::Duration, SortKey::Catalogue]
+            columns,
+            [SortKey::Start, SortKey::Catalogue, SortKey::Tags],
+            "an instant has no duration, one status for all goes in the note"
         );
         assert!(!fixed_columns(&rows, &[], &SortKey::Catalogue).contains(&SortKey::Catalogue));
         assert_eq!(

@@ -89,7 +89,7 @@ pub fn CopyLink(link: String) -> impl IntoView {
 }
 
 /// The clipboard exists only on secure pages; elsewhere the selected text is the fallback.
-async fn write_clipboard(text: &str) -> bool {
+pub async fn write_clipboard(text: &str) -> bool {
     let navigator = window().navigator();
     let present = js_sys::Reflect::get(&navigator, &JsValue::from_str("clipboard"))
         .is_ok_and(|clipboard| !clipboard.is_undefined());

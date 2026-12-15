@@ -72,8 +72,42 @@ pub fn EventPanel(
                 <button type="button" class="close" aria-label="Close"
                     on:click=move |_| selected.set(None)>"×"</button>
             </Show>
+            {move || linkable(&shown.get(), &route.get()).map(|(catalogue, event)| view! {
+                <CopyLink catalogue event/>
+            })}
             {content}
         </aside>
+    }
+}
+
+/// The catalogue and event a link can point at: an event of the project, in a catalogue.
+fn linkable(shown: &Shown, route: &Route) -> Option<(String, String)> {
+    match (shown.event(), route) {
+        (Some(event), Route::Catalogue(catalogue)) => Some((catalogue.clone(), event.to_owned())),
+        _ => None,
+    }
+}
+
+/// Copies the address that opens this catalogue on this event, to paste in a chat or a draft.
+#[component]
+fn CopyLink(catalogue: String, event: String) -> impl IntoView {
+    let copied = RwSignal::new(false);
+    let copy = move |_| {
+        let location = window().location();
+        let page = location.href().unwrap_or_default();
+        let page = page.split('#').next().unwrap_or_default().to_owned();
+        let link = format!("{page}{}", crate::route::event_hash(&catalogue, &event));
+        leptos::task::spawn_local(async move {
+            if crate::views::invite::write_clipboard(&link).await {
+                copied.try_set(true);
+            }
+        });
+    };
+    view! {
+        <button type="button" class="link-button copy-event-link" on:click=copy
+            title="Copy a link that opens this event">
+            {move || if copied.get() { "Link copied" } else { "Copy link" }}
+        </button>
     }
 }
 

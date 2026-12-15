@@ -344,6 +344,8 @@ pub fn ImportDialog() -> impl IntoView {
     let room = StoredValue::new_local(expect_context::<Room>());
     let stage = RwSignal::new(Stage::Pick);
     let incoming = StoredValue::new_local(None::<Incoming>);
+    // The new catalogue's name, when the file makes one: offered to change before import.
+    let name = RwSignal::new(None::<String>);
     let error: Error = RwSignal::new(None);
     let node = NodeRef::<html::Dialog>::new();
     Effect::new(move |_| {
@@ -368,6 +370,7 @@ pub fn ImportDialog() -> impl IntoView {
                         room.read_untracked(|txn| transfer::summary(txn, &read))
                     });
                     let warnings = transfer::warnings(&read).to_vec();
+                    name.try_set(transfer::proposed_name(&read));
                     incoming.set_value(Some(read));
                     stage.try_set(Stage::Ready(summary, warnings));
                 }
@@ -399,6 +402,11 @@ pub fn ImportDialog() -> impl IntoView {
         spawn_local(async move {
             breathe().await;
             let Some(now) = now() else { return };
+            if let Some(name) = name.get_untracked() {
+                incoming.update_value(|read| {
+                    *read = read.take().map(|read| transfer::renamed(read, &name));
+                });
+            }
             let written = incoming.with_value(|read| {
                 let read = read.as_ref()?;
                 Some(room.with_value(|room| {
@@ -438,6 +446,11 @@ pub fn ImportDialog() -> impl IntoView {
         }
         .into_any(),
         Stage::Ready(summary, warnings) => view! {
+            {name.get_untracked().map(|proposed| view! {
+                <label for="import-name">"Catalogue name"</label>
+                <input id="import-name" type="text" required prop:value=proposed
+                    on:input=move |event| name.set(Some(event_target_value(&event)))/>
+            })}
             <p class="import-summary" role="status">{summary.text()}</p>
             {warnings.into_iter().map(|warning| view! { <p class="quiet">{warning}</p> }).collect_view()}
         }

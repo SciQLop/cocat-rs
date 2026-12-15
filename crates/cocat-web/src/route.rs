@@ -46,6 +46,20 @@ pub enum Route {
     Link(String),
 }
 
+/// What follows a catalogue's id in the link to one of its events.
+const EVENT: &str = "&event=";
+
+/// The event a link to a catalogue points at: `#c=<catalogue>&event=<event>`.
+pub fn event_in(hash: &str) -> Option<String> {
+    let (_, event) = hash.split_once(EVENT)?;
+    (!event.is_empty()).then(|| event.to_owned())
+}
+
+/// The hash of the link to one event of a catalogue, which opens the catalogue on it.
+pub fn event_hash(catalogue: &str, event: &str) -> String {
+    format!("#c={catalogue}{EVENT}{event}")
+}
+
 impl Route {
     /// Reads a hash, with or without its `#`.
     pub fn parse(hash: &str) -> Self {
@@ -72,7 +86,10 @@ impl Route {
             };
         }
         match hash.split_once('=') {
-            Some(("c", uuid)) if !uuid.is_empty() => Route::Catalogue(uuid.to_owned()),
+            Some(("c", rest)) if !rest.is_empty() => {
+                let uuid = rest.split_once(EVENT).map_or(rest, |(uuid, _)| uuid);
+                Route::Catalogue(uuid.to_owned())
+            }
             Some(("group", id)) if !id.is_empty() => Route::Group(id.to_owned()),
             Some(("link", id)) if !id.is_empty() => Route::Link(id.to_owned()),
             Some(("submission", id)) => id.parse().map_or(Route::Default, Route::Submission),
@@ -306,6 +323,18 @@ mod tests {
     fn a_catalogue_is_named_by_its_uuid() {
         assert_eq!(Route::parse("c=abc"), Route::Catalogue("abc".into()));
         assert_eq!(Route::parse("#c=abc"), Route::Catalogue("abc".into()));
+        assert_eq!(
+            Route::parse("#c=abc&event=e1"),
+            Route::Catalogue("abc".into())
+        );
+        assert_eq!(event_in("#c=abc&event=e1").as_deref(), Some("e1"));
+        assert_eq!(event_in("#c=abc"), None);
+        assert_eq!(event_in("#c=abc&event="), None);
+        assert_eq!(event_hash("abc", "e1"), "#c=abc&event=e1");
+        assert_eq!(
+            Route::parse(&event_hash("abc", "e1")),
+            Route::Catalogue("abc".into())
+        );
     }
 
     #[test]

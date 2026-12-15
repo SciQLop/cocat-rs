@@ -661,6 +661,17 @@ mark.related {
   .content { padding: 16px; }
 }
 
+/* Below ~1200 px the page and the panel no longer fit side by side, and the panel would
+   wrap under a long table: an open event comes over the page from the right instead. */
+@media (min-width: 800px) and (max-width: 1199px) {
+  .pane > .panel.showing-event {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 6;
+    width: min(360px, 90vw); overflow-y: auto;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.2);
+  }
+  .panel.showing-event .resizer-panel { display: none; }
+}
+
 a.button { text-decoration: none; }
 
 /* History */
@@ -1925,3 +1936,11 @@ a.home-project:hover { color: var(--accent); }
   border-bottom: 1px solid var(--row-rule);
 }
 .query-panel th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-weight: 600; }
+
+.comment-mark {
+  margin-left: 8px;
+  vertical-align: -2px;
+  color: var(--accent);
+}
+
+.panel .copy-event-link { position: absolute; top: 18px; right: 44px; font-size: 13px; }

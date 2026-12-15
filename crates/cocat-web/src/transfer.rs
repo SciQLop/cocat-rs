@@ -385,6 +385,45 @@ pub fn warnings(incoming: &Incoming) -> &[String] {
     }
 }
 
+/// The name the catalogue will get, when the file makes exactly one: the import dialog
+/// offers it to change. A tscat file, or a VOTable of several tables, names its own.
+pub fn proposed_name(incoming: &Incoming) -> Option<String> {
+    match incoming {
+        Incoming::Votable(imported) => match imported.tables.as_slice() {
+            [table] => Some(imported.name.clone().unwrap_or_else(|| table.name.clone())),
+            _ => None,
+        },
+        Incoming::Tscat(_) => None,
+        Incoming::Tfcat(_, name) => Some(name.clone()),
+        Incoming::Csv(import) => Some(import.name.clone()),
+        Incoming::HpEvent(import) => Some(import.name.clone()),
+    }
+}
+
+/// The file, its one catalogue named `name`; as it was when it makes several.
+pub fn renamed(incoming: Incoming, name: &str) -> Incoming {
+    let name = name.trim();
+    if name.is_empty() || proposed_name(&incoming).is_none() {
+        return incoming;
+    }
+    match incoming {
+        Incoming::Votable(mut imported) => {
+            imported.name = Some(name.to_owned());
+            Incoming::Votable(imported)
+        }
+        Incoming::Tfcat(import, _) => Incoming::Tfcat(import, name.to_owned()),
+        Incoming::Csv(mut import) => {
+            import.name = name.to_owned();
+            Incoming::Csv(import)
+        }
+        Incoming::HpEvent(mut import) => {
+            import.name = name.to_owned();
+            Incoming::HpEvent(import)
+        }
+        other @ Incoming::Tscat(_) => other,
+    }
+}
+
 /// Writes the file in the caller's transaction, so the import is one change.
 pub fn write(
     txn: &mut TransactionMut<'_>,

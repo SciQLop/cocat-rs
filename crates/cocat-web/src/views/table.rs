@@ -11,7 +11,7 @@ use crate::hits::{AUTHOR, Found, Hits, START, STATUS, TAGS};
 use crate::layout::{tags_that_fit, window};
 use crate::presence::{Peer, editing};
 use crate::preview::sort_hint;
-use crate::rows::{Row, SortKey, fixed_columns, left_out};
+use crate::rows::{Row, SortKey, alike, fixed_columns, left_out};
 use crate::state::Room;
 use crate::views::catalogue::Members;
 
@@ -120,7 +120,7 @@ pub fn Table(
     let none_shown = move || order.with(Vec::is_empty);
     view! {
         <div class="table-scroll" node_ref=scroller on:scroll=move |_| measure()>
-            {move || keys.with(|keys| left_out(keys)).map(|note| view! { <p class="quiet columns-note">{note}</p> })}
+            {move || columns_note(keys.get(), members, order).map(|note| view! { <p class="quiet columns-note">{note}</p> })}
             <table class="events" style=move || {
                 let fixed_width: f64 = keys.with(|keys| keys.iter().map(|key| fixed(key).2).sum());
                 let width = fixed_width + ATTRIBUTE_WIDTH * columns.with(Vec::len) as f64;
@@ -156,6 +156,18 @@ pub fn Table(
             </Show>
         </div>
     }
+}
+
+/// The line above the table: the fixed columns it left out, empty or alike everywhere.
+fn columns_note(keys: Vec<SortKey>, members: Members, order: Memo<Vec<usize>>) -> Option<String> {
+    let alike = members.with(|members| {
+        members
+            .as_ref()
+            .ok()
+            .and_then(|rows| order.with(|order| alike(rows, order, &keys)))
+    });
+    let notes: Vec<String> = [left_out(&keys), alike].into_iter().flatten().collect();
+    (!notes.is_empty()).then(|| notes.join(" "))
 }
 
 fn header(
@@ -229,7 +241,7 @@ fn row(
         .iter()
         .map(|key| {
             let text = row.attributes.get(key).map(value_text).unwrap_or_default();
-            view! { <td class="text">{marked(hits, &format!("#{key}"), &text)}</td> }
+            view! { <td class="text" title=text.clone()>{marked(hits, &format!("#{key}"), &text)}</td> }
         })
         .collect_view();
     view! {
@@ -246,9 +258,13 @@ fn row(
 
 fn cell(row: &Row, key: &SortKey, hits: &Hits) -> AnyView {
     match key {
-        SortKey::Start => {
-            view! { <td class="mono">{marked(hits, START, &time_text(row.start))}</td> }.into_any()
+        SortKey::Start => view! {
+            <td class="mono">
+                {marked(hits, START, &time_text(row.start))}
+                {row.commented.then(comment_mark)}
+            </td>
         }
+        .into_any(),
         SortKey::Duration => {
             view! { <td class="mono">{duration_text(row.stop - row.start)}</td> }.into_any()
         }
@@ -278,6 +294,17 @@ pub const RELATED_TIP: &str = "Related to your search: same acronym";
 
 /// `text` with what the search found in it, in the column of `field`, inside `<mark>`; a
 /// name found through the search's acronyms in a `<mark>` of its own colour.
+/// A speech bubble after the start time: the event has a comment.
+fn comment_mark() -> impl IntoView {
+    view! {
+        <svg class="comment-mark" width="13" height="13" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" role="img" aria-label="Has a comment">
+            <title>"Has a comment"</title>
+            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path>
+        </svg>
+    }
+}
+
 pub fn marked(hits: &Hits, field: &str, text: &str) -> AnyView {
     if hits.is_empty() {
         return text.to_owned().into_any();
