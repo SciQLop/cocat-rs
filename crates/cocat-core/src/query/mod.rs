@@ -125,7 +125,7 @@ const fn field(name: &'static str, rule: &'static str, kind: Kind) -> Field {
 
 /// The fields a query can name, in the order a field menu lists them. Attributes, `#name`,
 /// come on top of these.
-pub const FIELDS: [Field; 16] = [
+pub const FIELDS: [Field; 17] = [
     field("start", "start", Kind::Time),
     field("stop", "stop", Kind::Time),
     field("duration", "duration", Kind::Duration),
@@ -142,6 +142,7 @@ pub const FIELDS: [Field; 16] = [
     field("stop_err", "stop_err", Kind::Number),
     field("uuid", "uuid", Kind::Text),
     field("shape", "shape", Kind::Presence),
+    field("note", "note", Kind::Text),
 ];
 
 /// Other names a query accepts for a field.

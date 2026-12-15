@@ -835,6 +835,7 @@ attribute values, ignoring case) or the start of its start time. A field narrows
 | `start:2015`, `stop:2015-03`, `created:>2015-03-01T12:00:00` | a year, month or day is its span |
 | `created:>now-7d` | relative to now: s, m, h, d, M (months), y |
 | `catalogue:"Bow shocks"` | listed by that catalogue |
+| `note:shock`, `_exists_:note` | the event's note contains it; the event has a note |
 | `_exists_:shape`, `NOT _exists_:catalogue` | the field is set; listed by no catalogue |
 | `#density:>10`, `#label:bow` | an attribute: a number when the value reads as one |
 

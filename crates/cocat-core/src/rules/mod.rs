@@ -18,8 +18,9 @@ pub use predicate::{ANY_TEXT, Lookups, test};
 pub use tscat::{TscatError, rule_from_tscat};
 
 /// The event fields a predicate can name; any other field is an attribute, `#key`.
-/// `duration` is computed: stop − start, in seconds.
-pub const FIELDS: [&str; 15] = [
+/// `duration` is computed: stop − start, in seconds. `note` is the event's note, kept beside
+/// the event: a room reads it, a lone event record has none.
+pub const FIELDS: [&str; 16] = [
     "uuid",
     "start",
     "stop",
@@ -35,6 +36,7 @@ pub const FIELDS: [&str; 15] = [
     "products",
     "duration",
     "shape",
+    "note",
 ];
 
 /// A set of intervals. Each form is told apart by its own key (see `parse`).

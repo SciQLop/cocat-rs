@@ -138,6 +138,7 @@ pub fn field_label(field: &str) -> String {
         "start_err" => "Start uncertainty (s)",
         "stop_err" => "Stop uncertainty (s)",
         "uuid" => "Event id",
+        "note" => "Note",
         "shape" => "Shape",
         other => {
             return match other.strip_prefix('#') {

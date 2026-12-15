@@ -27,7 +27,8 @@ well-established parser crate (e.g. `winnow` or `chumsky`), not by hand.
   OR, as in Papers.
 - **Field names.** `start`, `stop`, `duration`, `author`, `created`, `origin`, `status`,
   `confidence`, `start_err`, `stop_err`, `source_id`, `tag` (and `tags`), `product`, `uuid`,
-  `catalogue` (by name: in that catalogue), `shape` (with `_exists_`), and attributes as
+  `catalogue` (by name: in that catalogue), `shape` (with `_exists_`), `note` (the event's
+  note, read from the room; added after v0.13.21), and attributes as
   `#name` (e.g. `#density:>10`). Unknown field → a plain error naming the closest field.
 - **Times.** `2015`, `2015-03`, `2015-03-01`, full ISO; a year or month is a range
   (`start:2015` = during 2015). Relative: `now-7d` (units s, m, h, d, M, y), as in Papers'

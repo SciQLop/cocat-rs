@@ -22,7 +22,7 @@ fn uuid(n: u32) -> String {
 
 /// 1: one second, created ten days before BASE, tagged "Shock", by alice.
 /// 2: one hour, created a day before BASE, rejected, source id "OMNI-7", attribute
-///    `label: "Bow wave"`, with a shape.
+///    `label: "Bow wave"`, with a shape and the note "A clear bow Shock".
 fn room() -> Doc {
     let doc = Doc::new();
     let mut txn = doc.transact_mut();
@@ -51,6 +51,7 @@ fn room() -> Doc {
         },
     ]);
     model::create_event(&mut txn, &second).unwrap();
+    model::set_comment(&mut txn, &uuid(2), Some("A clear bow Shock"));
     drop(txn);
     doc
 }
@@ -115,6 +116,23 @@ fn now_is_the_time_the_rule_is_evaluated() {
     assert_eq!(matching(past), uuids(&[]));
     let soon = json!({"cmp": ["stop", "<=", {"now": "+1h"}]});
     assert_eq!(matching(soon), uuids(&[1]));
+}
+
+#[test]
+fn the_note_is_a_field() {
+    assert_eq!(matching(json!({"has": "note"})), uuids(&[2]));
+    let searched = |text: &str| {
+        let predicate = cocat_core::query::parse(text, &[]).unwrap();
+        matching(serde_json::to_value(predicate).unwrap())
+    };
+    assert_eq!(searched("note:shock"), uuids(&[2]));
+    assert_eq!(searched("note:wave"), uuids(&[]));
+    assert_eq!(searched("_exists_:note"), uuids(&[2]));
+    assert_eq!(
+        searched("shock"),
+        uuids(&[1]),
+        "a word alone does not read notes"
+    );
 }
 
 #[test]

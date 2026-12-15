@@ -325,6 +325,7 @@ pub(super) fn event_field<T: ReadTxn>(
         ),
         "start" | "stop" | "created" => stored.as_ref().and_then(integer).map(Value::from),
         ANY_TEXT => Some(any_text(txn, map)),
+        "note" => super::comment(txn, uuid).map(Value::from),
         _ => stored.as_ref().and_then(json),
     }
 }
