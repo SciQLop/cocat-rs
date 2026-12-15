@@ -4,7 +4,7 @@ use leptos::html::Div;
 use leptos::prelude::*;
 use web_sys::PointerEvent;
 
-use crate::layout::{Bar, bars_against, histogram, ticks};
+use crate::layout::{Bar, bars_against, histogram, slice_label, ticks};
 use crate::period::{Extent, Grip, Period, Tap, counts_text, strip_label};
 use crate::rows::Row;
 use crate::views::catalogue::Members;
@@ -24,6 +24,9 @@ struct Strip {
     ticks: Vec<String>,
     extent: Option<Extent>,
     label: String,
+    /// The counts per slice, for the label under the pointer.
+    whole: Vec<u32>,
+    matched: Vec<u32>,
 }
 
 #[component]
@@ -50,6 +53,7 @@ pub fn Timeline(
                 extent.map_or_else(Vec::new, |extent| histogram(ranges, &extent, BUCKETS))
             };
             let whole = counts(&all);
+            let matched = counts(&ranges);
             let fullest = whole.iter().copied().max().unwrap_or(0);
             let filtered = ranges.len() < all.len();
             Strip {
@@ -58,24 +62,38 @@ pub fn Timeline(
                 } else {
                     Vec::new()
                 },
-                bars: bars_against(&counts(&ranges), fullest),
+                bars: bars_against(&matched, fullest),
                 ticks: extent
                     .map(|extent| ticks(extent.first, extent.last, TICKS))
                     .unwrap_or_default(),
                 extent,
                 label: strip_label(ranges.len(), extent),
+                whole,
+                matched,
             }
         })
     });
     let extent = Memo::new(move |_| strip.with(|strip| strip.extent));
+    let hover = RwSignal::new(None::<f64>);
+    let tip = move || {
+        let at = hover.get()?;
+        strip.with(|strip| {
+            let extent = strip.extent?;
+            let slice = ((at * strip.whole.len() as f64) as usize).min(strip.whole.len().checked_sub(1)?);
+            let text = slice_label(slice, &strip.matched, &strip.whole, &extent);
+            let (style, flip) = (format!("left: {:.3}%", at * 100.0), at > 0.5);
+            Some(view! { <span class="strip-tip" class:flip=flip style=style aria-hidden="true">{text}</span> })
+        })
+    };
     view! {
         <section class="timeline" tabindex="-1"
             aria-label=move || strip.with(|strip| strip.label.clone())
             on:keydown=move |event| if event.key() == "Escape" { period.set(None); }>
-            <Brush extent period>
+            <Brush extent period hover>
                 {move || strip.with(|strip| strip.context.iter().map(|context| bar(context, "bar context")).collect_view())}
                 {move || strip.with(|strip| strip.bars.iter().map(|matched| bar(matched, "bar")).collect_view())}
                 {move || marker(extent.get()?, selected.get()?)}
+                {tip}
             </Brush>
             <div class="axis">
                 {move || strip.with(|strip| {
@@ -92,6 +110,8 @@ pub fn Timeline(
 fn Brush(
     extent: Memo<Option<Extent>>,
     period: RwSignal<Option<Period>>,
+    /// Where the pointer is over the strip, as a fraction of its width.
+    hover: RwSignal<Option<f64>>,
     children: Children,
 ) -> impl IntoView {
     let node = NodeRef::<Div>::new();
@@ -139,6 +159,7 @@ fn Brush(
         }
     };
     let drag = move |event: PointerEvent| {
+        hover.set(pointer(&event).map(|(_, x, width)| (x / width).clamp(0.0, 1.0)));
         let (Some(held), Some((extent, x, width))) = (grip.get_value(), pointer(&event)) else {
             return;
         };
@@ -163,7 +184,8 @@ fn Brush(
     };
     view! {
         <div class="strip" node_ref=node
-            on:pointerdown=press on:pointermove=drag on:pointerup=release on:pointercancel=release>
+            on:pointerdown=press on:pointermove=drag on:pointerup=release on:pointercancel=release
+            on:pointerleave=move |_| hover.set(None)>
             {children()}
             {band}
         </div>

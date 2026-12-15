@@ -8,6 +8,8 @@ use crate::period::Extent;
 
 /// Rows rendered beyond each edge of the view, so a scroll shows rows already there.
 const OVERSCAN: usize = 10;
+/// A slice of the strip at least this long reads as dates; a shorter one, to the minute.
+const DAY: i64 = 86_400 * 1_000_000_000;
 /// Over this long, the axis reads dates; under it, times.
 const DATES_FROM: i64 = 4 * 86_400 * 1_000_000_000;
 
@@ -123,6 +125,31 @@ pub fn bars_against(counts: &[u32], fullest: u32) -> Vec<Bar> {
             height: (f64::from(run[0]) / fullest * 100.0).max(LOWEST_BAR),
         })
         .collect()
+}
+
+/// What the strip says of slice `at` under the pointer: its events, out of the whole
+/// catalogue's when a filter keeps fewer, then its dates.
+pub fn slice_label(at: usize, matched: &[u32], whole: &[u32], extent: &Extent) -> String {
+    let (kept, all) = (
+        matched.get(at).copied().unwrap_or(0),
+        whole.get(at).copied().unwrap_or(0),
+    );
+    let events = match (kept, all) {
+        (_, 0) => "No events".to_owned(),
+        (1, 1) => "1 event".to_owned(),
+        (kept, _) if matched == whole => format!("{kept} events"),
+        (kept, all) => format!("{kept} of {all} events"),
+    };
+    let slices = whole.len().max(1) as i128;
+    let length = i128::from(extent.last - extent.first);
+    let edge = |slice: usize| extent.first + (length * slice as i128 / slices) as i64;
+    let (from, to) = (edge(at), edge(at + 1));
+    let label = if to - from >= DAY {
+        date_text
+    } else {
+        minute_text
+    };
+    format!("{events} · {} – {}", label(from), label(to))
 }
 
 /// The shortest bar, in percent of the strip's height.
@@ -323,6 +350,55 @@ mod tests {
                     height: 50.0
                 },
             ]
+        );
+    }
+
+    #[test]
+    fn a_slice_says_its_events_and_its_dates() {
+        let day = 86_400 * 1_000_000_000_i64;
+        let extent = Extent {
+            first: 0,
+            last: 10 * day,
+        };
+
+        assert_eq!(
+            slice_label(2, &[0, 3, 40, 0, 0], &[0, 3, 40, 0, 0], &extent),
+            "40 events · 1970-01-05 – 1970-01-07"
+        );
+        assert_eq!(
+            slice_label(1, &[0, 1, 12, 0, 0], &[0, 3, 40, 0, 0], &extent),
+            "1 of 3 events · 1970-01-03 – 1970-01-05"
+        );
+        assert_eq!(
+            slice_label(3, &[0; 5], &[0; 5], &extent),
+            "No events · 1970-01-07 – 1970-01-09"
+        );
+    }
+
+    #[test]
+    fn a_slice_shorter_than_a_day_reads_to_the_minute_on_a_long_strip() {
+        let day = 86_400 * 1_000_000_000_i64;
+        let extent = Extent {
+            first: 0,
+            last: 100 * day,
+        };
+        let counts = vec![1; 400];
+        assert_eq!(
+            slice_label(4, &counts, &counts, &extent),
+            "1 event · 1970-01-02 00:00 – 1970-01-02 06:00"
+        );
+    }
+
+    #[test]
+    fn a_short_strip_names_its_slices_to_the_minute() {
+        let hour = 3_600 * 1_000_000_000_i64;
+        let extent = Extent {
+            first: 0,
+            last: 2 * hour,
+        };
+        assert_eq!(
+            slice_label(1, &[5, 5], &[5, 5], &extent),
+            "5 events · 1970-01-01 01:00 – 1970-01-01 02:00"
         );
     }
 
