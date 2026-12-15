@@ -1358,6 +1358,106 @@ pub async fn room_previously_seen(
     Ok(seen.and_then(|(previous,)| previous))
 }
 
+/// Everyone who can open `room_id` as a member, directly or through a group: id and email.
+pub async fn room_people(pool: &SqlitePool, room_id: &str) -> Result<Vec<(Uuid, String)>, DbError> {
+    let rows: Vec<(String, String)> = sqlx::query_as(
+        r#"SELECT "user".id, "user".email FROM membership
+             JOIN "user" ON "user".id = membership.user_id
+           WHERE membership.room_id = ?1
+           UNION
+           SELECT "user".id, "user".email FROM room_group
+             JOIN group_member ON group_member.group_id = room_group.group_id
+             JOIN "user" ON "user".id = group_member.user_id
+           WHERE room_group.room_id = ?1
+           ORDER BY 2"#,
+    )
+    .bind(room_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(id, email)| Some((Uuid::parse_str(&id).ok()?, email)))
+        .collect())
+}
+
+/// A message under an event, as a mention records it.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct MentionRow {
+    pub room_id: String,
+    pub room_name: String,
+    pub event: String,
+    pub message: String,
+    pub author: String,
+    pub text: String,
+    pub at_ms: i64,
+}
+
+/// Records that `message` mentions each of `users`.
+pub async fn add_mentions(
+    pool: &SqlitePool,
+    users: &[Uuid],
+    mention: &MentionRow,
+) -> Result<(), DbError> {
+    let mut txn = pool.begin().await?;
+    for user in users {
+        sqlx::query(
+            "INSERT INTO mention (user_id, room_id, event, message, author, text, at_ms)
+             VALUES (?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(user.to_string())
+        .bind(&mention.room_id)
+        .bind(&mention.event)
+        .bind(&mention.message)
+        .bind(&mention.author)
+        .bind(&mention.text)
+        .bind(mention.at_ms)
+        .execute(&mut *txn)
+        .await?;
+    }
+    txn.commit().await?;
+    Ok(())
+}
+
+/// The mentions of `user` not seen yet, in the projects they can still open, newest first.
+pub async fn unseen_mentions(pool: &SqlitePool, user: Uuid) -> Result<Vec<MentionRow>, DbError> {
+    let rows: Vec<MentionRow> = sqlx::query_as(
+        r#"SELECT mention.room_id, room.name AS room_name, event, message, author, text, at_ms
+           FROM mention JOIN room ON room.id = mention.room_id
+           WHERE mention.user_id = ? AND seen_ms IS NULL
+           ORDER BY at_ms DESC"#,
+    )
+    .bind(user.to_string())
+    .fetch_all(pool)
+    .await?;
+    let mut open = Vec::new();
+    for row in rows {
+        if role_in(pool, &row.room_id, user).await?.is_some() {
+            open.push(row);
+        }
+    }
+    Ok(open)
+}
+
+/// Marks seen the mentions of `user` under `event` of `room_id`.
+pub async fn see_mentions(
+    pool: &SqlitePool,
+    user: Uuid,
+    room_id: &str,
+    event: &str,
+    at_ms: i64,
+) -> Result<(), DbError> {
+    sqlx::query(
+        "UPDATE mention SET seen_ms = ? WHERE user_id = ? AND room_id = ? AND event = ? AND seen_ms IS NULL",
+    )
+    .bind(at_ms)
+    .bind(user.to_string())
+    .bind(room_id)
+    .bind(event)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
 /// When `user` last opened each project they opened, by project.
 pub async fn rooms_seen(pool: &SqlitePool, user: Uuid) -> Result<HashMap<String, i64>, DbError> {
     let rows: Vec<(String, i64)> =

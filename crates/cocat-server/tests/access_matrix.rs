@@ -444,6 +444,29 @@ const ROWS: &[Row] = &[
     )
     .room_any(),
     row(
+        "POST",
+        "/api/rooms/{room}/events/{event}/messages",
+        Guard::RoomViewer,
+        Style::Api,
+    )
+    .room_any()
+    .tolerant(),
+    row(
+        "DELETE",
+        "/api/rooms/{room}/messages/{message}",
+        Guard::RoomViewer,
+        Style::Api,
+    )
+    .room_any()
+    .tolerant(),
+    row(
+        "POST",
+        "/api/rooms/{room}/events/{event}/mentions/seen",
+        Guard::RoomViewer,
+        Style::Api,
+    )
+    .room_any(),
+    row(
         "GET",
         "/api/rooms/{room}/history/{version}",
         Guard::RoomViewer,
@@ -1261,6 +1284,9 @@ impl World {
             }
             ("POST", "/auth/verify") => (json, r#"{"token":"nope"}"#.to_owned()),
             ("POST", "/api/sign-in-requests") => (json, r#"{"name":"Python"}"#.to_owned()),
+            ("POST", "/api/rooms/{room}/events/{event}/messages") => {
+                (json, r#"{"text":"hello"}"#.to_owned())
+            }
             ("POST", "/api/sign-in-requests/poll") => (json, r#"{"poll":"nope"}"#.to_owned()),
             ("POST", "/api/invitations/preview" | "/api/invitations/accept") => {
                 (json, format!(r#"{{"token":"{}"}}"#, self.invitation_token))

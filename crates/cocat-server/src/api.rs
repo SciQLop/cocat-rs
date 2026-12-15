@@ -37,6 +37,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .merge(crate::documents::router())
         .merge(crate::history_api::router())
         .merge(crate::home_api::router())
+        .merge(crate::threads_api::router())
         .merge(crate::groups_api::router())
         .merge(crate::invitations_api::router())
         .merge(crate::public_api::router())

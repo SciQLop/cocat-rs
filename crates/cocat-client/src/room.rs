@@ -857,7 +857,7 @@ fn widen(undo: &mut UndoManager) {
 }
 
 /// The roots the catalogue model writes; a batch may create one the document lacks so far.
-const MODEL_ROOTS: [&str; 7] = [
+const MODEL_ROOTS: [&str; 8] = [
     model::CATALOGUES,
     model::EVENTS,
     model::ORIGINS,
@@ -865,6 +865,7 @@ const MODEL_ROOTS: [&str; 7] = [
     model::REGISTRY,
     model::META,
     model::LINKS,
+    model::THREADS,
 ];
 
 /// One update holding what every update holds, so the others see one transaction.

@@ -44,6 +44,33 @@ struct Home {
     submissions: Vec<SubmissionOut>,
     /// The caller's projects, most recently changed first; never changed ones last.
     projects: Vec<ProjectNews>,
+    /// Messages that mention the caller, newest first, until the caller opens their event.
+    mentions: Vec<MentionOut>,
+}
+
+#[derive(Debug, Serialize, utoipa::ToSchema)]
+struct MentionOut {
+    room: String,
+    room_name: String,
+    event: String,
+    message: String,
+    author: String,
+    text: String,
+    at_ms: i64,
+}
+
+impl From<db::MentionRow> for MentionOut {
+    fn from(row: db::MentionRow) -> Self {
+        Self {
+            room: row.room_id,
+            room_name: row.room_name,
+            event: row.event,
+            message: row.message,
+            author: row.author,
+            text: row.text,
+            at_ms: row.at_ms,
+        }
+    }
 }
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]
@@ -89,6 +116,11 @@ async fn home(
         reviews: reviews(&state, curator).await?,
         submissions: own_submissions(&state, user.id, curator).await?,
         projects: projects(&state, user.id).await?,
+        mentions: db::unseen_mentions(&state.pool, user.id)
+            .await?
+            .into_iter()
+            .map(MentionOut::from)
+            .collect(),
     }))
 }
 
