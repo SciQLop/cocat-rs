@@ -58,10 +58,18 @@ the row they are on; copied catalogues say where they came from.
    public snapshot already holds what is needed. A date field at the top of the public
    index that filters cards (and lists the matching events) would make it the entry point
    for exploration.
-3. **Facets on the public index.** Mission/spacecraft, region (the folders), event count,
-   span. Most of it can be read from attributes and descriptions the curators already
-   write; a few structured fields per catalogue (mission, region, instrument) would make it
-   reliable.
+3. **Catalogue tags, one click away in the filter bar.** For example: every literature
+   catalogue tagged Mercury, or Mercury and magnetopause, or Mercury or Venus.
+   - Most of it exists. Catalogues have a `tags` field in the model (from tscat), unused by
+     the app. `cocat-server/sql/survey.sql` already guesses each public catalogue's
+     phenomenon and observer from its name and folder.
+   - Fill the tags from those guesses; curators correct them. Send them with the public
+     index.
+   - Show them as chips under the search box, grouped by kind (body, phenomenon, mission,
+     source). Chips of different kinds combine with AND, of the same kind with OR; a
+     second click excludes.
+   - Same chips in a project's own catalogue list. Every combination is also text in the
+     filter, so it can be saved and shared.
 4. **Compare two catalogues.** Overlay a second catalogue on the timeline, and list the
    events of A within N minutes of an event of B (coincidences, or "is this event in the
    other list?"). The agent SQL tools already do this kind of matching; a "Compare with…"
@@ -97,5 +105,5 @@ the row they are on; copied catalogues say where they came from.
 ## Suggested order
 
 Small, high value first: 1.1 (laptop panel), 1.2 (columns), 1.3 (instant events), 1.6
-(comment marker), 3.3 (event link). Then the exploration pieces that reuse the SQL engine:
-2.1, 2.2, 2.4. Comment threads (3.1, 3.2) are the largest change and need a design first.
+(comment marker), 3.3 (event link). Then the exploration pieces: 2.1, 2.3 (tags), 2.2, 2.4.
+Comment threads (3.1, 3.2) are the largest change and need a design first.
