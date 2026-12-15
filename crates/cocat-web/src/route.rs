@@ -22,10 +22,12 @@ pub enum Route {
     Submissions,
     MySubmissions,
     Submission(i64),
-    /// The versions of a catalogue, or of the room when `None`, and the one picked.
+    /// The versions of a catalogue, or of the room when `None`, and the one picked; only
+    /// those that changed `event` when it is set.
     History {
         catalogue: Option<String>,
         version: Option<u64>,
+        event: Option<String>,
     },
     /// The selection rounds of the open project, and one of them by id.
     Rounds,
@@ -189,6 +191,7 @@ impl Route {
         Route::History {
             catalogue,
             version: None,
+            event: None,
         }
     }
 
@@ -243,13 +246,19 @@ impl Route {
             Route::Submission(id) => format!("#submission={id}"),
             Route::Group(id) => format!("#group={id}"),
             Route::Link(id) => format!("#link={id}"),
-            Route::History { catalogue, version } => {
+            Route::History {
+                catalogue,
+                version,
+                event,
+            } => {
                 let version = version.map(|version| format!("={version}"));
                 let catalogue = catalogue.as_ref().map(|uuid| format!("&c={uuid}"));
+                let event = event.as_ref().map(|uuid| format!("&e={uuid}"));
                 format!(
-                    "#h{}{}",
+                    "#h{}{}{}",
                     version.unwrap_or_default(),
-                    catalogue.unwrap_or_default()
+                    catalogue.unwrap_or_default(),
+                    event.unwrap_or_default()
                 )
             }
         }
@@ -289,16 +298,29 @@ fn round_page(path: &str) -> Option<Route> {
 
 /// `h`, `h=<version>`, each with an optional `&c=<catalogue>`.
 fn history(hash: &str) -> Option<Route> {
-    let (head, catalogue) = match hash.split_once("&c=") {
-        Some((_, "")) => return None,
-        Some((head, uuid)) => (head, Some(uuid.to_owned())),
-        None => (hash, None),
-    };
+    let mut parts = hash.split('&');
+    let head = parts.next()?;
     let version = match head {
         "h" => None,
         _ => Some(head.strip_prefix("h=")?.parse().ok()?),
     };
-    Some(Route::History { catalogue, version })
+    let (mut catalogue, mut event) = (None, None);
+    for part in parts {
+        let (key, value) = part
+            .split_once('=')
+            .filter(|(_, value)| !value.is_empty())?;
+        let slot = match key {
+            "c" => &mut catalogue,
+            "e" => &mut event,
+            _ => return None,
+        };
+        *slot = Some(value.to_owned());
+    }
+    Some(Route::History {
+        catalogue,
+        version,
+        event,
+    })
 }
 
 #[cfg(test)]
@@ -477,6 +499,7 @@ mod tests {
         Route::History {
             catalogue: catalogue.map(str::to_owned),
             version,
+            event: None,
         }
     }
 
@@ -488,6 +511,34 @@ mod tests {
         assert_eq!(Route::parse("#h=12&c=abc"), history(Some("abc"), Some(12)));
         assert_eq!(Route::parse("#h=x"), Route::Default);
         assert_eq!(Route::parse("#h&c="), Route::Default);
+    }
+
+    #[test]
+    fn the_history_of_one_event_round_trips() {
+        let one = Route::History {
+            catalogue: Some("abc".into()),
+            version: Some(12),
+            event: Some("e1".into()),
+        };
+        assert_eq!(one.hash(), "#h=12&c=abc&e=e1");
+        assert_eq!(Route::parse(&one.hash()), one);
+        let anywhere = Route::History {
+            catalogue: None,
+            version: None,
+            event: Some("e1".into()),
+        };
+        assert_eq!(Route::parse(&anywhere.hash()), anywhere);
+        assert_eq!(Route::parse("#h&e="), Route::Default);
+    }
+
+    #[test]
+    fn leaving_the_history_of_an_event_forgets_it() {
+        let one = Route::History {
+            catalogue: None,
+            version: None,
+            event: Some("e1".into()),
+        };
+        assert_eq!(one.history(), history(None, None));
     }
 
     #[test]

@@ -33,17 +33,22 @@ const LIVE_DELAY: Duration = Duration::from_secs(2);
 type Versions = LocalResource<Result<Vec<Version>, String>>;
 type Loaded = RwSignal<Option<Result<Vec<Version>, String>>>;
 
-/// `scope` (the catalogue, else the room) and `picked` (the version) belong to the page
-/// around this view and keep their values when it leaves the history, so nothing here
-/// reloads while it is taken down.
+/// `scope` (the catalogue, else the room), `event` (the one event whose versions it lists,
+/// if any) and `picked` (the version) belong to the page around this view and keep their
+/// values when it leaves the history, so nothing here reloads while it is taken down.
 #[component]
-pub fn HistoryPage(scope: Memo<Option<String>>, picked: Memo<Option<u64>>) -> impl IntoView {
+pub fn HistoryPage(
+    scope: Memo<Option<String>>,
+    picked: Memo<Option<u64>>,
+    event: Memo<Option<String>>,
+) -> impl IntoView {
     let room = expect_context::<Room>();
     let versions: Loaded = RwSignal::new(None);
-    let reload = reloader(&room, scope, versions);
+    let reload = reloader(&room, scope, event, versions);
     reload_when_the_project_changes(&room, reload);
     Effect::new(move |_| {
         scope.track();
+        event.track();
         versions.set(None);
         reload.run(());
     });
@@ -66,14 +71,19 @@ pub fn HistoryPage(scope: Memo<Option<String>>, picked: Memo<Option<u64>>) -> im
                     }.into_any(),
                 }}
             </main>
-            <VersionList versions scope picked reload/>
+            <VersionList versions scope picked event reload/>
         </div>
     }
 }
 
 /// Loads the versions of `scope` into `versions`, one request at a time. An answer for a
 /// scope left meanwhile is dropped: the reload that follows it brings the right one.
-fn reloader(room: &Room, scope: Memo<Option<String>>, versions: Loaded) -> Callback<()> {
+fn reloader(
+    room: &Room,
+    scope: Memo<Option<String>>,
+    event: Memo<Option<String>>,
+    versions: Loaded,
+) -> Callback<()> {
     let reloads = StoredValue::new(Reloads::default());
     let config = room.config.clone();
     Callback::new(move |()| {
@@ -83,13 +93,14 @@ fn reloader(room: &Room, scope: Memo<Option<String>>, versions: Loaded) -> Callb
         let config = config.clone();
         spawn_local(async move {
             loop {
-                let Some(wanted) = scope.try_get_untracked() else {
+                let asked = || Some((scope.try_get_untracked()?, event.try_get_untracked()?));
+                let Some(wanted) = asked() else {
                     return;
                 };
-                let answer = api::history(&config, wanted.as_deref(), None)
+                let answer = api::history(&config, wanted.0.as_deref(), wanted.1.as_deref())
                     .await
                     .map_err(|error| error.to_string());
-                if scope.try_get_untracked().as_ref() == Some(&wanted) {
+                if asked().as_ref() == Some(&wanted) {
                     versions.try_set(Some(answer));
                 }
                 if reloads.try_update_value(Reloads::done) != Some(true) {
@@ -152,7 +163,7 @@ fn Banner(
     let message: Error = RwSignal::new(None);
     let naming = RwSignal::new(false);
     let copying = RwSignal::new(false);
-    let live = move || history(scope.get(), None).live().href(&page);
+    let live = move || history(scope.get(), None, None).live().href(&page);
     let restore = {
         let room = room.clone();
         move |_| {
@@ -169,7 +180,7 @@ fn Banner(
             let catalogue = scope.get_untracked();
             spawn_local(async move {
                 match api::restore(&config, id, catalogue.as_deref()).await {
-                    Ok(true) => go_to(&history(catalogue, None).live().hash()),
+                    Ok(true) => go_to(&history(catalogue, None, None).live().hash()),
                     Ok(false) => message.set(Some(
                         "Nothing to restore: it already equals this version.".to_owned(),
                     )),
@@ -672,12 +683,14 @@ fn VersionList(
     versions: Loaded,
     scope: Memo<Option<String>>,
     picked: Memo<Option<u64>>,
+    event: Memo<Option<String>>,
     reload: Callback<()>,
 ) -> impl IntoView {
     let named_only = RwSignal::new(false);
     let saving = RwSignal::new(false);
     let editor = expect_context::<Room>().can_write();
     let page = page();
+    let scope_page = page.clone();
     let days = move || {
         let Some(versions) = versions.get() else {
             return Some(view! { <p class="quiet pad">"Loading the history…"</p> }.into_any());
@@ -697,9 +710,9 @@ fn VersionList(
                 }
                 let days = by_day(&kept, js_sys::Date::now() as i64, offset);
                 let page = page.clone();
-                let scope = scope.get();
+                let (scope, event) = (scope.get(), event.get());
                 days.into_iter()
-                    .map(|day| day_view(day, current, &scope, picked, &page))
+                    .map(|day| day_view(day, current, (&scope, &event), picked, &page))
                     .collect_view()
                     .into_any()
             }
@@ -717,6 +730,12 @@ fn VersionList(
             </div>
             <Hint anchor="history" topic="history"
                 text="A version is one person's run of changes. A 5-minute pause, an hour, or Save version starts the next one."/>
+            {move || event.get().map(|_| view! {
+                <p class="quiet pad history-scope">
+                    "Only the versions that changed one event. "
+                    <a href=history(scope.get(), picked.get(), None).href(&scope_page)>"Show every version"</a>
+                </p>
+            })}
             {editor.then(|| view! {
                 <div class="save-version">
                     <Show when=move || !saving.get()>
@@ -737,7 +756,7 @@ fn VersionList(
 fn day_view(
     day: Day,
     current: Option<u64>,
-    scope: &Option<String>,
+    scope: (&Option<String>, &Option<String>),
     picked: Memo<Option<u64>>,
     page: &str,
 ) -> impl IntoView {
@@ -755,12 +774,12 @@ fn day_view(
 fn version_item(
     version: Version,
     current: Option<u64>,
-    scope: &Option<String>,
+    (scope, event): (&Option<String>, &Option<String>),
     picked: Memo<Option<u64>>,
     page: &str,
 ) -> impl IntoView {
     let id = version.id;
-    let href = history(scope.clone(), Some(id)).href(page);
+    let href = history(scope.clone(), Some(id), event.clone()).href(page);
     let picked = move || (picked.get() == Some(id)).then_some("true");
     let time = match (current == Some(id), version.ended_ms) {
         (true, _) => "Current".to_owned(),
@@ -804,6 +823,7 @@ fn Dot(version: Version) -> impl IntoView {
 #[component]
 pub fn LastChanges(uuid: String, shown: Memo<Route>) -> impl IntoView {
     let config = expect_context::<Room>().config.clone();
+    let event = uuid.clone();
     let versions: Versions = LocalResource::new(move || {
         let (config, uuid) = (config.clone(), uuid.clone());
         async move {
@@ -832,7 +852,7 @@ pub fn LastChanges(uuid: String, shown: Memo<Route>) -> impl IntoView {
                     .into_iter()
                     .take(limit)
                     .map(|version| {
-                        let href = history(catalogue.clone(), Some(version.id)).href(&page);
+                        let href = history(catalogue.clone(), Some(version.id), Some(event.clone())).href(&page);
                         let when = version
                             .ended_ms
                             .map(|ended| when_text(ended, offset(ended)))
@@ -855,7 +875,13 @@ pub fn LastChanges(uuid: String, shown: Memo<Route>) -> impl IntoView {
                         </button>
                     }
                 });
-                view! { <ul class="plain last-changes">{items}</ul> {more} }.into_any()
+                let in_history = history(catalogue, None, Some(event.clone())).href(&page);
+                view! {
+                    <ul class="plain last-changes">{items}</ul>
+                    {more}
+                    <a class="link-button" href=in_history>"Open this event's history"</a>
+                }
+                .into_any()
             }
         })
     };
@@ -896,11 +922,15 @@ fn HistoryIcon() -> impl IntoView {
 fn after_save(open: RwSignal<bool>, scope: Memo<Option<String>>, id: u64) -> Option<String> {
     let catalogue = scope.try_get_untracked()?;
     let closed = open.try_set(false).is_some();
-    (!closed).then(|| history(catalogue, Some(id)).hash())
+    (!closed).then(|| history(catalogue, Some(id), None).hash())
 }
 
-fn history(catalogue: Option<String>, version: Option<u64>) -> Route {
-    Route::History { catalogue, version }
+fn history(catalogue: Option<String>, version: Option<u64>, event: Option<String>) -> Route {
+    Route::History {
+        catalogue,
+        version,
+        event,
+    }
 }
 
 fn page() -> String {

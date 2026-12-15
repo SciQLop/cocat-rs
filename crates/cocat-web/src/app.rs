@@ -164,9 +164,13 @@ fn App(config: RoomConfig) -> impl IntoView {
     let in_history = Memo::new(move |_| matches!(shown.get(), Route::History { .. }));
     let in_groups = Memo::new(move |_| matches!(shown.get(), Route::Groups | Route::Group(_)));
     let in_rounds = Memo::new(move |_| shown.with(Route::in_rounds));
-    // Both keep their value once the page leaves the history: see `HistoryPage`.
+    // They keep their value once the page leaves the history: see `HistoryPage`.
     let scope = Memo::new(move |kept: Option<&Option<String>>| match shown.get() {
         Route::History { catalogue, .. } => catalogue,
+        _ => kept.cloned().flatten(),
+    });
+    let event = Memo::new(move |kept: Option<&Option<String>>| match shown.get() {
+        Route::History { event, .. } => event,
         _ => kept.cloned().flatten(),
     });
     let picked = Memo::new(move |kept: Option<&Option<u64>>| match shown.get() {
@@ -185,7 +189,7 @@ fn App(config: RoomConfig) -> impl IntoView {
         <NoticeBar/>
         {move || importer.is_open().then(|| view! { <ImportDialog/> })}
         {move || if in_history.get() {
-            view! { <HistoryPage scope picked/> }.into_any()
+            view! { <HistoryPage scope picked event/> }.into_any()
         } else if in_groups.get() {
             view! { <GroupsPage shown/> }.into_any()
         } else if in_rounds.get() {
