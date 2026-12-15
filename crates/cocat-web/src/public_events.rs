@@ -67,6 +67,25 @@ pub fn attribute_values(public: &[PublicCatalogue]) -> BTreeMap<String, Vec<Stri
     )
 }
 
+/// The search for the events that touch `period`, a year, a month or a day (`2015`,
+/// `2015-03`, `2015-03-17`); `None` for anything else.
+pub fn touching(period: &str) -> Option<String> {
+    let period = period.trim();
+    let widths: Vec<usize> = period.split('-').map(str::len).collect();
+    let digits = period.chars().all(|c| c.is_ascii_digit() || c == '-');
+    let dated = matches!(widths.as_slice(), [4] | [4, 2] | [4, 2, 2]);
+    (digits && dated).then(|| format!("start:<={period} stop:>={period}"))
+}
+
+/// How many of the events found each public catalogue holds, by id.
+pub fn per_catalogue(found: &Found) -> BTreeMap<String, usize> {
+    let mut counts = BTreeMap::new();
+    for found in &found.events {
+        *counts.entry(found.catalogue.clone()).or_default() += 1;
+    }
+    counts
+}
+
 /// The table's rows, each naming its catalogue (by id when the index does not list it).
 pub fn rows(found: Found, public: &[PublicCatalogue]) -> Vec<Row> {
     let name = |id: &str| {
@@ -91,6 +110,39 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn a_year_month_or_day_asks_for_the_events_touching_it() {
+        assert_eq!(
+            touching(" 2015-03-17 ").as_deref(),
+            Some("start:<=2015-03-17 stop:>=2015-03-17")
+        );
+        assert_eq!(
+            touching("2015").as_deref(),
+            Some("start:<=2015 stop:>=2015")
+        );
+        assert_eq!(touching("2015-3"), None);
+        assert_eq!(touching("March 2015"), None);
+        assert_eq!(touching(""), None);
+    }
+
+    #[test]
+    fn the_events_found_are_counted_by_catalogue() {
+        let at = cocat_core::time::Timestamp::parse("2015-03-17T00:00:00Z").unwrap();
+        let event = |catalogue: &str, uuid: &str| PublicEvent {
+            catalogue: catalogue.into(),
+            event: EventRecord::new(uuid, at, at),
+        };
+        let found = Found {
+            events: vec![event("a", "1"), event("b", "2"), event("a", "3")],
+            total: 3,
+            indexing: 0,
+        };
+        assert_eq!(
+            per_catalogue(&found),
+            BTreeMap::from([("a".to_owned(), 2), ("b".to_owned(), 1)])
+        );
+    }
 
     fn donki() -> PublicCatalogue {
         PublicCatalogue {

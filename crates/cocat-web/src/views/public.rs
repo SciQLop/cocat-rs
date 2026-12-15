@@ -2,6 +2,8 @@
 //! and the submissions, and the index of one folder's catalogues. A catalogue opens like any
 //! project.
 
+use std::collections::BTreeMap;
+
 use leptos::prelude::*;
 
 use crate::help;
@@ -325,11 +327,22 @@ fn PublicPage(folder: Option<String>, error: Error) -> impl IntoView {
     // The request form, open with the title it starts with.
     let asking = RwSignal::new(None::<String>);
     let close = Callback::new(move |()| asking.set(None));
+    let period = RwSignal::new(String::new());
+    let on = on_period(period);
     let shown = move || {
         all.with(|all| {
             all.as_ref().map(|all| {
-                let shelves = search.with(|search| index(all, folder.as_deref(), search));
-                (all.is_empty(), shelves)
+                let on = on.get();
+                let dated: Vec<PublicCatalogue> = match &on {
+                    Some((_, counts)) => all
+                        .iter()
+                        .filter(|c| counts.contains_key(&c.id))
+                        .cloned()
+                        .collect(),
+                    None => all.clone(),
+                };
+                let shelves = search.with(|search| index(&dated, folder.as_deref(), search));
+                (all.is_empty(), shelves, on)
             })
         })
     };
@@ -342,13 +355,19 @@ fn PublicPage(folder: Option<String>, error: Error) -> impl IntoView {
             </div>
             <Hint text="Catalogues everyone signed in can read. Curators keep them." anchor="public" topic="public catalogues"/>
             {move || asking.get().map(|title| view! { <RequestForm title close/> })}
-            <input type="search" class="public-search" hidden=none_yet placeholder=placeholder.clone()
-                aria-label=placeholder
-                prop:value=move || search.get() on:input=move |event| search.set(event_target_value(&event))/>
+            <div class="public-filters" hidden=none_yet>
+                <input type="search" class="public-search" placeholder=placeholder.clone()
+                    aria-label=placeholder
+                    prop:value=move || search.get() on:input=move |event| search.set(event_target_value(&event))/>
+                <input type="search" class="public-period" placeholder="Events on… 2015-03-17"
+                    aria-label="Only catalogues with events on a year, a month or a day" inputmode="numeric"
+                    prop:value=move || period.get() on:input=move |event| period.set(event_target_value(&event))/>
+            </div>
+            <PeriodNote period/>
             {move || search.with(|search| legend(search))}
-            <TagChips folder=chips_folder search/>
+            <TagChips folder=chips_folder search on/>
             {error_line(error)}
-            {move || shown().map(|(empty, shelves)| match (empty, shelves.is_empty()) {
+            {move || shown().map(|(empty, shelves, on)| match (empty, shelves.is_empty()) {
                 (true, _) => view! { <NoneYet/> }.into_any(),
                 (false, true) => view! {
                     <p class="quiet">
@@ -360,7 +379,8 @@ fn PublicPage(folder: Option<String>, error: Error) -> impl IntoView {
                 (false, false) => shelves.into_iter().map(|shelf| {
                     let titled = shelf.folder != here;
                     let words = search.with_untracked(|search| crate::public_tags::picks(search).1);
-                    view! { <PublicShelf shelf titled words/> }
+                    let on = on.clone();
+                    view! { <PublicShelf shelf titled words on/> }
                 }).collect_view().into_any(),
             })}
         </main>
@@ -370,13 +390,22 @@ fn PublicPage(folder: Option<String>, error: Error) -> impl IntoView {
 /// The tags of the catalogues in scope, by kind. A click picks a tag, a second leaves its
 /// catalogues out, a third forgets it; the search box shows the filter as text.
 #[component]
-fn TagChips(folder: Option<String>, search: RwSignal<String>) -> impl IntoView {
+fn TagChips(
+    folder: Option<String>,
+    search: RwSignal<String>,
+    on: Memo<Option<Counted>>,
+) -> impl IntoView {
     use crate::public_tags::{State, groups, toggle};
     let all = expect_context::<Projects>().public;
     let groups = move || {
         all.with(|all| {
-            let scope =
+            let mut scope =
                 crate::public::in_scope(all.as_deref().unwrap_or_default(), folder.as_deref());
+            on.with(|on| {
+                if let Some((_, counts)) = on {
+                    scope.retain(|catalogue| counts.contains_key(&catalogue.id));
+                }
+            });
             search.with(|search| groups(&scope, search))
         })
     };
@@ -411,6 +440,59 @@ fn TagChips(folder: Option<String>, search: RwSignal<String>) -> impl IntoView {
                 </div>
             }).collect_view()}
         </div>
+    }
+}
+
+/// A period and how many of its events each public catalogue holds, by id.
+type Counted = (String, BTreeMap<String, usize>);
+
+/// The server's count of the events touching `period`, once it answered; `None` without a
+/// period, while it searches, or when it failed (the note says which).
+fn on_period(period: RwSignal<String>) -> Memo<Option<Counted>> {
+    let asked = Memo::new(move |_| period.with(|period| crate::public_events::touching(period)));
+    let found = crate::views::catalogue::fetch_public(asked);
+    provide_context(PeriodSearch { asked, found });
+    Memo::new(move |_| {
+        let period = period.with(|period| period.trim().to_owned());
+        found.with(|found| match found {
+            Some(Ok(found)) => Some((period, crate::public_events::per_catalogue(found))),
+            _ => None,
+        })
+    })
+}
+
+#[derive(Clone, Copy)]
+struct PeriodSearch {
+    asked: Memo<Option<String>>,
+    found: crate::views::catalogue::PublicFound,
+}
+
+/// What the period field did: searching, how much it found, or why it could not.
+#[component]
+fn PeriodNote(period: RwSignal<String>) -> impl IntoView {
+    let PeriodSearch { asked, found } = expect_context::<PeriodSearch>();
+    move || {
+        let typed = period.with(|period| !period.trim().is_empty());
+        let note = match (typed, asked.with(Option::is_some)) {
+            (false, _) => return None,
+            (true, false) => "Type a year, a month or a day: 2015, 2015-03 or 2015-03-17.".to_owned(),
+            (true, true) => found.with(|found| match found {
+                None => "Looking for events then…".to_owned(),
+                Some(Err(why)) => format!("The search failed: {why}"),
+                Some(Ok(found)) => {
+                    let catalogues = crate::public_events::per_catalogue(found).len();
+                    let more = match found.total > found.events.len() {
+                        true => format!(
+                            " Only the first {} are counted, so some catalogues may be missing: pick a shorter period.",
+                            found.events.len()
+                        ),
+                        false => String::new(),
+                    };
+                    format!("{} in {catalogues} catalogues.{more}", crate::stats::heading(found.total, found.total))
+                }
+            }),
+        };
+        Some(view! { <p class="quiet period-note" role="status">{note}</p> })
     }
 }
 
@@ -451,12 +533,18 @@ fn NoneYet() -> impl IntoView {
 /// One folder's catalogues; `titled` is false for the folder the page is about, whose name
 /// is already the page's title.
 #[component]
-fn PublicShelf(shelf: Shelf, titled: bool, words: String) -> impl IntoView {
+fn PublicShelf(shelf: Shelf, titled: bool, words: String, on: Option<Counted>) -> impl IntoView {
     let label = marked(&Hits::words(&words), "folder", &shelf.label());
     let count = shelf.catalogues.len();
     let list = view! {
         <ul class="plain-list">
-            {shelf.catalogues.into_iter().map(|catalogue| view! { <PublicRow catalogue words=words.clone()/> }).collect_view()}
+            {shelf.catalogues.into_iter().map(|catalogue| {
+                let then = on.as_ref().map(|(period, counts)| {
+                    let count = counts.get(&catalogue.id).copied().unwrap_or_default();
+                    format!("{} on {period}", crate::stats::heading(count, count))
+                });
+                view! { <PublicRow catalogue words=words.clone() then/> }
+            }).collect_view()}
         </ul>
     };
     match titled {
@@ -473,7 +561,7 @@ fn PublicShelf(shelf: Shelf, titled: bool, words: String) -> impl IntoView {
 
 #[component]
 /// `words`: the page's search, marked in what the row shows of the catalogue.
-fn PublicRow(catalogue: PublicCatalogue, words: String) -> impl IntoView {
+fn PublicRow(catalogue: PublicCatalogue, words: String, then: Option<String>) -> impl IntoView {
     let hits = Hits::words(&words);
     let mark = |text: &str| marked(&hits, "text", text);
     let projects = expect_context::<Projects>();
@@ -494,6 +582,7 @@ fn PublicRow(catalogue: PublicCatalogue, words: String) -> impl IntoView {
                         Some(relay) => view! { <span class="source">{mark(&relay.text())}</span> }.into_any(),
                         None => catalogue.source.as_deref().map(|source| view! { <span class="source">{mark(source)}</span> }).into_any(),
                     }}
+                    {then.map(|then| view! { <strong class="then">{then}</strong> })}
                     {catalogue.events().map(|events| view! { <span>{events}</span> })}
                     {catalogue.span().map(|span| view! { <span class="nowrap">{span}</span> })}
                     {day.map(|day| view! { <span>{day}</span> })}

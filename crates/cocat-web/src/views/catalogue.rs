@@ -428,11 +428,11 @@ fn CatalogueView(
 }
 
 /// What the server answered for the public catalogues' search: `None` while it searches.
-type PublicFound = RwSignal<Option<Result<Found, String>>>;
+pub(crate) type PublicFound = RwSignal<Option<Result<Found, String>>>;
 
 /// Asks the server for each search `asked` names, once typing pauses; a late answer to an
 /// older search is dropped.
-fn fetch_public(asked: Memo<Option<String>>) -> PublicFound {
+pub(crate) fn fetch_public(asked: Memo<Option<String>>) -> PublicFound {
     let found: PublicFound = RwSignal::new(None);
     let api = expect_context::<Projects>().api();
     Effect::new(move |_| {

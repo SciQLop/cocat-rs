@@ -1313,11 +1313,11 @@ select.role-picker[class*="role-"] {
 /* The public catalogues: the badge in the header, the menu entry and the index page. */
 .chip.public-badge { background: var(--accent-soft); color: var(--accent); }
 .project-entry.public-entry .label { font-weight: 600; }
-.public-page .public-search {
+.public-page .public-search, .public-page .public-period {
   width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius);
   font: inherit; background: var(--surface); color: var(--ink);
 }
-.public-page .public-search:focus-visible { outline: 0; box-shadow: var(--focus); }
+.public-page .public-search:focus-visible, .public-page .public-period:focus-visible { outline: 0; box-shadow: var(--focus); }
 .public-page .search-legend { margin: -4px 0 0; font-size: 12px; color: var(--muted); }
 .public-shelf { display: flex; flex-direction: column; gap: 8px; }
 .public-shelf > summary {
@@ -1960,3 +1960,9 @@ a.home-project:hover { color: var(--accent); }
 .tag-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .tag-chip.on small { color: inherit; opacity: 0.8; }
 .tag-chip.out { text-decoration: line-through; color: var(--muted); background: var(--chip); }
+
+.public-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.public-filters .public-search { flex: 1 1 18em; width: auto; }
+.public-filters .public-period { flex: 0 1 13em; width: auto; min-width: 9em; }
+.period-note { margin: 6px 0 0; font-size: 13px; }
+.public-row .meta .then { color: var(--accent); font-weight: 600; }
