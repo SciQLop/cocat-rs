@@ -813,8 +813,10 @@ pub fn LastChanges(uuid: String, shown: Memo<Route>) -> impl IntoView {
         }
     });
     let page = page();
+    let all = RwSignal::new(false);
     let list = move || {
         let versions = versions.get()?;
+        let limit = if all.get() { usize::MAX } else { LAST_CHANGES };
         let catalogue = match shown.get_untracked() {
             Route::Catalogue(uuid) => Some(uuid),
             _ => None,
@@ -825,9 +827,10 @@ pub fn LastChanges(uuid: String, shown: Memo<Route>) -> impl IntoView {
                 view! { <p class="quiet">"No change since the history began."</p> }.into_any()
             }
             Ok(versions) => {
+                let total = versions.len();
                 let items = versions
                     .into_iter()
-                    .take(LAST_CHANGES)
+                    .take(limit)
                     .map(|version| {
                         let href = history(catalogue.clone(), Some(version.id)).href(&page);
                         let when = version
@@ -845,7 +848,14 @@ pub fn LastChanges(uuid: String, shown: Memo<Route>) -> impl IntoView {
                         }
                     })
                     .collect_view();
-                view! { <ul class="plain last-changes">{items}</ul> }.into_any()
+                let more = (total > limit).then(|| {
+                    view! {
+                        <button type="button" class="link-button" on:click=move |_| all.set(true)>
+                            {format!("Show all {total} changes")}
+                        </button>
+                    }
+                });
+                view! { <ul class="plain last-changes">{items}</ul> {more} }.into_any()
             }
         })
     };
