@@ -62,6 +62,8 @@ struct ProvidersPage {
     frame: Frame,
     tabs: Tabs,
     providers: Vec<ProviderView>,
+    /// Some provider runs now: the page follows it by reloading itself.
+    running: bool,
 }
 
 /// The sections, and which one the page shows.
@@ -282,13 +284,15 @@ pub(crate) async fn providers(
         Ok(statuses) => statuses,
         Err(error) => return refused_page(error),
     };
+    let providers: Vec<ProviderView> = statuses
+        .iter()
+        .map(|status| provider_view(&state, status))
+        .collect();
     frame::page(ProvidersPage {
         frame: frame(&state, &user, "Catalogue providers", flash),
         tabs: tabs(&state, "providers"),
-        providers: statuses
-            .iter()
-            .map(|status| provider_view(&state, status))
-            .collect(),
+        running: providers.iter().any(|provider| provider.running),
+        providers,
     })
 }
 

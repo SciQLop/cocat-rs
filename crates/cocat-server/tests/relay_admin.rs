@@ -383,3 +383,21 @@ async fn a_running_provider_is_not_due() {
 
     assert_eq!(world.runs.load(Ordering::SeqCst), 0);
 }
+
+/// A run from "Refresh now" goes on in the background: the page follows it by itself while
+/// a provider runs, and stays still otherwise.
+#[tokio::test]
+async fn the_providers_page_refreshes_itself_while_one_runs() {
+    let world = World::start().await;
+    world.save(&[("enabled", "on")]).await;
+    assert!(!world.page().await.contains("data-refresh"));
+
+    sqlx::query("UPDATE relay_provider SET running = 1 WHERE id = 'fake'")
+        .execute(&world.fixture.state.pool)
+        .await
+        .unwrap();
+
+    let page = world.page().await;
+    assert!(page.contains(r#"data-refresh="5""#), "{page}");
+    assert!(!page.contains("reload the page"));
+}

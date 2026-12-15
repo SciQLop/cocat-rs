@@ -9,7 +9,7 @@
 <p class="empty">This server has no catalogue providers.</p>
 {% else %}
 <div class="table-wrap">
-<table class="providers">
+<table class="providers"{% if running %} data-refresh="5"{% endif %}>
   <thead>
     <tr><th>Source</th><th>Status</th><th>Schedule (UTC)</th><th>Settings</th><th>Last run</th><th class="actions"><span class="sr-only">Actions</span></th></tr>
   </thead>
@@ -63,6 +63,6 @@
 </div>
 <p class="muted note">A provider is off until turned on. The schedule is a cron line in UTC; leave it
 empty for the default. A secret setting is never shown: leave its field empty to keep it.
-Refresh now runs in the background; reload the page to see how it went.</p>
+Refresh now runs in the background; while it runs, this page follows it by itself.</p>
 {% endif %}
 {% endblock %}

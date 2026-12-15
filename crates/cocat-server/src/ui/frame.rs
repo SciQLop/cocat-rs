@@ -17,7 +17,7 @@ use crate::db::User;
 use crate::links::Links;
 use crate::{AppState, auth, db};
 
-const ASSETS: [(&str, &[u8], &str); 7] = [
+const ASSETS: [(&str, &[u8], &str); 8] = [
     (
         "style.css",
         include_bytes!("../../static/style.css"),
@@ -41,6 +41,11 @@ const ASSETS: [(&str, &[u8], &str); 7] = [
     (
         "sort.js",
         include_bytes!("../../static/sort.js"),
+        "text/javascript; charset=utf-8",
+    ),
+    (
+        "refresh.js",
+        include_bytes!("../../static/refresh.js"),
         "text/javascript; charset=utf-8",
     ),
     (
@@ -165,10 +170,16 @@ impl Frame {
             logo_href: asset_href(links, "logo.webp"),
             home_href: links.app("/"),
             help_href: links.path("/help"),
-            scripts: ["fragment.js", "confirm.js", "copy.js", "sort.js"]
-                .into_iter()
-                .map(|script| asset_href(links, script))
-                .collect(),
+            scripts: [
+                "fragment.js",
+                "confirm.js",
+                "copy.js",
+                "sort.js",
+                "refresh.js",
+            ]
+            .into_iter()
+            .map(|script| asset_href(links, script))
+            .collect(),
             header: user.map(|user| Header {
                 email: user.email.clone(),
                 rooms_href: links.path("/app"),
