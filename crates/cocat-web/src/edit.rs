@@ -7,7 +7,7 @@ use cocat_core::rules::{self, RuleError};
 use cocat_core::time::Timestamp;
 use serde_json::{Map, Value};
 use thiserror::Error;
-use yrs::TransactionMut;
+use yrs::{ReadTxn, TransactionMut};
 
 use crate::catalogues::DESCRIPTION;
 use crate::format::time_text;
@@ -128,6 +128,73 @@ pub fn set_comment(txn: &mut TransactionMut<'_>, uuid: &str, text: &str) -> Resu
         model::set_comment(txn, uuid, (!text.is_empty()).then_some(text)),
         EditError::NoEvent,
     )
+}
+
+/// What the event panel may change of an event, as it was before an edit: the edit's undo
+/// puts it back.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Before {
+    record: EventRecord,
+    comment: Option<String>,
+}
+
+pub fn before<T: ReadTxn>(txn: &T, uuid: &str) -> Option<Before> {
+    Some(Before {
+        record: model::event(txn, uuid)?,
+        comment: model::comment(txn, uuid),
+    })
+}
+
+/// Puts back what [`before`] read, one field at a time and only where it differs: what
+/// someone else changed meanwhile in another field stays.
+pub fn put_back(txn: &mut TransactionMut<'_>, before: &Before) -> Result<(), EditError> {
+    let was = &before.record;
+    let uuid = was.uuid.as_str();
+    let now = existing(txn, uuid)?;
+    if (now.start, now.stop) != (was.start, was.stop) {
+        model::set_event_range(txn, uuid, was.start, was.stop)?;
+    }
+    let fields = [
+        (now.status != was.status, EventField::Status(was.status)),
+        (
+            now.confidence != was.confidence,
+            EventField::Confidence(was.confidence),
+        ),
+        (now.tags != was.tags, EventField::Tags(was.tags.clone())),
+    ];
+    for (_, field) in fields.iter().filter(|(changed, _)| *changed) {
+        set_field(txn, uuid, field)?;
+    }
+    put_back_attributes(txn, uuid, &now.attributes, &was.attributes)?;
+    if model::comment(txn, uuid) != before.comment {
+        model::set_comment(txn, uuid, before.comment.as_deref());
+    }
+    Ok(())
+}
+
+fn put_back_attributes(
+    txn: &mut TransactionMut<'_>,
+    uuid: &str,
+    now: &Map<String, Value>,
+    was: &Map<String, Value>,
+) -> Result<(), EditError> {
+    let added: Vec<String> = now
+        .keys()
+        .filter(|key| !was.contains_key(*key))
+        .cloned()
+        .collect();
+    if !added.is_empty() {
+        model::remove_event_attributes(txn, uuid, &added);
+    }
+    let changed: Map<String, Value> = was
+        .iter()
+        .filter(|(key, value)| now.get(*key) != Some(value))
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    if !changed.is_empty() {
+        model::set_event_attributes(txn, uuid, &changed)?;
+    }
+    Ok(())
 }
 
 /// What a typed attribute value means: JSON when it reads as JSON (`2.4`, `true`,
@@ -581,6 +648,41 @@ mod tests {
 
     fn edited<R>(doc: &Doc, edit: impl FnOnce(&mut TransactionMut<'_>) -> R) -> R {
         edit(&mut doc.transact_mut())
+    }
+
+    #[test]
+    fn an_edit_is_undone_field_by_field() {
+        let doc = room();
+        let was = before(&doc.transact(), "e1").unwrap();
+        let comment = model::comment(&doc.transact(), "e1");
+        edited(&doc, |txn| {
+            set_range(txn, "e1", "2020-01-01 00:00:00", "2020-01-02 00:00:00").unwrap();
+            set_status(txn, "e1", "rejected").unwrap();
+            set_confidence(txn, "e1", "0.1").unwrap();
+            add_tags(txn, "e1", "typo").unwrap();
+            set_attribute(txn, "e1", "added", "1").unwrap();
+            set_comment(txn, "e1", "oops").unwrap();
+        });
+        edited(&doc, |txn| put_back(txn, &was)).unwrap();
+        let txn = doc.transact();
+        assert_eq!(before(&txn, "e1").unwrap(), was);
+        assert_eq!(model::comment(&txn, "e1"), comment);
+    }
+
+    #[test]
+    fn an_undo_keeps_what_someone_else_changed_meanwhile() {
+        let doc = room();
+        let was = before(&doc.transact(), "e1").unwrap();
+        edited(&doc, |txn| set_status(txn, "e1", "rejected")).unwrap();
+        edited(&doc, |txn| set_comment(txn, "e1", "seen by bob")).unwrap();
+        let mine_only = Before {
+            comment: Some("seen by bob".into()),
+            ..was
+        };
+        edited(&doc, |txn| put_back(txn, &mine_only)).unwrap();
+        let txn = doc.transact();
+        assert_eq!(model::comment(&txn, "e1").as_deref(), Some("seen by bob"));
+        assert_ne!(model::event(&txn, "e1").unwrap().status, Status::Rejected);
     }
 
     #[test]

@@ -26,6 +26,8 @@ pub struct Notice {
 pub enum Undo {
     /// Restores this catalogue from the trash and shows it.
     Trashed(String),
+    /// Puts an event's fields back as they were before an edit.
+    Event(Box<edit::Before>),
 }
 
 fn undo(room: &Room, what: &Undo) {
@@ -34,6 +36,11 @@ fn undo(room: &Room, what: &Undo) {
             if room.write(|txn| edit::restore_catalogue(txn, uuid)).is_ok() {
                 go_to(&Route::Catalogue(uuid.clone()).hash());
             }
+        }
+        Undo::Event(before) => {
+            // simplify: a failed undo (the event was purged meanwhile) says nothing; the
+            // panel shows the event as it is.
+            let _ = room.write(|txn| edit::put_back(txn, before));
         }
     }
 }

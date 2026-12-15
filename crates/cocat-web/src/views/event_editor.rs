@@ -12,6 +12,8 @@ use crate::rows::Row;
 use crate::state::Room;
 use crate::views::controls::{Error, commit, confirm, error_line};
 use crate::views::event_panel::head;
+use crate::views::notice::{Notice, Undo};
+use crate::views::projects::Projects;
 
 type Detail = Memo<Option<EventDetail>>;
 
@@ -25,6 +27,8 @@ pub struct Writes {
     remove_tag: Write,
     set_attribute: SetAttribute,
     remove_attribute: Write,
+    /// A change shows a notice whose Undo puts the event back as it was.
+    undoable: bool,
 }
 
 const EVENT: Writes = Writes {
@@ -32,6 +36,7 @@ const EVENT: Writes = Writes {
     remove_tag: edit::remove_tag,
     set_attribute: edit::set_attribute,
     remove_attribute: edit::remove_attribute,
+    undoable: true,
 };
 
 pub const CATALOGUE: Writes = Writes {
@@ -39,6 +44,7 @@ pub const CATALOGUE: Writes = Writes {
     remove_tag: edit::remove_catalogue_tag,
     set_attribute: edit::set_catalogue_attribute,
     remove_attribute: edit::remove_catalogue_attribute,
+    undoable: false,
 };
 
 /// The event or catalogue the controls write to.
@@ -47,6 +53,7 @@ pub struct Target {
     room: StoredValue<Room, LocalStorage>,
     uuid: StoredValue<String, LocalStorage>,
     writes: Writes,
+    notice: Option<RwSignal<Option<Notice>>>,
 }
 
 impl Target {
@@ -55,6 +62,7 @@ impl Target {
             room: StoredValue::new_local(expect_context::<Room>()),
             uuid: StoredValue::new_local(uuid),
             writes,
+            notice: use_context::<Projects>().map(|projects| projects.notice),
         }
     }
 
@@ -67,6 +75,33 @@ impl Target {
             self.uuid
                 .with_value(|uuid| commit(room, error, |txn| change(txn, uuid)))
         });
+    }
+
+    /// An edit of a field: for an event, a notice says it changed and its Undo puts the
+    /// event back, since one click on a row opens these fields and a stray key edits them.
+    fn change(
+        self,
+        error: Error,
+        change: impl FnOnce(&mut TransactionMut<'_>, &str) -> Result<(), EditError>,
+    ) {
+        let read = |room: &Room, uuid: &str| room.read_untracked(|txn| edit::before(txn, uuid));
+        let was = self.writes.undoable.then(|| {
+            self.room
+                .with_value(|room| self.uuid.with_value(|uuid| read(room, uuid)))
+        });
+        self.edit(error, change);
+        let now = self
+            .room
+            .with_value(|room| self.uuid.with_value(|uuid| read(room, uuid)));
+        if let (Some(Some(was)), None, Some(notice)) = (was, error.get_untracked(), self.notice)
+            && Some(&was) != now.as_ref()
+        {
+            notice.set(Some(Notice {
+                text: "Event changed.".to_owned(),
+                link: None,
+                undo: Some(Undo::Event(Box::new(was))),
+            }));
+        }
     }
 }
 
@@ -112,7 +147,7 @@ fn Range(target: Target, detail: Detail) -> impl IntoView {
         let value =
             |input: NodeRef<Input>| input.get().map(|input| input.value()).unwrap_or_default();
         let (start, stop) = (value(start), value(stop));
-        target.edit(error, |txn, uuid| edit::set_range(txn, uuid, &start, &stop));
+        target.change(error, |txn, uuid| edit::set_range(txn, uuid, &start, &stop));
     };
     view! {
         <div class="field-stack">
@@ -137,7 +172,7 @@ fn Status(target: Target, detail: Detail) -> impl IntoView {
     let status = field(detail, |detail| detail.status.clone());
     let save = move |event| {
         let name = event_target_value(&event);
-        target.edit(error, |txn, uuid| edit::set_status(txn, uuid, &name));
+        target.change(error, |txn, uuid| edit::set_status(txn, uuid, &name));
     };
     view! {
         <label class="field">
@@ -168,7 +203,7 @@ fn Confidence(target: Target, detail: Detail) -> impl IntoView {
     });
     let save = move |event| {
         let text = event_target_value(&event);
-        target.edit(error, |txn, uuid| edit::set_confidence(txn, uuid, &text));
+        target.change(error, |txn, uuid| edit::set_confidence(txn, uuid, &text));
     };
     // A text input, not a number one: a number input hides what was typed when it is not
     // a number, and an empty value would then remove the confidence.
@@ -188,7 +223,7 @@ pub fn Tags(target: Target, tags: Memo<Option<Vec<String>>>) -> impl IntoView {
     let writes = target.writes;
     let add = move |event: leptos::ev::Event| {
         let list = event_target_value(&event);
-        target.edit(error, |txn, uuid| (writes.add_tags)(txn, uuid, &list));
+        target.change(error, |txn, uuid| (writes.add_tags)(txn, uuid, &list));
         if error.with_untracked(Option::is_none) {
             event_target::<web_sys::HtmlInputElement>(&event).set_value("");
         }
@@ -197,7 +232,7 @@ pub fn Tags(target: Target, tags: Memo<Option<Vec<String>>>) -> impl IntoView {
         let label = format!("Remove tag {tag}");
         let removed = tag.clone();
         let remove = move |_| {
-            target.edit(error, |txn, uuid| (writes.remove_tag)(txn, uuid, &removed));
+            target.change(error, |txn, uuid| (writes.remove_tag)(txn, uuid, &removed));
         };
         view! {
             <span class="tag editable">
@@ -231,7 +266,7 @@ pub fn Attributes(
             let key = key.clone();
             move |event| {
                 let value = event_target_value(&event);
-                target.edit(error, |txn, uuid| {
+                target.change(error, |txn, uuid| {
                     (writes.set_attribute)(txn, uuid, &key, &value)
                 });
             }
@@ -239,7 +274,7 @@ pub fn Attributes(
         let remove = {
             let key = key.clone();
             move |_| {
-                target.edit(error, |txn, uuid| {
+                target.change(error, |txn, uuid| {
                     (writes.remove_attribute)(txn, uuid, &key)
                 })
             }
@@ -264,7 +299,7 @@ pub fn Attributes(
         let value =
             |input: NodeRef<Input>| input.get().map(|input| input.value()).unwrap_or_default();
         let (key, value_text) = (value(new_key), value(new_value));
-        target.edit(error, |txn, uuid| {
+        target.change(error, |txn, uuid| {
             (writes.set_attribute)(txn, uuid, &key, &value_text)
         });
         if error.with_untracked(Option::is_none) {
@@ -301,7 +336,7 @@ fn Comment(target: Target, detail: Detail) -> impl IntoView {
     let comment = field(detail, |detail| detail.comment.clone().unwrap_or_default());
     let save = move |event| {
         let text = event_target_value(&event);
-        target.edit(error, |txn, uuid| edit::set_comment(txn, uuid, &text));
+        target.change(error, |txn, uuid| edit::set_comment(txn, uuid, &text));
     };
     view! {
         <section>
