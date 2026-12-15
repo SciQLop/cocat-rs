@@ -101,7 +101,13 @@ pub fn histogram(ranges: &[(i64, i64)], extent: &Extent, buckets: usize) -> Vec<
 /// The histogram as bars: slices in a row with the same count share a bar, empty slices
 /// draw nothing, and heights scale to the fullest slice with a floor so one event shows.
 pub fn bars(counts: &[u32]) -> Vec<Bar> {
-    let fullest = f64::from(counts.iter().copied().max().unwrap_or(0).max(1));
+    bars_against(counts, counts.iter().copied().max().unwrap_or(0))
+}
+
+/// The histogram as bars whose heights scale to `fullest`: the matches of a filter drawn
+/// against the whole catalogue's histogram.
+pub fn bars_against(counts: &[u32], fullest: u32) -> Vec<Bar> {
+    let fullest = f64::from(fullest.max(1));
     let percent = |slices: usize| slices as f64 * 100.0 / counts.len() as f64;
     counts
         .chunk_by(|left, right| left == right)
@@ -318,6 +324,15 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn the_matches_scale_against_the_whole_catalogue() {
+        let heights: Vec<f64> = bars_against(&[2, 0, 4], 8)
+            .iter()
+            .map(|bar| bar.height)
+            .collect();
+        assert_eq!(heights, [25.0, 50.0]);
     }
 
     #[test]

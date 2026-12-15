@@ -372,6 +372,8 @@ a { color: var(--accent); text-underline-offset: 2px; }
   border-radius: 2px 2px 0 0;
   background: var(--span);
 }
+/* Behind a filter's matches: the whole catalogue, so the strip keeps its scale. */
+.bar.context { background: var(--line); }
 .marker {
   position: absolute;
   top: -4px;

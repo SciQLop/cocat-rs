@@ -4,7 +4,7 @@ use leptos::html::Div;
 use leptos::prelude::*;
 use web_sys::PointerEvent;
 
-use crate::layout::{Bar, bars, histogram, ticks};
+use crate::layout::{Bar, bars_against, histogram, ticks};
 use crate::period::{Extent, Grip, Period, Tap, counts_text, strip_label};
 use crate::rows::Row;
 use crate::views::catalogue::Members;
@@ -18,6 +18,8 @@ const TOUCH_REACH: f64 = 18.0;
 
 #[derive(Clone, PartialEq, Default)]
 struct Strip {
+    /// Every event of the catalogue, in grey behind the matches; none without a filter.
+    context: Vec<Bar>,
     bars: Vec<Bar>,
     ticks: Vec<String>,
     extent: Option<Extent>,
@@ -42,11 +44,21 @@ pub fn Timeline(
                     .map(|&index| (rows[index].start, rows[index].stop))
                     .collect()
             });
-            let extent = Extent::of(&ranges);
+            let all: Vec<(i64, i64)> = rows.iter().map(|row| (row.start, row.stop)).collect();
+            let extent = Extent::of(&all);
+            let counts = |ranges: &[(i64, i64)]| {
+                extent.map_or_else(Vec::new, |extent| histogram(ranges, &extent, BUCKETS))
+            };
+            let whole = counts(&all);
+            let fullest = whole.iter().copied().max().unwrap_or(0);
+            let filtered = ranges.len() < all.len();
             Strip {
-                bars: extent
-                    .map(|extent| bars(&histogram(&ranges, &extent, BUCKETS)))
-                    .unwrap_or_default(),
+                context: if filtered {
+                    bars_against(&whole, fullest)
+                } else {
+                    Vec::new()
+                },
+                bars: bars_against(&counts(&ranges), fullest),
                 ticks: extent
                     .map(|extent| ticks(extent.first, extent.last, TICKS))
                     .unwrap_or_default(),
@@ -61,7 +73,8 @@ pub fn Timeline(
             aria-label=move || strip.with(|strip| strip.label.clone())
             on:keydown=move |event| if event.key() == "Escape" { period.set(None); }>
             <Brush extent period>
-                {move || strip.with(|strip| strip.bars.iter().map(bar).collect_view())}
+                {move || strip.with(|strip| strip.context.iter().map(|context| bar(context, "bar context")).collect_view())}
+                {move || strip.with(|strip| strip.bars.iter().map(|matched| bar(matched, "bar")).collect_view())}
                 {move || marker(extent.get()?, selected.get()?)}
             </Brush>
             <div class="axis">
@@ -181,12 +194,12 @@ pub fn PeriodLine(
     }
 }
 
-fn bar(bar: &Bar) -> impl IntoView + use<> {
+fn bar(bar: &Bar, class: &'static str) -> impl IntoView + use<> {
     let style = format!(
         "left: {:.3}%; width: {:.3}%; height: {:.1}%",
         bar.left, bar.width, bar.height
     );
-    view! { <span class="bar" style=style></span> }
+    view! { <span class=class style=style></span> }
 }
 
 /// Where the event open in the detail panel lies.
