@@ -313,7 +313,7 @@ fn give(review: Review, index: usize, verdict: Verdict) -> Option<usize> {
     Some(next)
 }
 
-fn typing(event: &KeyboardEvent) -> bool {
+pub(crate) fn typing(event: &KeyboardEvent) -> bool {
     event
         .target()
         .and_then(|target| target.dyn_into::<Element>().ok())

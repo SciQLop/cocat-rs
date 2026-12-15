@@ -267,6 +267,26 @@ pub fn fixed_columns(rows: &[Row], order: &[usize], sorted: &SortKey) -> Vec<Sor
     .collect()
 }
 
+/// The position in `order` a key moves the selection to, one row on or back from
+/// `selected`, or to the first row when none is; the ends hold. An event is found by its
+/// uuid, since the selection may predate an edit; an interval a rule derived, by its times.
+pub fn stepped(
+    rows: &[Row],
+    order: &[usize],
+    selected: Option<&Row>,
+    forward: bool,
+) -> Option<usize> {
+    let same = |row: &Row, picked: &Row| match (&row.uuid, &picked.uuid) {
+        (Some(uuid), Some(picked)) => uuid == picked,
+        (None, None) => (row.start, row.stop) == (picked.start, picked.stop),
+        _ => false,
+    };
+    let current =
+        selected.and_then(|picked| order.iter().copied().find(|&at| same(&rows[at], picked)));
+    let next = crate::review::step(order, current, forward)?;
+    order.iter().position(|&at| at == next)
+}
+
 /// What the table says of the fixed columns [`fixed_columns`] left out, so nobody looks for
 /// them: "No tags or author in these events."
 pub fn left_out(shown: &[SortKey]) -> Option<String> {
@@ -463,6 +483,34 @@ mod tests {
         let plain = catalogue("c-static");
         let order: Vec<usize> = (0..plain.len()).collect();
         assert!(!fixed_columns(&plain, &order, &SortKey::Start).contains(&SortKey::Gap));
+    }
+
+    #[test]
+    fn the_keys_step_through_the_rows_in_table_order() {
+        let rows = catalogue("c-static");
+        let order: Vec<usize> = (0..rows.len()).rev().collect();
+        assert_eq!(
+            stepped(&rows, &order, None, true),
+            Some(0),
+            "none picked: the first"
+        );
+        let first = &rows[order[0]];
+        assert_eq!(stepped(&rows, &order, Some(first), true), Some(1));
+        assert_eq!(
+            stepped(&rows, &order, Some(first), false),
+            Some(0),
+            "stays at the top"
+        );
+        let edited = Row {
+            start: first.start + 1,
+            ..first.clone()
+        };
+        assert_eq!(
+            stepped(&rows, &order, Some(&edited), true),
+            Some(1),
+            "an event is found by its uuid, even edited since"
+        );
+        assert_eq!(stepped(&rows, &[], Some(first), true), None);
     }
 
     #[test]

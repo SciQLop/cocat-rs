@@ -8,10 +8,10 @@ use leptos::prelude::*;
 
 use crate::format::{duration_text, person_text, time_text, value_text};
 use crate::hits::{AUTHOR, Found, Hits, START, STATUS, TAGS};
-use crate::layout::{tags_that_fit, window};
+use crate::layout::{Span, reveal, tags_that_fit, window};
 use crate::presence::{Peer, editing};
 use crate::preview::sort_hint;
-use crate::rows::{Row, SortKey, alike, fixed_columns, left_out};
+use crate::rows::{Row, SortKey, alike, fixed_columns, left_out, stepped};
 use crate::state::Room;
 use crate::views::catalogue::Members;
 
@@ -79,6 +79,12 @@ pub fn Table(
     });
     let range =
         Memo::new(move |_| window(scroll_top.get(), viewport.get(), ROW, order.with(Vec::len)));
+    follow_keys(members, order, selected, move |position| {
+        if let Some(scroller) = scroller.get_untracked() {
+            scroll_to_row(&scroller, position);
+            measure();
+        }
+    });
     if let Some(view_end) = view_end {
         Effect::new(move |_| view_end.set(range.get().end));
     }
@@ -291,6 +297,71 @@ fn cell(row: &Row, key: &SortKey, hits: &Hits) -> AnyView {
             let author = marked(hits, AUTHOR, &author);
             view! { <td class="text quiet-cell" title=row.author.clone()>{author}</td> }.into_any()
         }
+    }
+}
+
+/// Down or j picks the next row, Up or k the one before, while nobody types in a field:
+/// the panel follows, and the table scrolls to keep the row in view.
+fn follow_keys(
+    members: Members,
+    order: Memo<Vec<usize>>,
+    selected: RwSignal<Option<Row>>,
+    shown_at: impl Fn(usize) + 'static,
+) {
+    let listener = window_event_listener(leptos::ev::keydown, move |event| {
+        let forward = match event.key().as_str() {
+            "ArrowDown" | "j" => true,
+            "ArrowUp" | "k" => false,
+            _ => return,
+        };
+        let modified = event.ctrl_key() || event.meta_key() || event.alt_key();
+        if modified || crate::views::review::typing(&event) {
+            return;
+        }
+        let picked = untrack(|| {
+            members.with(|members| {
+                let rows = members.ok()?;
+                order.with(|order| {
+                    let at = selected
+                        .with_untracked(|picked| stepped(rows, order, picked.as_ref(), forward))?;
+                    Some((at, rows[order[at]].clone()))
+                })
+            })
+        });
+        if let Some((position, row)) = picked {
+            event.prevent_default();
+            selected.set(Some(row));
+            shown_at(position);
+        }
+    });
+    on_cleanup(move || listener.remove());
+}
+
+/// Scrolls the table so the row at `position` shows below the sticky headings. The rows
+/// start at the first spacer, all [`ROW`] pixels high, drawn or not.
+fn scroll_to_row(scroller: &web_sys::HtmlDivElement, position: usize) {
+    let top = |element: &web_sys::Element| element.get_bounding_client_rect().top();
+    let height = |selector: &str| {
+        scroller
+            .query_selector(selector)
+            .ok()
+            .flatten()
+            .map(|found| found.get_bounding_client_rect().height())
+    };
+    let Some(first) = scroller.query_selector("tr.spacer").ok().flatten() else {
+        return;
+    };
+    let headings = height("thead").unwrap_or(ROW);
+    let list = Span {
+        top: top(scroller) + headings,
+        height: f64::from(scroller.client_height()) - headings,
+    };
+    let item = Span {
+        top: top(&first) + position as f64 * ROW,
+        height: ROW,
+    };
+    if let Some(to) = reveal(f64::from(scroller.scroll_top()), list, item) {
+        scroller.set_scroll_top(to as i32);
     }
 }
 
