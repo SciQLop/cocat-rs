@@ -282,6 +282,17 @@ pub fn invitation_mail(room_name: &str, inviter: &str, link: &str) -> (String, S
     )
 }
 
+/// The mail of a member named in a message: who, where, the message quoted, and a link to
+/// the thread.
+pub fn mention_mail(room_name: &str, author: &str, text: &str, link: &str) -> (String, String) {
+    let quoted: String = text.lines().map(|line| format!("> {line}\n")).collect();
+    let said = format!("{author} mentioned you in {room_name}");
+    (
+        said.clone(),
+        format!("{said}:\n\n{quoted}\nReply in the discussion:\n\n{link}\n"),
+    )
+}
+
 pub fn group_invitation_mail(group_name: &str, inviter: &str, link: &str) -> (String, String) {
     (
         format!("{inviter} invites you to the group {group_name}"),

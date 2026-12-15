@@ -3,7 +3,7 @@ use std::path::Path;
 
 use cocat_server::links::Links;
 use cocat_server::mail::{
-    MailError, Mailer, invitation_mail, is_placeholder, reset_mail, verification_mail,
+    MailError, Mailer, invitation_mail, is_placeholder, mention_mail, reset_mail, verification_mail,
 };
 
 const PLACEHOLDER: &str = "placeholder.cocat.org";
@@ -426,4 +426,23 @@ fn quoted_printable(encoded: &str) -> String {
     String::from_utf8(decoded)
         .expect("utf-8")
         .replace("\r\n", "\n")
+}
+
+#[test]
+fn a_mention_mail_quotes_the_message_and_links_to_its_thread() {
+    let link = "https://cocat.example.org/ui/rooms/r/browse#all&event=e1";
+    let (subject, body) = mention_mail("Lab", "carol@example.org", "@bob see this", link);
+    assert_eq!(subject, "carol@example.org mentioned you in Lab");
+    assert!(
+        body.contains("carol@example.org mentioned you in Lab"),
+        "{body}"
+    );
+    assert!(body.contains("> @bob see this"), "{body}");
+    assert!(body.contains(link), "{body}");
+}
+
+#[test]
+fn a_mention_mail_quotes_every_line_of_the_message() {
+    let (_, body) = mention_mail("Lab", "carol@example.org", "first\nsecond", "link");
+    assert!(body.contains("> first\n> second\n"), "{body}");
 }

@@ -6,6 +6,10 @@ use axum::http::{Method, Request, StatusCode, header};
 use cocat_core::model::{self, EventRecord};
 use cocat_core::role::Role;
 use cocat_core::time::Timestamp;
+use std::collections::HashMap;
+use std::time::Duration;
+
+use cocat_server::mail::Mailer;
 use cocat_server::room::RoomManager;
 use cocat_server::{AppState, auth, db, links::Links, ratelimit::LoginLimit, ws};
 use serde_json::{Value, json};
@@ -16,6 +20,7 @@ use yrs::{Doc, ReadTxn, Transact};
 
 const ROOM: &str = "11111111-2222-4333-8444-555555555555";
 const EVENT: &str = "e1";
+const PUBLIC_URL: &str = "https://cocat.example.org";
 
 struct Fixture {
     state: AppState,
@@ -33,6 +38,14 @@ impl Fixture {
         let dir = TempDir::new().unwrap();
         let update_dir = dir.path().join("rooms");
         std::fs::create_dir_all(&update_dir).unwrap();
+        let mail_dir = dir.path().join("mail");
+        std::fs::create_dir_all(&mail_dir).unwrap();
+        let env: HashMap<&str, String> = HashMap::from([
+            ("COCAT_MAIL_DIR", mail_dir.to_string_lossy().into_owned()),
+            ("COCAT_MAIL_FROM", "cocat@example.org".to_owned()),
+            ("COCAT_PUBLIC_URL", PUBLIC_URL.to_owned()),
+        ]);
+        let lookup = |name: &str| env.get(name).cloned();
         let pool = db::open(&dir.path().join("test.db")).await.unwrap();
         let state = AppState {
             pool,
@@ -40,8 +53,8 @@ impl Fixture {
             rooms: RoomManager::new(update_dir, None),
             before_attach: None,
             login_limit: LoginLimit::default(),
-            mailer: None,
-            links: Links::default(),
+            mailer: Mailer::from_env(&lookup).unwrap(),
+            links: Links::from_env(&lookup).unwrap(),
             oidc: Vec::new(),
             web_dir: None,
             providers: Default::default(),
@@ -145,11 +158,82 @@ impl Fixture {
         body["messages"].as_array().unwrap().clone()
     }
 
+    /// The mails sent once `count` have arrived, flattened so a wrapped line reads whole;
+    /// they go out in the background.
+    async fn mails(&self, count: usize) -> Vec<String> {
+        let dir = self._dir.path().join("mail");
+        let read = || -> Vec<String> {
+            std::fs::read_dir(&dir)
+                .unwrap()
+                .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+                .map(|mail| flattened(&mail))
+                .collect()
+        };
+        for _ in 0..100 {
+            if read().len() >= count {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        read()
+    }
+
     async fn mentions(&self, user: Uuid) -> Vec<Value> {
         let (status, home) = self.call(Method::GET, "/api/me/home", user, None).await;
         assert_eq!(status, StatusCode::OK, "{home}");
         home["mentions"].as_array().unwrap().clone()
     }
+}
+
+/// The mail's text with quoted-printable's soft line breaks and escaped `=` undone.
+fn flattened(mail: &str) -> String {
+    mail.replace("=\r\n", "")
+        .replace("=\n", "")
+        .replace("=3D", "=")
+}
+
+#[tokio::test]
+async fn the_members_a_message_names_are_mailed_a_link_to_it() {
+    let fixture = Fixture::start().await;
+
+    let (status, body) = fixture
+        .post(
+            fixture.carol,
+            EVENT,
+            "@bob@x.org @alice@x.org @dan@x.org see this",
+        )
+        .await;
+
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    let mails = fixture.mails(2).await;
+    assert_eq!(mails.len(), 2, "only the members named: {mails:?}");
+    let to = |address: &str| {
+        mails
+            .iter()
+            .find(|mail| mail.contains(&format!("To: {address}")))
+    };
+    let mail = to("bob@x.org").expect("Bob is mailed");
+    assert!(to("alice@x.org").is_some(), "{mails:?}");
+    assert!(mail.contains("carol@x.org mentioned you in Lab"), "{mail}");
+    assert!(mail.contains("see this"), "{mail}");
+    assert!(
+        mail.contains(&format!(
+            "{PUBLIC_URL}/ui/rooms/{ROOM}/browse#all&event={EVENT}"
+        )),
+        "{mail}"
+    );
+}
+
+#[tokio::test]
+async fn a_message_naming_no_one_mails_no_one() {
+    let fixture = Fixture::start().await;
+
+    fixture
+        .post(fixture.carol, EVENT, "Is this a bow shock?")
+        .await;
+
+    assert_eq!(fixture.mails(1).await, Vec::<String>::new());
 }
 
 #[tokio::test]

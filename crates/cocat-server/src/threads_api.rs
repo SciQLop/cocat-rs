@@ -18,6 +18,8 @@ use yrs::{Doc, Transact};
 
 use crate::api::{ApiError, ApiPath, CurrentUser, JsonBody, membership};
 use crate::db::{self, MessageRow};
+use crate::links::segment;
+use crate::mail;
 use crate::mentions::mentions;
 use crate::openapi::Detail;
 use crate::{AppState, room};
@@ -251,6 +253,7 @@ async fn record_mentions(
         .filter(|(_, email)| named.contains(email))
         .map(|(id, _)| *id)
         .collect();
+    mail_mentioned(state, room_id, event, message, named);
     let row = db::MentionRow {
         room_id: room_id.to_owned(),
         room_name: String::new(),
@@ -261,4 +264,36 @@ async fn record_mentions(
         at_ms: message.at_ms,
     };
     Ok(db::add_mentions(&state.pool, &mentioned, &row).await?)
+}
+
+/// Mails the members `named` in `message` a link to its thread, in the background, so a
+/// relay that stalls or refuses never slows or fails the post.
+fn mail_mentioned(
+    state: &AppState,
+    room_id: &str,
+    event: &str,
+    message: &MessageRow,
+    named: Vec<String>,
+) {
+    if state.mailer.is_none() || named.is_empty() {
+        return;
+    }
+    let (state, room_id, message) = (state.clone(), room_id.to_owned(), message.clone());
+    let link = state.links.ui(&format!(
+        "/rooms/{}/browse#all&event={event}",
+        segment(&room_id)
+    ));
+    tokio::spawn(async move {
+        let (Some(mailer), Ok(Some(room_name))) =
+            (&state.mailer, db::room_name(&state.pool, &room_id).await)
+        else {
+            return;
+        };
+        let (subject, body) = mail::mention_mail(&room_name, &message.author, &message.text, &link);
+        for to in named.iter().filter(|to| !mail::is_placeholder(to)) {
+            if let Err(error) = mailer.send(to, &subject, &body).await {
+                tracing::warn!(%error, "could not mail a mention");
+            }
+        }
+    });
 }

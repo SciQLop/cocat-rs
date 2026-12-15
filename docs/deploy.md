@@ -41,7 +41,7 @@ proxy reaches it there, and a client that reached it directly could bypass the p
 | Mount | Holds |
 |---|---|
 | `/storage` | the project files: `<room_id>.y` and its history stamps `<room_id>.y.h`; a workspace adds one `<project>%2F<document>.y` (and `.y.h`) per document, and its whole files under `blobs/`; `public-index/` caches one JSON-lines snapshot per public catalogue for the search across them (about the size of their project files, rewritten when one changes, safe to delete) |
-| `/db` | `cocat-rs.db` and `cocat-rs.db.secret`. The database holds everything that is not a project's content: accounts and password hashes, sessions and app tokens, projects with their owners, members, groups and invitations, quotas, public-catalogue and curator settings, saved versions, rounds, submissions (their only copy), the workspace document and uploaded-file lists, and the providers' state. Without it the project files have no owners. |
+| `/db` | `cocat-rs.db` and `cocat-rs.db.secret`. The database holds everything that is not a project's content: accounts and password hashes, sessions and app tokens, projects with their owners, members, groups and invitations, quotas, public-catalogue and curator settings, saved versions, rounds, submissions (their only copy), the discussions under events and their mentions (their only copy), the workspace document and uploaded-file lists, and the providers' state. Without it the project files have no owners. |
 | `/log` | kept for the Python image's contract; the server prints to the container output (`podman logs cocat`) |
 
 The server listens on port 6570 inside the container (`PORT`). It runs as the `cocat` user
@@ -251,8 +251,9 @@ first rows 1.0 s, scrolling at 60 frames per second, filtering in 30 ms.
 
 ## Mail
 
-Mail carries account verification, password resets, invitations, and news of submissions to
-the public catalogues: each new one to every active curator, each decision to its author. There are three modes:
+Mail carries account verification, password resets, invitations, mentions in a discussion
+under an event (to each member named), and news of submissions to the public catalogues:
+each new one to every active curator, each decision to its author. There are three modes:
 
 - **No mail** (neither `COCAT_SMTP_HOST` nor `COCAT_MAIL_DIR`). Sign-up and password reset
   have nothing to deliver; an invitation returns its token in the response, for you to pass
