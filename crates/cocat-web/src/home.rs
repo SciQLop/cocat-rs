@@ -11,6 +11,31 @@ pub struct Home {
     pub reviews: Vec<Submission>,
     pub submissions: Vec<Submission>,
     pub projects: Vec<ProjectNews>,
+    /// A server older than discussions sends none.
+    #[serde(default)]
+    pub mentions: Vec<Mention>,
+}
+
+/// A message that mentions the visitor, until they open its event.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Mention {
+    pub room: String,
+    pub room_name: String,
+    pub event: String,
+    pub author: String,
+    pub text: String,
+    pub at_ms: i64,
+}
+
+impl Mention {
+    /// The project, opened on the event among all its events: a mention knows no catalogue.
+    pub fn href(&self) -> String {
+        format!(
+            "{}{}",
+            crate::history::browse_href(&self.room),
+            crate::route::all_events_hash(&self.event)
+        )
+    }
 }
 
 /// An invitation addressed to the visitor's email.
@@ -37,7 +62,10 @@ pub struct ProjectNews {
 impl Home {
     /// Whether anything waits on the visitor.
     pub fn waiting(&self) -> bool {
-        !(self.invitations.is_empty() && self.reviews.is_empty() && self.submissions.is_empty())
+        !(self.invitations.is_empty()
+            && self.reviews.is_empty()
+            && self.submissions.is_empty()
+            && self.mentions.is_empty())
     }
 
     /// The projects with news first, as the server ordered them, then the quiet ones.
@@ -189,6 +217,21 @@ mod tests {
             quiet.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(),
             ["quiet"]
         );
+    }
+
+    #[test]
+    fn a_mention_waits_and_opens_its_event_among_all_events() {
+        let mut home = home();
+        home.invitations.clear();
+        home.submissions.clear();
+        home.mentions = serde_json::from_str(
+            r#"[{"room": "lab", "room_name": "Lab", "event": "e1", "message": "m1",
+                "author": "bob@x.org", "text": "@me look", "at_ms": 1762680000000}]"#,
+        )
+        .unwrap();
+
+        assert!(home.waiting());
+        assert_eq!(home.mentions[0].href(), "../rooms/lab/browse#all&event=e1");
     }
 
     #[test]

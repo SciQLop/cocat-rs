@@ -24,6 +24,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(post_message))
         .routes(routes!(delete_message))
         .routes(routes!(see_mentions))
+        .routes(routes!(people))
 }
 
 #[derive(Debug, Deserialize, utoipa::ToSchema)]
@@ -171,6 +172,34 @@ async fn see_mentions(
     membership(&state, &room_id, user.id).await?;
     db::see_mentions(&state.pool, user.id, &room_id, &event, room::now_ms()).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Debug, Serialize, utoipa::ToSchema)]
+struct People {
+    emails: Vec<String>,
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/rooms/{room_id}/people",
+    params(("room_id" = String, Path, description = "Project id (a room in the API)")),
+    security(("cookie" = [])),
+    responses(
+        (status = 200, description = "Everyone a message can mention: members, directly or through a group", body = People),
+        (status = 401, description = "No valid session", body = Detail),
+        (status = 404, description = "Not a member", body = Detail),
+    )
+)]
+async fn people(
+    State(state): State<AppState>,
+    CurrentUser(user): CurrentUser,
+    ApiPath(room_id): ApiPath<String>,
+) -> Result<Json<People>, ApiError> {
+    membership(&state, &room_id, user.id).await?;
+    let people = db::room_people(&state.pool, &room_id).await?;
+    Ok(Json(People {
+        emails: people.into_iter().map(|(_, email)| email).collect(),
+    }))
 }
 
 /// The caller's role in a project that is not public: anyone signed in reads a public

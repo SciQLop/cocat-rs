@@ -47,13 +47,56 @@ struct News {
 
 /// The events others added or changed since the visitor's visit before this one.
 pub async fn news(config: &RoomConfig) -> Result<Vec<String>, ApiError> {
-    let mut url = url::Url::parse(&config.api_url).map_err(|_| ApiError::Url)?;
-    url.path_segments_mut()
-        .map_err(|_| ApiError::Url)?
-        .pop_if_empty()
-        .extend(["rooms", &config.room_id, "news"]);
-    let news: News = json(Request::get(url.as_str())).await?;
+    let url = at(&config.api_url, &["rooms", &config.room_id, "news"])?;
+    let news: News = json(Request::get(&url)).await?;
     Ok(news.events)
+}
+
+#[derive(serde::Deserialize)]
+struct People {
+    emails: Vec<String>,
+}
+
+/// Everyone a message can mention.
+pub async fn people(config: &RoomConfig) -> Result<Vec<String>, ApiError> {
+    let url = at(&config.api_url, &["rooms", &config.room_id, "people"])?;
+    let people: People = json(Request::get(&url)).await?;
+    Ok(people.emails)
+}
+
+/// Posts a message under the event; the server signs it.
+pub async fn post_message(config: &RoomConfig, event: &str, text: &str) -> Result<(), ApiError> {
+    let url = at(
+        &config.api_url,
+        &["rooms", &config.room_id, "events", event, "messages"],
+    )?;
+    let _: serde_json::Value =
+        json_body(Request::post(&url), json!({ "text": text }).to_string()).await?;
+    Ok(())
+}
+
+pub async fn delete_message(config: &RoomConfig, message: &str) -> Result<(), ApiError> {
+    let url = at(
+        &config.api_url,
+        &["rooms", &config.room_id, "messages", message],
+    )?;
+    send(Request::delete(&url)).await
+}
+
+/// Tells the server the visitor opened the event, so Home stops listing its mentions.
+pub async fn see_mentions(config: &RoomConfig, event: &str) -> Result<(), ApiError> {
+    let url = at(
+        &config.api_url,
+        &[
+            "rooms",
+            &config.room_id,
+            "events",
+            event,
+            "mentions",
+            "seen",
+        ],
+    )?;
+    send(Request::post(&url)).await
 }
 
 /// One page of what the version changed, for a catalogue or the room: the first without a

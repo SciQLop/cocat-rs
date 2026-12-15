@@ -341,7 +341,7 @@ fn Comment(target: Target, detail: Detail) -> impl IntoView {
     view! {
         <section>
             <label class="field">
-                <span class="section-label">"Comment"</span>
+                <span class="section-label">"Note"</span>
                 <textarea rows="3" prop:value=move || comment.get().unwrap_or_default() on:change=save></textarea>
             </label>
             {error_line(error)}

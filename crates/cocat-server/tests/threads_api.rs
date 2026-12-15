@@ -301,3 +301,39 @@ async fn deleting_a_message_takes_its_mentions_off_home() {
         "its text stays nowhere"
     );
 }
+
+#[tokio::test]
+async fn the_people_to_mention_include_those_in_through_a_group() {
+    let fixture = Fixture::start().await;
+    let pool = &fixture.state.pool;
+    sqlx::query("INSERT INTO user_group (id, name, created_by) VALUES ('g1', 'Team', ?)")
+        .bind(fixture.alice.to_string())
+        .execute(pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO group_member (group_id, user_id, role) VALUES ('g1', ?, 'member')")
+        .bind(fixture.dan.to_string())
+        .execute(pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO room_group (room_id, group_id, role) VALUES (?, 'g1', 'viewer')")
+        .bind(ROOM)
+        .execute(pool)
+        .await
+        .unwrap();
+
+    let (status, people) = fixture
+        .call(
+            Method::GET,
+            &format!("/api/rooms/{ROOM}/people"),
+            fixture.carol,
+            None,
+        )
+        .await;
+
+    assert_eq!(status, StatusCode::OK, "{people}");
+    assert_eq!(
+        people["emails"],
+        json!(["alice@x.org", "bob@x.org", "carol@x.org", "dan@x.org"])
+    );
+}

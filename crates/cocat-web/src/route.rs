@@ -55,6 +55,12 @@ pub fn event_in(hash: &str) -> Option<String> {
     (!event.is_empty()).then(|| event.to_owned())
 }
 
+/// The hash of the link to one event among all the project's, for a link that knows no
+/// catalogue of it.
+pub fn all_events_hash(event: &str) -> String {
+    format!("#all{EVENT}{event}")
+}
+
 /// The hash of the link to one event of a catalogue, which opens the catalogue on it.
 pub fn event_hash(catalogue: &str, event: &str) -> String {
     format!("#c={catalogue}{EVENT}{event}")
@@ -96,6 +102,7 @@ impl Route {
             None if hash == "/rounds" => Route::Rounds,
             None if hash == "home" => Route::Home,
             None if hash == "all" => Route::AllEvents,
+            Some(("all&event", _)) => Route::AllEvents,
             None if hash == "trash" => Route::Trash,
             None if hash == "groups" => Route::Groups,
             None if hash == "public" => Route::Public(None),
@@ -317,6 +324,13 @@ mod tests {
         assert_eq!(Route::Link("l1".into()).hash(), "#link=l1");
         assert_eq!(Route::parse("#link="), Route::Default);
         assert_eq!(Route::Link("l1".into()).history(), history(None, None));
+    }
+
+    #[test]
+    fn an_event_opens_among_all_events_without_a_catalogue() {
+        assert_eq!(all_events_hash("e1"), "#all&event=e1");
+        assert_eq!(Route::parse("#all&event=e1"), Route::AllEvents);
+        assert_eq!(event_in("#all&event=e1").as_deref(), Some("e1"));
     }
 
     #[test]

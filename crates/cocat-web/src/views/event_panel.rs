@@ -76,6 +76,7 @@ pub fn EventPanel(
             });
             view! {
                 <Event uuid=uuid.clone() selected/>
+                <crate::views::thread::Thread uuid=uuid.clone()/>
                 <CopyRange read/>
                 <LastChanges uuid shown=route/>
             }
@@ -248,7 +249,7 @@ fn read_only(detail: EventDetail) -> impl IntoView {
         })}
         {detail.comment.clone().map(|comment| view! {
             <section>
-                <h3 class="section-label">"Comment"</h3>
+                <h3 class="section-label">"Note"</h3>
                 <p class="comment">{comment}</p>
             </section>
         })}

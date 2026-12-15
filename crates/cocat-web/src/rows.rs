@@ -31,8 +31,10 @@ pub struct Row {
     /// The public catalogue holding it, by name, for an event found in the public
     /// catalogues: it is not an event of the project.
     pub catalogue: Option<String>,
-    /// Someone wrote a comment on the event: the table marks the row.
+    /// Someone wrote a note on the event: the table marks the row.
     pub commented: bool,
+    /// How many messages the event's discussion holds.
+    pub messages: usize,
     /// The distance in nanoseconds to the nearest event of the catalogue a `closest` rule
     /// compares with.
     pub gap: Option<i64>,
@@ -82,6 +84,7 @@ pub fn rows<T: ReadTxn>(txn: &T, catalogue: &str) -> Result<Vec<Row>, RuleError>
                 sources,
                 catalogue: None,
                 commented: false,
+                messages: 0,
                 gap: None,
             },
         })
@@ -364,9 +367,11 @@ fn event_row<T: ReadTxn>(mut record: EventRecord, origins: &mut OriginNames<'_, 
         .take()
         .or_else(|| origins.name(record.origin.as_deref()?));
     let commented = model::comment(origins.txn, &record.uuid).is_some();
+    let messages = origins.messages(&record.uuid);
     Row {
         author,
         commented,
+        messages,
         gap: None,
         ..record_row(record)
     }
@@ -386,6 +391,7 @@ pub fn record_row(record: EventRecord) -> Row {
         sources: Vec::new(),
         catalogue: None,
         commented: false,
+        messages: 0,
         gap: None,
     }
 }
@@ -407,6 +413,8 @@ fn nanos(time: cocat_core::time::Timestamp) -> i64 {
 struct OriginNames<'t, T> {
     txn: &'t T,
     names: HashMap<String, Option<String>>,
+    /// Read once per table, on the first row that asks.
+    messages: Option<HashMap<String, usize>>,
 }
 
 impl<'t, T: ReadTxn> OriginNames<'t, T> {
@@ -414,7 +422,16 @@ impl<'t, T: ReadTxn> OriginNames<'t, T> {
         Self {
             txn,
             names: HashMap::new(),
+            messages: None,
         }
+    }
+
+    fn messages(&mut self, event: &str) -> usize {
+        let txn = self.txn;
+        let sizes = self
+            .messages
+            .get_or_insert_with(|| model::thread_sizes(txn));
+        sizes.get(event).copied().unwrap_or_default()
     }
 
     fn name(&mut self, id: &str) -> Option<String> {
@@ -514,6 +531,30 @@ mod tests {
     }
 
     #[test]
+    fn a_row_counts_its_events_messages() {
+        let doc = room();
+        for text in ["one", "two"] {
+            let message = model::NewMessage {
+                event: "e1".into(),
+                author: "a@x.org".into(),
+                at: 1,
+                text: text.into(),
+                mentions: Vec::new(),
+                reply_to: None,
+            };
+            model::post_message(&mut doc.transact_mut(), message).unwrap();
+        }
+        let txn = doc.transact();
+        let counted: Vec<(Option<String>, usize)> = rows(&txn, "c-static")
+            .unwrap()
+            .into_iter()
+            .map(|row| (row.uuid, row.messages))
+            .filter(|(_, messages)| *messages > 0)
+            .collect();
+        assert_eq!(counted, [(Some("e1".into()), 2)]);
+    }
+
+    #[test]
     fn a_row_says_whether_its_event_has_a_comment() {
         let doc = room();
         model::set_comment(&mut doc.transact_mut(), "e1", Some("check the field"));
@@ -580,6 +621,7 @@ mod tests {
                 sources: Vec::new(),
                 catalogue: None,
                 commented: false,
+                messages: 0,
                 gap: None,
             }
         );
@@ -705,6 +747,7 @@ mod tests {
             sources: Vec::new(),
             catalogue: None,
             commented: false,
+            messages: 0,
             gap: None,
         }
     }

@@ -441,7 +441,7 @@ a { color: var(--accent); text-underline-offset: 2px; }
   border-radius: 8px;
 }
 .events { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-.w-start { width: 180px; }
+.w-start { width: 220px; }
 .w-duration { width: 110px; }
 .w-catalogue { width: 220px; }
 .w-tags { width: 190px; }
@@ -2001,3 +2001,18 @@ a.home-project:hover { color: var(--accent); }
   content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px;
   border-radius: 50%; background: var(--accent); vertical-align: middle;
 }
+
+.thread .messages { display: grid; gap: 10px; margin-bottom: 8px; }
+.thread .message-head { display: flex; gap: 8px; align-items: baseline; font-size: 13px; white-space: nowrap; }
+.thread .message-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.thread .message-text { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.thread textarea { width: 100%; box-sizing: border-box; }
+.thread .mention-suggestions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0; }
+.thread .thread-actions { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.messages-mark {
+  display: inline-block; min-width: 16px; margin-left: 6px; padding: 0 5px; border-radius: 8px;
+  background: var(--accent); color: #fff; font-size: 11px; line-height: 16px;
+  text-align: center; vertical-align: middle; font-family: inherit;
+}
+.mention-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.thread .message-head .link-button { margin-left: auto; }

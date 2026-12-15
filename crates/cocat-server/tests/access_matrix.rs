@@ -460,6 +460,13 @@ const ROWS: &[Row] = &[
     .room_any()
     .tolerant(),
     row(
+        "GET",
+        "/api/rooms/{room}/people",
+        Guard::RoomViewer,
+        Style::Api,
+    )
+    .room_any(),
+    row(
         "POST",
         "/api/rooms/{room}/events/{event}/mentions/seen",
         Guard::RoomViewer,

@@ -487,6 +487,7 @@ mod tests {
             sources: Vec::new(),
             catalogue: None,
             commented: false,
+            messages: 0,
             gap: None,
         }
     }

@@ -27,7 +27,7 @@ const TAGS_WIDTH: f64 = 162.0;
 /// the same widths, and the author column takes whatever room is left past its 100 px.
 fn fixed(key: &SortKey) -> (&'static str, &'static str, f64) {
     match key {
-        SortKey::Start => ("Start", "w-start", 180.0),
+        SortKey::Start => ("Start", "w-start", 220.0),
         SortKey::Duration => ("Duration", "w-duration", 110.0),
         SortKey::Catalogue => ("Catalogue", "w-catalogue", 220.0),
         SortKey::Gap => ("Gap", "w-duration", 110.0),
@@ -282,6 +282,7 @@ fn cell(row: &Row, key: &SortKey, hits: &Hits) -> AnyView {
             <td class="mono">
                 {marked(hits, START, &time_text(row.start))}
                 {row.commented.then(comment_mark)}
+                {(row.messages > 0).then(|| messages_mark(row.messages))}
             </td>
         }
         .into_any(),
@@ -387,11 +388,19 @@ pub const RELATED_TIP: &str = "Related to your search: same acronym";
 fn comment_mark() -> impl IntoView {
     view! {
         <svg class="comment-mark" width="13" height="13" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" role="img" aria-label="Has a comment">
-            <title>"Has a comment"</title>
+            stroke="currentColor" stroke-width="2" role="img" aria-label="Has a note">
+            <title>"Has a note"</title>
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path>
         </svg>
     }
+}
+
+fn messages_mark(count: usize) -> impl IntoView {
+    let label = match count {
+        1 => "1 message".to_owned(),
+        count => format!("{count} messages"),
+    };
+    view! { <span class="messages-mark" title=label.clone() aria-label=label>{count}</span> }
 }
 
 pub fn marked(hits: &Hits, field: &str, text: &str) -> AnyView {

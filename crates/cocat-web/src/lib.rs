@@ -18,6 +18,7 @@ pub mod home;
 pub mod layout;
 pub mod links;
 pub mod markdown;
+pub mod mention_input;
 pub mod notebook;
 pub mod period;
 pub mod presence;

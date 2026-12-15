@@ -56,6 +56,7 @@ fn HomeBody(home: Home, loaded: Loaded) -> impl IntoView {
             <section class="home-section" aria-labelledby="waiting">
                 <h2 id="waiting">"Waiting for you"</h2>
                 <ul class="plain-list">
+                    {home.mentions.into_iter().map(mention_row).collect_view()}
                     {home.invitations.into_iter().map(|invitation| view! { <InvitationRow invitation loaded/> }).collect_view()}
                     {home.reviews.into_iter().map(review_row).collect_view()}
                     {home.submissions.into_iter().map(submission_row).collect_view()}
@@ -158,6 +159,24 @@ fn InvitationRow(invitation: Invitation, loaded: Loaded) -> impl IntoView {
                 </span>
             </div>
             {move || failed.get().map(|error| view! { <p class="field-error" role="alert">{error}</p> })}
+        </li>
+    }
+}
+
+fn mention_row(mention: crate::home::Mention) -> impl IntoView {
+    let when =
+        crate::history::when_text(mention.at_ms, crate::views::history::offset(mention.at_ms));
+    view! {
+        <li>
+            <a class="home-card home-link" href=mention.href()>
+                <span class="home-line">
+                    <span class="home-what">
+                        <strong>{format!("{} mentioned you in {}", mention.author, mention.room_name)}</strong>
+                        <span class="quiet mention-text">{format!("“{}” · {when}", mention.text)}</span>
+                    </span>
+                    <span class="chip status-pending">"Mention"</span>
+                </span>
+            </a>
         </li>
     }
 }

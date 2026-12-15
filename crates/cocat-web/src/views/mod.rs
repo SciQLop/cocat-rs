@@ -36,6 +36,7 @@ pub mod sidebar;
 pub mod stats;
 pub mod submissions;
 pub mod table;
+pub mod thread;
 pub mod timeline;
 pub mod transfer;
 pub mod trash;
