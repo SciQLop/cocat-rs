@@ -127,6 +127,32 @@ pub fn ShareButton() -> impl IntoView {
     }
 }
 
+/// The Share button of the visitor's own project, which nobody else can join: it says so and
+/// offers a project to share instead.
+#[component]
+pub fn PersonalShare() -> impl IntoView {
+    use crate::views::project_dialogs::{Dialog, ProjectDialog};
+    let dialog = RwSignal::new(None::<Dialog>);
+    let menu = NodeRef::<leptos::html::Details>::new();
+    let create = move |_| {
+        if let Some(menu) = menu.get_untracked() {
+            menu.set_open(false);
+        }
+        dialog.set(Some(Dialog::Create));
+    };
+    view! {
+        <details class="menu-button personal-share" data-menu node_ref=menu>
+            <summary class="button">"Share"</summary>
+            <div class="menu share-explained">
+                <p>"This project is yours alone: nobody else can join it."</p>
+                <p class="quiet">"To work with others, make a project and share it. Copy catalogues into it from their menu."</p>
+                <button type="button" class="button primary" on:click=create>"New shared project…"</button>
+            </div>
+        </details>
+        {move || dialog.get().map(|which| view! { <ProjectDialog which dialog/> })}
+    }
+}
+
 fn take_share_hash() -> bool {
     let location = window().location();
     if !opens_share(&location.hash().unwrap_or_default()) {

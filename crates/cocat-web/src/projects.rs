@@ -168,10 +168,14 @@ pub fn title(name: &str) -> String {
 /// the visitor's own project. A project the list does not hold yet is taken as shareable;
 /// the server refuses what it must.
 pub fn shareable(room_id: &str, listed: &[Project]) -> bool {
-    !cocat_core::room_id::is_public_id(room_id)
-        && !listed
-            .iter()
-            .any(|project| project.id == room_id && project.personal)
+    !cocat_core::room_id::is_public_id(room_id) && !personal(room_id, listed)
+}
+
+/// Whether the project is the visitor's own, which nobody else can join.
+pub fn personal(room_id: &str, listed: &[Project]) -> bool {
+    listed
+        .iter()
+        .any(|project| project.id == room_id && project.personal)
 }
 
 /// A delete goes ahead once the visitor typed the project's name.
@@ -323,6 +327,12 @@ mod tests {
         assert!(shareable("lab", &listed));
         assert!(shareable("not-listed-yet", &listed));
         assert!(!shareable(&format!("{PUBLIC_PREFIX}waves"), &listed));
+        assert!(
+            personal("mine", &listed),
+            "its Share button says why it cannot"
+        );
+        assert!(!personal("lab", &listed));
+        assert!(!personal("not-listed-yet", &listed));
     }
 
     #[test]

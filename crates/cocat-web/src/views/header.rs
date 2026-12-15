@@ -4,12 +4,12 @@ use leptos::html::Details;
 
 use crate::help;
 use crate::presence::{Peer, initials};
-use crate::projects::shareable;
+use crate::projects::{personal, shareable};
 use crate::route::Route;
 use crate::state::Room;
 use crate::sync::Status;
 use crate::views::projects::{ProjectActions, ProjectMenu, ProjectNameField, Projects};
-use crate::views::share::ShareButton;
+use crate::views::share::{PersonalShare, ShareButton};
 
 #[component]
 pub fn Header(shown: Memo<Route>) -> impl IntoView {
@@ -21,6 +21,10 @@ pub fn Header(shown: Memo<Route>) -> impl IntoView {
     let shareable = {
         let room_id = config.room_id.clone();
         move || projects.list.with(|listed| shareable(&room_id, listed))
+    };
+    let personal = {
+        let room_id = config.room_id.clone();
+        move || projects.list.with(|listed| personal(&room_id, listed))
     };
     let page = window().location().pathname().unwrap_or_default();
     let in_history = move || matches!(shown.get(), Route::History { .. });
@@ -38,6 +42,9 @@ pub fn Header(shown: Memo<Route>) -> impl IntoView {
                 <Avatars/>
                 <Show when=shareable>
                     <ShareButton/>
+                </Show>
+                <Show when=personal>
+                    <PersonalShare/>
                 </Show>
                 <Show
                     when=move || !in_history()

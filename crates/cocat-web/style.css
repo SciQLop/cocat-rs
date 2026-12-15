@@ -1966,3 +1966,10 @@ a.home-project:hover { color: var(--accent); }
 .public-filters .public-period { flex: 0 1 13em; width: auto; min-width: 9em; }
 .period-note { margin: 6px 0 0; font-size: 13px; }
 .public-row .meta .then { color: var(--accent); font-weight: 600; }
+
+.personal-share .share-explained { right: 0; left: auto; width: 300px; padding: 14px; display: grid; gap: 8px; }
+.personal-share .share-explained p { margin: 0; white-space: normal; }
+.personal-share .share-explained button.primary {
+  justify-content: center; border: 1px solid var(--accent); background: var(--accent);
+  color: var(--accent-ink); font-weight: 600;
+}
