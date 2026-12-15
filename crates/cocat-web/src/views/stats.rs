@@ -4,14 +4,17 @@ use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 use web_sys::HtmlDetailsElement;
 
+use crate::filter_terms;
 use crate::format::{duration_text, grouped};
 use crate::period::Period;
+use crate::search::Side;
 use crate::stats::{
     self, CatalogueStats, Counted, LOG_TICKS, Spread, Values, log_position, number_text,
     percent_text,
 };
 use crate::views::catalogue::OnScreen;
 use crate::views::controls::Hint;
+use crate::views::search::Boxed;
 
 /// Where the open sections are remembered, for this visitor only.
 const OPEN_KEY: &str = "cocat.stats.open";
@@ -236,7 +239,7 @@ impl Section {
                 .with(|rows, _| statuses_view(stats::statuses(rows), rows.len()))
                 .into_any(),
             Section::Attributes => on_screen
-                .with(|rows, _| attributes_view(stats::attributes(rows)))
+                .with(|rows, _| attributes_view(stats::attributes(rows), on_screen.boxed))
                 .into_any(),
             Section::Tags => on_screen
                 .with(|rows, _| tags_view(stats::all_tags(rows), rows.len()))
@@ -362,38 +365,116 @@ fn statuses_view(statuses: stats::Statuses, total: usize) -> impl IntoView {
     }
 }
 
-fn attributes_view(attributes: Vec<stats::AttributeStats>) -> impl IntoView {
+fn attributes_view(attributes: Vec<stats::AttributeStats>, boxed: Boxed) -> impl IntoView {
     if attributes.is_empty() {
         return view! { <p class="stat-note">"No event has attributes."</p> }.into_any();
     }
     let rows = attributes
         .into_iter()
         .map(|attribute| {
-            let values = match attribute.values {
-                Values::Numbers { min, median, max } => format!(
-                    "{} to {}, median {}",
-                    number_text(min),
-                    number_text(max),
-                    number_text(median)
+            let key = attribute.key.clone();
+            let (summary, chart) = match attribute.values {
+                Values::Numbers {
+                    min,
+                    median,
+                    max,
+                    bins,
+                } => (
+                    format!(
+                        "{} to {}, median {}",
+                        number_text(min),
+                        number_text(max),
+                        number_text(median)
+                    ),
+                    number_chart(&key, min, max, bins, boxed).into_any(),
                 ),
-                Values::Text { distinct, top } => {
-                    let top: Vec<String> = top
-                        .iter()
-                        .map(|share| format!("{} ({})", share.name, share.count))
-                        .collect();
-                    format!("{distinct} value{}: {}", plural(distinct), top.join(", "))
-                }
+                Values::Text { distinct, top } => (
+                    format!("{distinct} value{}", plural(distinct)),
+                    value_bars(&key, top, attribute.present, boxed).into_any(),
+                ),
             };
             view! {
                 <dt class="mono">{attribute.key}</dt>
                 <dd>
                     <span class="stat-num">{format!("{} event{}", attribute.present, plural(attribute.present))}</span>
-                    " · " {values}
+                    " · " {summary}
+                    {chart}
                 </dd>
             }
         })
         .collect_view();
-    view! { <dl class="attributes stat-attributes">{rows}</dl> }.into_any()
+    view! {
+        <dl class="attributes stat-attributes">{rows}</dl>
+        <p class="stat-note">"Click a value or a bar to filter the events by it."</p>
+    }
+    .into_any()
+}
+
+/// Adds `term` to the filter: on the search side, the search would change instead, so the
+/// statistics only filter there.
+fn add_filter(boxed: Boxed, term: Option<String>) {
+    if let Some(term) = term
+        && boxed.side.get_untracked() == Side::Filter
+    {
+        boxed
+            .query
+            .update(|query| *query = filter_terms::with_term(query, &term));
+    }
+}
+
+/// The most frequent values of a text attribute, each a bar that filters by it.
+fn value_bars(key: &str, top: Vec<stats::Share>, present: usize, boxed: Boxed) -> impl IntoView {
+    let rows = top
+        .into_iter()
+        .map(|share| {
+            let percent = share.count as f64 / present.max(1) as f64 * 100.0;
+            let term = filter_terms::value_term(key, &share.name);
+            let label = format!("Only events whose {key} is {}", share.name);
+            view! {
+                <button type="button" class="stat-name link-button" title=label.clone() aria-label=label
+                    on:click=move |_| add_filter(boxed, term.clone())>{share.name.clone()}</button>
+                <span class="stat-track"><span style=format!("width: {percent:.1}%")></span></span>
+                <span class="stat-num">{share.count}</span>
+            }
+        })
+        .collect_view();
+    view! { <div class="stat-bars">{rows}</div> }
+}
+
+/// A numeric attribute's histogram, each bar a button that filters by its range.
+fn number_chart(key: &str, min: f64, max: f64, bins: Vec<u32>, boxed: Boxed) -> impl IntoView {
+    let fullest = bins.iter().copied().max().unwrap_or(0).max(1);
+    let count = bins.len();
+    let bars = bins
+        .into_iter()
+        .enumerate()
+        .map(|(at, events)| {
+            let (low, high) = stats::bin_range(min, max, count, at);
+            let term = filter_terms::range_term(key, low, high, at + 1 == count);
+            let height = f64::from(events) / f64::from(fullest) * 100.0;
+            let label = format!(
+                "{} to {}: {events} event{}",
+                number_text(low),
+                number_text(high),
+                plural(events as usize)
+            );
+            view! {
+                <button type="button" class="histogram-bar" title=label.clone() aria-label=label
+                    disabled=events == 0 on:click=move |_| add_filter(boxed, term.clone())>
+                    <span style=format!("height: {height:.1}%")></span>
+                </button>
+            }
+        })
+        .collect_view();
+    view! {
+        <div class="histogram stat-chart">
+            <div class="histogram-bars">{bars}</div>
+            <div class="histogram-axis">
+                <span class="start" style="left: 0%">{number_text(min)}</span>
+                <span class="end" style="left: 100%">{number_text(max)}</span>
+            </div>
+        </div>
+    }
 }
 
 fn tags_view(tags: stats::TagStats, total: usize) -> impl IntoView {

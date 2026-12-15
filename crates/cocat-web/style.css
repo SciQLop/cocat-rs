@@ -1975,3 +1975,17 @@ a.home-project:hover { color: var(--accent); }
   justify-content: center; border: 1px solid var(--accent); background: var(--accent);
   color: var(--accent-ink); font-weight: 600;
 }
+
+/* An attribute's histogram in the statistics: each bar filters by its range. */
+.stat-chart { margin-top: 6px; }
+.stat-chart .histogram-bars { height: 28px; }
+.stat-chart .histogram-bar {
+  all: unset; box-sizing: border-box; flex: 1; height: 100%; display: flex; align-items: flex-end;
+  cursor: pointer;
+}
+.stat-chart .histogram-bar span { flex: 1; border-radius: 2px 2px 0 0; background: var(--accent); }
+.stat-chart .histogram-bar:hover span, .stat-chart .histogram-bar:focus-visible span { filter: brightness(1.2); }
+.stat-chart .histogram-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.stat-chart .histogram-bar[disabled] { cursor: default; }
+.stat-attributes .stat-bars { margin-top: 6px; }
+.stat-attributes .stat-name.link-button { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

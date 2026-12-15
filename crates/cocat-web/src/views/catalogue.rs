@@ -58,6 +58,8 @@ impl Members {
 pub struct OnScreen {
     pub members: Members,
     pub visible: Memo<Vec<usize>>,
+    /// The page's search box: the statistics add a filter to it on a click.
+    pub boxed: Boxed,
 }
 
 impl OnScreen {
@@ -294,7 +296,11 @@ fn CatalogueView(
             visible
         })
     });
-    screen.set(Some(OnScreen { members, visible }));
+    screen.set(Some(OnScreen {
+        members,
+        visible,
+        boxed,
+    }));
     on_cleanup(move || screen.set(None));
     let order = Memo::new(move |_| {
         members.with(|members| {

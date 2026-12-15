@@ -31,6 +31,8 @@ pub const CONFIDENCE_BINS: usize = 10;
 pub const TOP_TAGS: usize = 5;
 const TOP_PAIRS: usize = 5;
 const TOP_VALUES: usize = 3;
+/// The slices of a numeric attribute's histogram.
+pub const NUMBER_BINS: usize = 10;
 
 /// The always-shown summary of the events on screen.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -123,8 +125,18 @@ pub struct AttributeStats {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Values {
-    Numbers { min: f64, median: f64, max: f64 },
-    Text { distinct: usize, top: Vec<Share> },
+    /// `bins`: how many values fall in each of [`NUMBER_BINS`] equal slices from `min` to
+    /// `max` (see [`bin_range`]); one bin when every value is the same.
+    Numbers {
+        min: f64,
+        median: f64,
+        max: f64,
+        bins: Vec<u32>,
+    },
+    Text {
+        distinct: usize,
+        top: Vec<Share>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -375,15 +387,40 @@ fn ranked(counts: impl IntoIterator<Item = (String, usize)>) -> Vec<Share> {
     shares
 }
 
+/// Bin `at` of `bins` from `min` to `max`: from its low edge, included, to its high edge,
+/// excluded but for the last bin, which ends at `max` included.
+pub fn bin_range(min: f64, max: f64, bins: usize, at: usize) -> (f64, f64) {
+    let edge = |index: usize| min + (max - min) * index as f64 / bins as f64;
+    let high = if at + 1 >= bins { max } else { edge(at + 1) };
+    (edge(at), high)
+}
+
+fn number_bins(numbers: &[f64], min: f64, max: f64) -> Vec<u32> {
+    if max <= min {
+        return vec![u32::try_from(numbers.len()).unwrap_or(u32::MAX)];
+    }
+    let mut bins = vec![0u32; NUMBER_BINS];
+    // The same edges as `bin_range`, so a value on an edge counts where its range term finds it.
+    let lows: Vec<f64> = (1..NUMBER_BINS)
+        .map(|at| bin_range(min, max, NUMBER_BINS, at).0)
+        .collect();
+    for number in numbers {
+        bins[lows.iter().filter(|low| **low <= *number).count()] += 1;
+    }
+    bins
+}
+
 fn summarise(values: &[&Value]) -> Values {
     let numbers: Option<Vec<f64>> = values.iter().map(|value| value.as_f64()).collect();
     match numbers {
         Some(mut numbers) if !numbers.is_empty() => {
             numbers.sort_by(f64::total_cmp);
+            let (min, max) = (numbers[0], numbers[numbers.len() - 1]);
             Values::Numbers {
-                min: numbers[0],
+                min,
                 median: middle(&numbers, |low, high| (low + high) / 2.0).unwrap_or_default(),
-                max: numbers[numbers.len() - 1],
+                max,
+                bins: number_bins(&numbers, min, max),
             }
         }
         _ => {
@@ -767,10 +804,26 @@ mod tests {
                 values: Values::Numbers {
                     min: 1.5,
                     median: 3.0,
-                    max: 10.0
+                    max: 10.0,
+                    bins: vec![2, 0, 1, 0, 0, 0, 0, 0, 0, 1],
                 },
             }]
         );
+    }
+
+    #[test]
+    fn numbers_fall_into_bins_from_min_to_max_the_last_holding_max() {
+        let rows: Vec<Row> = (0..=9).map(|n| with(json!({"n": n}))).collect();
+        let Values::Numbers { bins, .. } = &attributes(&refs(&rows))[0].values else {
+            panic!("numbers")
+        };
+        assert_eq!(bins, &vec![1; NUMBER_BINS]);
+        let alike: Vec<Row> = (0..3).map(|_| with(json!({"n": 7}))).collect();
+        let Values::Numbers { bins, .. } = &attributes(&refs(&alike))[0].values else {
+            panic!("numbers")
+        };
+        assert_eq!(bins, &vec![3], "one value: one bin");
+        assert_eq!(bin_range(0.0, 9.0, 10, 9), (8.1, 9.0));
     }
 
     #[test]

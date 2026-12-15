@@ -8,6 +8,7 @@ pub mod catalogues;
 pub mod compare;
 pub mod detail;
 pub mod edit;
+pub mod filter_terms;
 pub mod format;
 pub mod help;
 pub mod highlight;
