@@ -441,6 +441,10 @@ pub fn import(xml: &str) -> Result<Imported, VotableError> {
     })
 }
 
+/// How many of a table's attribute columns its new catalogue shows: a few fit beside the
+/// fixed ones, and the page's Columns menu offers the rest.
+const SHOWN_COLUMNS: usize = 6;
+
 /// Writes each table as a new catalogue holding its events, in the caller's transaction. An
 /// event whose uuid the project holds is replaced.
 pub fn write(
@@ -458,6 +462,7 @@ pub fn write(
             uuid: uuid::Uuid::new_v4().to_string(),
             name: catalogue_name(imported, name, index),
             author: Some(author.to_owned()),
+            columns: table.columns.iter().take(SHOWN_COLUMNS).cloned().collect(),
             ..NewCatalogue::default()
         };
         model::create_catalogue(txn, &catalogue)?;
@@ -1457,6 +1462,33 @@ mod tests {
         assert_eq!(stored.shape_axis, Some(pitch_angle()));
         let event = crate::model::event(&txn, &with.uuid).expect("an event");
         assert_eq!(event.shape, with.shape);
+    }
+
+    #[test]
+    fn a_written_table_shows_its_first_attribute_columns() {
+        let doc = yrs::Doc::new();
+        let mut txn = yrs::Transact::transact_mut(&doc);
+        let wide = |count: usize| super::Imported {
+            author: None,
+            name: None,
+            tables: vec![super::ImportedTable {
+                name: "t".into(),
+                shape_axis: None,
+                columns: (0..count).map(|index| format!("c{index}")).collect(),
+                events: Vec::new(),
+            }],
+        };
+
+        let few = write(&mut txn, &wide(2), None).expect("a write");
+        let many = write(&mut txn, &wide(9), None).expect("a write");
+
+        let columns = |written: &super::Written| {
+            crate::model::catalogue(&txn, &written.catalogues[0])
+                .expect("a catalogue")
+                .columns
+        };
+        assert_eq!(columns(&few), ["c0", "c1"]);
+        assert_eq!(columns(&many), ["c0", "c1", "c2", "c3", "c4", "c5"]);
     }
 
     #[test]
