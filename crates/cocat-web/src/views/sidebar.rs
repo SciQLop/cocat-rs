@@ -206,7 +206,7 @@ fn Entry(item: CatalogueItem, shown: Memo<Route>, page: String) -> impl IntoView
                     <Show when=move || item.smart>
                         <SmartIcon/>
                     </Show>
-                    <span class="label">{item.name.clone()}</span>
+                    <span class="label" title=item.name.clone()>{item.name.clone()}</span>
                 </span>
                 <span class="count" title=count_title>{count}</span>
             </a>

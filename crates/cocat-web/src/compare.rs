@@ -21,15 +21,16 @@ pub fn rule(a: &str, b: &str, kept: Kept, minutes: f64) -> Value {
     }
 }
 
-/// The name of the smart catalogue the comparison makes.
+/// The name of the smart catalogue the comparison makes: what differs first, as a list cuts
+/// long names short.
 pub fn name(a: &str, b: &str, kept: Kept, minutes: f64) -> String {
     match kept {
-        Kept::Near if minutes == 0.0 => format!("{a} touching {b}"),
+        Kept::Near if minutes == 0.0 => format!("Touching {b}: {a}"),
         Kept::Near => format!(
-            "{a} within {} of {b}",
+            "Within {} of {b}: {a}",
             crate::format::duration_text((minutes * 60e9) as i64)
         ),
-        Kept::Gaps => format!("{a}, gaps to {b}"),
+        Kept::Gaps => format!("Gaps to {b}: {a}"),
     }
 }
 
@@ -70,15 +71,15 @@ mod tests {
     fn the_name_says_what_was_compared() {
         assert_eq!(
             name("FTEs", "Shocks", Kept::Near, 10.0),
-            "FTEs within 10 min of Shocks"
+            "Within 10 min of Shocks: FTEs"
         );
         assert_eq!(
             name("FTEs", "Shocks", Kept::Near, 0.0),
-            "FTEs touching Shocks"
+            "Touching Shocks: FTEs"
         );
         assert_eq!(
             name("FTEs", "Shocks", Kept::Gaps, 10.0),
-            "FTEs, gaps to Shocks"
+            "Gaps to Shocks: FTEs"
         );
     }
 
