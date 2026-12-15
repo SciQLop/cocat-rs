@@ -187,6 +187,7 @@ struct People {
     responses(
         (status = 200, description = "Everyone a message can mention: members, directly or through a group", body = People),
         (status = 401, description = "No valid session", body = Detail),
+        (status = 403, description = "A public project, where nobody posts", body = Detail),
         (status = 404, description = "Not a member", body = Detail),
     )
 )]
@@ -195,7 +196,7 @@ async fn people(
     CurrentUser(user): CurrentUser,
     ApiPath(room_id): ApiPath<String>,
 ) -> Result<Json<People>, ApiError> {
-    membership(&state, &room_id, user.id).await?;
+    member_of_private(&state, &room_id, user.id).await?;
     let people = db::room_people(&state.pool, &room_id).await?;
     Ok(Json(People {
         emails: people.into_iter().map(|(_, email)| email).collect(),

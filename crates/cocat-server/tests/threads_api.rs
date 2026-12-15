@@ -337,3 +337,23 @@ async fn the_people_to_mention_include_those_in_through_a_group() {
         json!(["alice@x.org", "bob@x.org", "carol@x.org", "dan@x.org"])
     );
 }
+
+#[tokio::test]
+async fn nobody_lists_the_people_of_a_public_project() {
+    let fixture = Fixture::start().await;
+    sqlx::query("INSERT INTO room (id, name, public) VALUES ('public.lab', 'Lab', 1)")
+        .execute(&fixture.state.pool)
+        .await
+        .unwrap();
+
+    let (status, _) = fixture
+        .call(
+            Method::GET,
+            "/api/rooms/public.lab/people",
+            fixture.dan,
+            None,
+        )
+        .await;
+
+    assert_eq!(status, StatusCode::FORBIDDEN);
+}
