@@ -279,3 +279,25 @@ async fn the_author_or_an_owner_deletes_a_message() {
     assert_eq!(by_alice, StatusCode::NO_CONTENT);
     assert!(fixture.thread().await.iter().all(|message| message.deleted));
 }
+
+#[tokio::test]
+async fn deleting_a_message_takes_its_mentions_off_home() {
+    let fixture = Fixture::start().await;
+    let (_, posted) = fixture
+        .post(fixture.carol, EVENT, "@bob@x.org oops, not for you")
+        .await;
+    let path = format!(
+        "/api/rooms/{ROOM}/messages/{}",
+        posted["id"].as_str().unwrap()
+    );
+
+    let (status, _) = fixture
+        .call(Method::DELETE, &path, fixture.carol, None)
+        .await;
+
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert!(
+        fixture.mentions(fixture.bob).await.is_empty(),
+        "its text stays nowhere"
+    );
+}

@@ -118,10 +118,11 @@ async fn delete_message(
 ) -> Result<StatusCode, ApiError> {
     let role = member_of_private(&state, &room_id, user.id).await?;
     let (email, owner) = (user.email.clone(), role == Role::Owner);
+    let deleted = message.clone();
     let (allowed, update) = write(&state, &room_id, move |txn| {
-        let allowed = owner || model::message(txn, &message)?.author == email;
+        let allowed = owner || model::message(txn, &deleted)?.author == email;
         if allowed {
-            model::delete_message(txn, &message);
+            model::delete_message(txn, &deleted);
         }
         Some(allowed)
     })
@@ -144,6 +145,7 @@ async fn delete_message(
             update,
         )
         .await?;
+    db::forget_mentions(&state.pool, &room_id, &message).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

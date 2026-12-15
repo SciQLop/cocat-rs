@@ -1438,6 +1438,20 @@ pub async fn unseen_mentions(pool: &SqlitePool, user: Uuid) -> Result<Vec<Mentio
     Ok(open)
 }
 
+/// Forgets the mentions a deleted message made, with the copy of its text they keep.
+pub async fn forget_mentions(
+    pool: &SqlitePool,
+    room_id: &str,
+    message: &str,
+) -> Result<(), DbError> {
+    sqlx::query("DELETE FROM mention WHERE room_id = ? AND message = ?")
+        .bind(room_id)
+        .bind(message)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 /// Marks seen the mentions of `user` under `event` of `room_id`.
 pub async fn see_mentions(
     pool: &SqlitePool,
