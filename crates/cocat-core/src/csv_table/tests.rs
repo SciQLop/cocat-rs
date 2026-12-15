@@ -45,9 +45,30 @@ fn a_tab_separated_file_reads_too() {
 }
 
 #[test]
-fn a_file_without_start_or_stop_says_which_is_missing() {
-    let error = parse("begin,duration\n2020-01-01,3\n", "f.csv").unwrap_err();
-    assert!(matches!(error, CsvError::Missing("stop")));
+fn a_file_without_start_says_it_is_missing() {
+    let error = parse("label,duration\nx,3\n", "f.csv").unwrap_err();
+    assert!(matches!(error, CsvError::Missing("start")));
+}
+
+#[test]
+fn an_empty_stop_makes_an_instant_event() {
+    let import = parse(
+        "start,stop,x\n2002-11-10T09:52:00Z,,1\n2002-11-10T10:00:00Z,2002-11-10T10:05:00Z,2\n",
+        "f.csv",
+    )
+    .unwrap();
+    assert_eq!(import.events[0].stop, import.events[0].start);
+    assert_eq!(
+        import.events[1].stop.to_string(),
+        "2002-11-10T10:05:00.000000Z"
+    );
+}
+
+#[test]
+fn a_file_without_stop_holds_instant_events() {
+    let import = parse("start,x\n2002-11-10T09:52:00Z,1\n", "f.csv").unwrap();
+    assert_eq!(import.events[0].stop, import.events[0].start);
+    assert_eq!(import.columns, ["x"]);
 }
 
 #[test]

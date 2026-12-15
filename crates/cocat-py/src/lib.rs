@@ -2466,8 +2466,9 @@ impl Project {
     }
 
     /// Imports a CSV file as a new catalogue and returns it, named `name`, else after the file.
-    /// It needs a start and a stop column; tags, status, confidence, author, comment and uuid
-    /// are read as the event's fields, other columns as attributes. An event whose uuid the
+    /// It needs a start column, and a stop column unless its events are instants; tags,
+    /// status, confidence, author, comment and uuid are read as the event's fields, other
+    /// columns as attributes. An event whose uuid the
     /// project holds is updated. What could not come across is said as warnings.
     #[pyo3(signature = (path, name=None))]
     fn import_csv(

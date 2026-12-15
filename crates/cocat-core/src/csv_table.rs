@@ -1,6 +1,7 @@
 //! Events as a CSV table, one row per event. The export is what a spreadsheet opens. The
-//! import reads that file back, or any table with a start and a stop column: the columns it
-//! knows become the event's fields, the others its attributes.
+//! import reads that file back, or any table with a start column (and a stop column unless
+//! the events are instants): the columns it knows become the event's fields, the others its
+//! attributes.
 
 use std::path::Path;
 
@@ -56,7 +57,9 @@ const UNNAMED: &str = "Imported catalogue";
 
 #[derive(Debug, Error)]
 pub enum CsvError {
-    #[error("The file has no {0} column. A CSV file needs one start and one stop column.")]
+    #[error(
+        "The file has no {0} column. A CSV file needs a start column; its stop column may be left out for instant events."
+    )]
     Missing(&'static str),
     #[error("Row {row}: the {column} “{value}” is not a time, such as 2020-01-31T10:00:00Z.")]
     Time {
@@ -93,10 +96,8 @@ pub fn parse(text: &str, file_name: &str) -> Result<CsvImport, CsvError> {
         .from_reader(text.as_bytes());
     let headers = reader.headers()?.clone();
     let fields: Vec<Field> = headers.iter().map(field).collect();
-    for (wanted, name) in [(Field::Start, "start"), (Field::Stop, "stop")] {
-        if !fields.contains(&wanted) {
-            return Err(CsvError::Missing(name));
-        }
+    if !fields.contains(&Field::Start) {
+        return Err(CsvError::Missing("start"));
     }
     let mut import = CsvImport {
         name: name_of(file_name),
@@ -146,11 +147,13 @@ fn read_row(
         "" => uuid::Uuid::new_v4().to_string(),
         given => given.to_owned(),
     };
-    let mut event = EventRecord::new(
-        uuid,
-        time(Field::Start, "start")?,
-        time(Field::Stop, "stop")?,
-    );
+    let start = time(Field::Start, "start")?;
+    // A published list of crossings or onsets gives one time: the event is an instant.
+    let stop = match cell(Field::Stop) {
+        "" => start,
+        _ => time(Field::Stop, "stop")?,
+    };
+    let mut event = EventRecord::new(uuid, start, stop);
     for (header, field, value) in cells.iter().filter(|(_, _, value)| !value.is_empty()) {
         match field {
             Field::Tags => event.tags = tags(value),
