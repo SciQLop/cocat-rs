@@ -111,6 +111,11 @@ const LLAMAICE_CREDIT: &str = "Kay, C., Davies, E. E., Dumbović, M., Martinić,
 const LLAMAICE_FOLDER: &str = "Literature/Heliosphere/LLAMAICE near-Earth CMEs (Kay)";
 const LLAMAICE_SOURCES: &str = "https://osprei.space/llamadata/otherCats_1.0.dat";
 
+const GARNIER_FOLDER: &str = "Literature/Mars/Martian bow shock crossings (Garnier)";
+const GARNIER: &str = "Garnier (2022), Martian shock crossings dataset, Zenodo, https://doi.org/10.5281/zenodo.6240624, licence CC-BY-4.0; see Garnier, Jacquey, Gendre, Génot, Mazelle, Fang, Gruesbeck, Sánchez-Cano and Halekas (2022), The Influence of Crustal Magnetic Fields on the Martian Bow Shock Location: A Statistical Analysis of MAVEN and Mars Express Observations, JGR Space Physics 127, e2021JA030146, https://doi.org/10.1029/2021JA030146.";
+const SLAMS_FOLDER: &str = "Literature/Earth/Cluster foreshock SLAMS (Bergman)";
+const SLAMS: &str = "Bergman, Karlsson, Wong Chan and Trollvik (2026), Database of Short Large-Amplitude Magnetic Structures (SLAMS) detected by spacecraft 1 of the Cluster mission in the foreshock of Earth, Zenodo, https://doi.org/10.5281/zenodo.21915347, licence CC-BY-4.0; see Bergman, Karlsson, Wong Chan and Trollvik (2025), Statistical Properties of Short Large-Amplitude Magnetic Structures (SLAMS) in the Foreshock of Earth From Cluster Measurements, JGR Space Physics 130, e2024JA033568, https://doi.org/10.1029/2024JA033568.";
+
 /// The description of a region list from our own run of the Olshevsky et al. (2021) classifier:
 /// it must say first that this is our version, with how the run differs from the paper.
 const TOY_EDENS_FOLDER: &str = "Literature/Earth/MMS dayside regions by clustering (Toy-Edens)";
@@ -227,7 +232,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 255] = [
+static LISTS: [List; 264] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3245,6 +3250,107 @@ static LISTS: [List; 255] = [
         credit: "Oliveira (2025), Interplanetary shock data base, Zenodo, https://doi.org/10.5281/zenodo.15121223, licence CC-BY-4.0; see Oliveira (2023), Interplanetary shock data base, Front. Astron. Space Sci. 10, https://doi.org/10.3389/fspas.2023.1240323.",
         url: "https://doi.org/10.5281/zenodo.15121223",
         files: Files::Kept(include_str!("data/oliveira_2025_ip_shocks.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "themis-magnetopause-staples",
+        folder: "Literature/Earth",
+        name: "THEMIS magnetopause crossings, 2007-2016 (Staples et al. 2020)",
+        about: "The 29,141 magnetopause crossings of the five THEMIS probes that Staples, Smith, Forsyth and Rae classified from 2007 to 2016, used to test whether statistical magnetopause models follow sudden magnetospheric compressions; the method is in section 3.1 of Staples et al. (2020). Each event is a crossing, to the second, with the probe (THA 9,490, THB 840, THC 1,372, THD 8,754, THE 8,685) and its GSE and GSM position (RE). This is version 2, from which the repeated records of version 1 were removed. Converted once from the Zenodo file THEMIS_MPcrossings_2007-2016_V2.txt.",
+        credit: "Staples, Smith, Forsyth and Rae (2024), THEMIS Magnetopause Crossing Database V2, Zenodo, https://doi.org/10.5281/zenodo.10655312, licence CC-BY-4.0; see Staples, Rae, Forsyth, Smith, Murphy, Raymer, Plaschke, Case, Rodger, Wild, Milan and Imber (2020), Do Statistical Models Capture the Dynamics of the Magnetopause During Sudden Magnetospheric Compressions?, JGR Space Physics 125, e2019JA027289, https://doi.org/10.1029/2019JA027289.",
+        url: "https://doi.org/10.5281/zenodo.10655312",
+        files: Files::Kept(include_str!("data/staples_2020_themis_magnetopause.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mars-bow-shock-garnier-maven",
+        folder: GARNIER_FOLDER,
+        name: "Martian bow shock crossings by MAVEN, 2014-2017 (Garnier et al. 2022)",
+        about: "The 3,837 bow shock crossings by MAVEN, 12 November 2014 to 3 April 2017, published by Fang et al. (2017) and Gruesbeck et al. (2018), that Garnier et al. used to rank the drivers of the Martian bow shock's location. Each event is a crossing, to the second. `terminator_altitude_km` is the crossing extrapolated to the terminator (RTD), the distance the authors model against crustal fields, solar wind and EUV; the record gives no unit, and its values read as km. Converted once from the Zenodo file Data_MAVEN.txt.",
+        credit: GARNIER,
+        url: "https://doi.org/10.5281/zenodo.6240624",
+        files: Files::Kept(include_str!("data/garnier_2022_mars_bow_shock_maven.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mars-bow-shock-garnier-mex",
+        folder: GARNIER_FOLDER,
+        name: "Martian bow shock crossings by Mars Express, 2004-2015 (Garnier et al. 2022)",
+        about: "The 11,820 bow shock crossings by Mars Express, 17 April 2004 to 23 May 2015, published by Hall et al. (2016) and Sánchez-Cano et al. (2019), that Garnier et al. used to rank the drivers of the Martian bow shock's location. Each event is a crossing, to the second. `terminator_altitude_km` is the crossing extrapolated to the terminator (RTD), the distance the authors model against crustal fields, solar wind and EUV; the record gives no unit, and its values (88 to 7,913) read as km. Converted once from the Zenodo file Data_MEX.txt.",
+        credit: GARNIER,
+        url: "https://doi.org/10.5281/zenodo.6240624",
+        files: Files::Kept(include_str!("data/garnier_2022_mars_bow_shock_mex.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mars-bow-shock-garnier-mgs",
+        folder: GARNIER_FOLDER,
+        name: "Martian bow shock crossings by Mars Global Surveyor, 1997-1998 (Garnier et al. 2022)",
+        about: "The 544 bow shock crossings by Mars Global Surveyor, 15 September 1997 to 13 September 1998, in the data set of Garnier et al., who used MAVEN and Mars Express crossings to rank the drivers of the Martian bow shock's location. The record does not say who found these crossings. `terminator_altitude_km` is the crossing extrapolated to the terminator (RTD), the distance the authors model against crustal fields, solar wind and EUV; the record gives no unit, and its values read as km. Converted once from the Zenodo file Data_MGS.txt.",
+        credit: GARNIER,
+        url: "https://doi.org/10.5281/zenodo.6240624",
+        files: Files::Kept(include_str!("data/garnier_2022_mars_bow_shock_mgs.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "omega-bands-partamies",
+        folder: "Literature/Earth",
+        name: "Auroral omega bands over Fennoscandian Lapland, 1997-2007 (Partamies et al. 2017)",
+        about: "The omega-like auroral structures that Partamies, Weygand and Juusola found in the MIRACLE all-sky cameras, 1997 to 2007: 438 rows, of which one repeats another and is kept once, so 437 events. Each event runs from the omega's start to its end, to the minute, and `peak_time` is when its form was clearest; an event whose end is before its start runs over midnight. Several omegas that end together are on separate rows, one per peak. Five peaks fall outside their event, as in the file. `quality` is the file's flag, 0 to 5; the paper's main analysis uses those above 0. `omegas` is the number of omegas with that peak, and `station` the camera: ABK, KEV, KIL, MUO or SOD. Converted once from the Zenodo file Omega_bands_list_1996-2007.txt.",
+        credit: "Partamies, Weygand and Juusola (2021), List of events for the paper \"Statistical study of auroral omega bands\", Zenodo, https://doi.org/10.5281/zenodo.4541669, licence CC-BY-4.0; see Partamies, Weygand and Juusola (2017), Statistical study of auroral omega bands, Ann. Geophys. 35, 1069-1083, https://doi.org/10.5194/angeo-35-1069-2017.",
+        url: "https://doi.org/10.5281/zenodo.4541669",
+        files: Files::Kept(include_str!("data/partamies_2017_omega_bands.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cluster-slams-bergman",
+        folder: SLAMS_FOLDER,
+        name: "Short large-amplitude magnetic structures (SLAMS) in Earth's foreshock, Cluster 1, 2002-2012 (Bergman et al. 2025)",
+        about: "The 1,736 SLAMS that Bergman, Karlsson, Wong Chan and Trollvik found in Cluster 1 data in the foreshock, 5 January 2002 to 19 May 2012, more than a minute from a bow shock crossing. Each event runs from the SLAMS's start to its end, the full width at half maximum of the magnetic field, to the hundredth of a second; `peak_time` is the field maximum. Attributes: the amplitude, the maximum minus the background (nT), the background, the median field over a 2 min sliding window at the maximum (nT), the width (s), and the GSE position (RE). SLAMS are structures at least twice the background field, found by an automated search and then checked by hand to remove bow shock oscillations and other false detections. Converted once from the Zenodo file SLAMS_database_Cluster_sc1_2002-2012.txt.",
+        credit: SLAMS,
+        url: "https://doi.org/10.5281/zenodo.21915347",
+        files: Files::Kept(include_str!("data/bergman_2025_cluster_slams.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cluster-slams-near-bow-shock-bergman",
+        folder: SLAMS_FOLDER,
+        name: "SLAMS within a minute of the bow shock, Cluster 1, 2002-2012 (Bergman et al. 2025)",
+        about: "The 752 SLAMS that Bergman, Karlsson, Wong Chan and Trollvik found less than a minute from a bow shock crossing, 12 January 2002 to 7 June 2012, kept apart from their main list. Each event runs from the SLAMS's start to its end, the full width at half maximum of the magnetic field, to the hundredth of a second; `peak_time` is the field maximum. Attributes: the amplitude, the maximum minus the background (nT), the background, the median field over a 2 min sliding window at the maximum (nT), the width (s), and the GSE position (RE). SLAMS are structures at least twice the background field, found by an automated search and then checked by hand to remove bow shock oscillations and other false detections. Converted once from the Zenodo file SLAMS_database_Cluster_sc1_2002-2012_1min_from_BS.txt.",
+        credit: SLAMS,
+        url: "https://doi.org/10.5281/zenodo.21915347",
+        files: Files::Kept(include_str!(
+            "data/bergman_2025_cluster_slams_near_bow_shock.csv"
+        )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-edrs-lenouvel",
+        folder: "Literature/Earth",
+        name: "Electron diffusion regions seen by MMS, 2015-2017 (Lenouvel et al.)",
+        about: "72 electron diffusion regions (EDRs) of magnetic reconnection seen by MMS in its phases 1a and 1b, 8 September 2015 to 27 January 2017. Lenouvel, Génot and Garnier found 36 with two machine learning algorithms (19 published in Lenouvel et al. 2021, 17 unpublished) and added those reported elsewhere (20 from Webster et al. 2018, and others). Each event is the EDR's time, to the millisecond; `spacecraft` is the MMS probe that saw it (others may see it at slightly different times) and `reference` the paper that reports it. Converted once from the Zenodo file EDR_list_MMS.txt.",
+        credit: "Lenouvel, Génot and Garnier (2023), List of Electron Diffusion Regions (EDR) observed by NASA/MMS, Zenodo, https://doi.org/10.5281/zenodo.8319481, licence CC-BY-4.0; see Lenouvel, Génot, Garnier, Toledo-Redondo, Lavraud, Aunai, Nguyen, Gershman, Ergun, Lindqvist, Giles and Burch (2021), Identification of Electron Diffusion Regions with a Machine Learning Approach on MMS Data at the Earth's Magnetopause, Earth and Space Science 8, e2020EA001530, https://doi.org/10.1029/2020EA001530.",
+        url: "https://doi.org/10.5281/zenodo.8319481",
+        files: Files::Kept(include_str!("data/lenouvel_2023_mms_edrs.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "maven-unstable-icb-halekas",
+        folder: "Literature/Mars",
+        name: "Unstable ion composition boundary layer crossings at Mars, MAVEN, 2014-2018 (Halekas et al. 2019)",
+        about: "The 978 crossings of an unstable ion composition boundary layer that Halekas found in MAVEN data, 27 November 2014 to 27 January 2018. Each event is a crossing, to the second. `class` is snowplow (312), where parcels of low-energy escaping heavy ions are interspersed with more energetic magnetosheath plasma; plume (187), where the escaping heavy ions are more energetic and beam-like; or unclassified (479). Converted once from the Zenodo file unstable_icb_events.txt.",
+        credit: "Halekas (2019), Unstable Ion Composition Boundary Layer Crossings, Zenodo, https://doi.org/10.5281/zenodo.3381406, licence CC-BY-4.0; see Halekas, Ruhunusiri, McFadden, Espley and DiBraccio (2019), Ion Composition Boundary Layer Instabilities at Mars, GRL 46, 10303-10312, https://doi.org/10.1029/2019GL084779.",
+        url: "https://doi.org/10.5281/zenodo.3381406",
+        files: Files::Kept(include_str!("data/halekas_2019_maven_unstable_icb.csv")),
         read: kept_table,
         part: "",
     },
@@ -8808,6 +8914,36 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let first = starting_at(&shocks, "1995-01-01T19:35:00Z");
         assert_eq!(first.attributes["min_smr_nt"], json!(10.3), "no stray x");
         assert_eq!(first.attributes["monitor"], json!("Wind"));
+    }
+
+    #[test]
+    fn the_kept_tables_of_the_december_16_hunt_read_whole() {
+        let counts = [
+            ("themis-magnetopause-staples", 29_141),
+            ("mars-bow-shock-garnier-maven", 3_837),
+            ("mars-bow-shock-garnier-mex", 11_820),
+            ("mars-bow-shock-garnier-mgs", 544),
+            ("omega-bands-partamies", 437),
+            ("cluster-slams-bergman", 1_736),
+            ("cluster-slams-near-bow-shock-bergman", 752),
+            ("mms-edrs-lenouvel", 72),
+            ("maven-unstable-icb-halekas", 978),
+        ];
+        for (key, count) in counts {
+            assert_eq!(kept_events(key).len(), count, "{key}");
+        }
+        let omegas = kept_events("omega-bands-partamies");
+        let over_midnight = starting_at(&omegas, "1999-03-13T23:58:00Z");
+        assert_eq!(over_midnight.stop, at("1999-03-14T00:07:00Z"));
+        let typo = starting_at(&omegas, "1999-01-27T01:45:00Z");
+        assert_eq!(
+            typo.attributes["peak_time"],
+            json!("1999-01-27T00:49:00Z"),
+            "a peak before its start stays on its day when the event does not cross midnight"
+        );
+        let slams = kept_events("cluster-slams-bergman");
+        let first = starting_at(&slams, "2002-01-05T02:38:17.47Z");
+        assert_eq!(first.stop, at("2002-01-05T02:38:20.37Z"));
     }
 
     #[test]
