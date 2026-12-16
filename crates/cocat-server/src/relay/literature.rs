@@ -232,7 +232,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 264] = [
+static LISTS: [List; 268] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3351,6 +3351,50 @@ static LISTS: [List; 264] = [
         credit: "Halekas (2019), Unstable Ion Composition Boundary Layer Crossings, Zenodo, https://doi.org/10.5281/zenodo.3381406, licence CC-BY-4.0; see Halekas, Ruhunusiri, McFadden, Espley and DiBraccio (2019), Ion Composition Boundary Layer Instabilities at Mars, GRL 46, 10303-10312, https://doi.org/10.1029/2019GL084779.",
         url: "https://doi.org/10.5281/zenodo.3381406",
         files: Files::Kept(include_str!("data/halekas_2019_maven_unstable_icb.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "juno-waves-emissions-boudouma",
+        folder: "Literature/Jupiter",
+        name: "Jupiter radio emissions identified in Juno/Waves data, 2016-2023 (Boudouma et al., version 2.1)",
+        about: "The 10,485 radio features that Boudouma, Prangé, Louis, Zarka and Cecconi outlined in Juno/Waves dynamic spectra, 9 April 2016 to 24 January 2023. The catalogue draws each feature as a polygon in time and frequency; each event runs from the polygon's earliest to its latest time, to the second, and `min_frequency_khz` and `max_frequency_khz` are its frequency range. `type` is the catalogue's code and `type_meaning` its definition: nKOM (2,999), quasi-periodic bursts QP (2,418), narrowband low-frequency emissions nLF and its types a and b, decametric emissions induced by Io, Europa and Ganymede by source A to D (IoD 507, IoC 404...), radio source regions SRC (84), and a question mark when the identification is unsure. 59 features mark anomalies and 47 perijove calibrations, as in the catalogue. 142 features carry a code the catalogue does not define (A 44, bKOM 20, bKOM? 68, and single typos such as qp or nLK): their `type_meaning` is empty. `feature_id` is the polygon's year file and number. Converted once from the yearly MASER TFCat files.",
+        credit: "Boudouma, Prangé, Louis, Zarka and Cecconi (2025), Catalogue of Jupiter radio emissions identified in the Juno/Waves observations (Version 2.1), PADC/MASER, https://doi.org/10.25935/xgw2-an52, licence CC-BY-4.0; see Louis, Zarka, Dabidin, Lampson, Magalhães, Boudouma, Marques and Cecconi (2021), Latitudinal Beaming of Jupiter's Radio Emissions From Juno/Waves Flux Density Measurements, JGR Space Physics 126, e2021JA029435, https://doi.org/10.1029/2021JA029435.",
+        url: "https://doi.org/10.25935/xgw2-an52",
+        files: Files::Kept(include_str!("data/boudouma_2025_juno_waves_emissions.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "solo-rpw-type-iii-pesini",
+        folder: "Literature/Sun",
+        name: "Type III solar radio bursts seen by Solar Orbiter RPW, 2020-2025 (Pesini et al., Solar Radio Burst Tracker)",
+        about: "The 15,934 type III radio bursts that volunteers of the Solar Radio Burst Tracker campaign on Zooniverse outlined in 13,647 Solar Orbiter RPW (HFR and TNR) dynamic spectra, 26 February 2020 to 5 March 2025, validated by Pesini et al. Each burst is a polygon in time and frequency; each event runs from the polygon's earliest to its latest time, to the second, and `min_frequency_mhz` and `max_frequency_mhz` are its frequency range. `uncertainty`, 0 to 1, combines how many volunteers agreed on the burst and whether the peak's frequency drift is that of a type III: 7,837 bursts are below 0.25, 7,936 between 0.25 and 0.5, 161 above. `feature_id` is the burst's monthly file and number; the line each feature also draws along the peak is left out. Converted once from the monthly MASER TFCat files.",
+        credit: "Pesini, Vecchio, Bonnin, Maksimovic, Louis, Musset, Kruk, Klein Wolt, Krupar and Falcke (2025), Catalogue of Solar Type-III radio bursts identified in the Solar Orbiter/RPW observations, PADC/MASER, https://doi.org/10.25935/bync-2m17, licence CC-BY-4.0; see Pesini et al., submitted to A&A.",
+        url: "https://doi.org/10.25935/bync-2m17",
+        files: Files::Kept(include_str!("data/pesini_2025_solo_rpw_type_iii.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "saturn-narrowband-5khz-wu",
+        folder: "Literature/Saturn",
+        name: "Saturn 5 kHz narrowband emissions seen by Cassini, 2005-2017 (Wu et al. 2021)",
+        about: "The 2,166 5 kHz narrowband emissions, 6 May 2005 to 12 September 2017. Each event runs from the emission's start to its end, to the minute, as Wu et al. picked them in Cassini RPWS/HFR data to study where narrowband emissions are seen and how they are polarised. `mode` is the radio wave propagation mode: L-O (2,076) or Z (90). Converted once from the MASER file NB5_list.txt.",
+        credit: "Wu, Ye, Fischer, Wang, Long, Menietti, Cecconi and Kurth (2021), Statistical Study of Spatial Distribution and Polarization for Saturn Narrowband Emissions. Supplementary material: Event catalogue, PADC/MASER, https://doi.org/10.25935/zmmz-ca38, licence CC-BY-4.0; see Wu et al. (2021), Statistical Study on Spatial Distribution and Polarization of Saturn Narrowband Emissions, ApJ 918, 64, https://doi.org/10.3847/1538-4357/ac0af1.",
+        url: "https://doi.org/10.25935/zmmz-ca38",
+        files: Files::Kept(include_str!("data/wu_2021_saturn_narrowband_5khz.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "saturn-narrowband-20khz-wu",
+        folder: "Literature/Saturn",
+        name: "Saturn 20 kHz narrowband emissions seen by Cassini, 2005-2017 (Wu et al. 2021)",
+        about: "The 1,159 20 kHz narrowband emissions, 7 June 2005 to 9 September 2017. Each event runs from the emission's start to its end, to the minute, as Wu et al. picked them in Cassini RPWS/HFR data to study where narrowband emissions are seen and how they are polarised. `mode` is the radio wave propagation mode: L-O (1,136) or Z (23). Converted once from the MASER file NB20_list.txt.",
+        credit: "Wu, Ye, Fischer, Wang, Long, Menietti, Cecconi and Kurth (2021), Statistical Study of Spatial Distribution and Polarization for Saturn Narrowband Emissions. Supplementary material: Event catalogue, PADC/MASER, https://doi.org/10.25935/zmmz-ca38, licence CC-BY-4.0; see Wu et al. (2021), Statistical Study on Spatial Distribution and Polarization of Saturn Narrowband Emissions, ApJ 918, 64, https://doi.org/10.3847/1538-4357/ac0af1.",
+        url: "https://doi.org/10.25935/zmmz-ca38",
+        files: Files::Kept(include_str!("data/wu_2021_saturn_narrowband_20khz.csv")),
         read: kept_table,
         part: "",
     },
@@ -8928,6 +8972,10 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("cluster-slams-near-bow-shock-bergman", 752),
             ("mms-edrs-lenouvel", 72),
             ("maven-unstable-icb-halekas", 978),
+            ("juno-waves-emissions-boudouma", 10_485),
+            ("solo-rpw-type-iii-pesini", 15_934),
+            ("saturn-narrowband-5khz-wu", 2_166),
+            ("saturn-narrowband-20khz-wu", 1_159),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
