@@ -244,7 +244,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 316] = [
+static LISTS: [List; 317] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3949,6 +3949,17 @@ static LISTS: [List; 316] = [
         files: Files::Remote(&[SIDC_ICME]),
         read: sidc_table,
         part: "departure_time arrival",
+    },
+    List {
+        key: "coronal-jets-solar-jet-hunter",
+        folder: "Literature/Sun",
+        name: "Coronal jets at 304 A found by Solar Jet Hunter volunteers, 2011-2016 (Musset et al.)",
+        about: "The 883 coronal jets of the first release of Solar Jet Hunter, a Zooniverse citizen science project: volunteers watched SDO/AIA 304 A movies of the jet candidates of the Heliophysics Event Knowledgebase (HEK), 20 January 2011 to 24 December 2016, marked each jet's start, end and base, and boxed it; their answers were aggregated into one consensus jet. Each event runs from the jet's start for its duration (`duration_min`), to the second. Attributes: `sjh_id`, the project's identifier (date and hour, then the jet's rank in the hour); `hek_event`, the HEK coronal jet event the jet was found in (one can hold several jets); the base in helioprojective coordinates (`base_x_arcsec`, `base_y_arcsec`, with their standard deviations, 0 when the jet was in one subject only) and in longitude and latitude (deg); `max_height_arcsec`, the largest height reached, with its upper and lower errors; `width_arcsec`, the jet box's mean width, and its standard deviation; `velocity_arcsec_s`, the velocity estimate (absent when it could not be computed); and `sigma`, 1 minus the intersection over union of the volunteers' boxes. The file's binary quality flag is split in three: `shorter_than_6_min` (for many, a jet found in one subject), `no_velocity` (the largest height was reached in the jet's first subject) and `base_off_limb` (base longitude beyond 90 degrees). Converted once from the DRUM file Jet_clusters_3.0_2.0_paperID.csv.",
+        credit: "Musset, Sankar, Lasko, Jol, Glesener, Fleishman, Panesar, Zhang, Hurlburt, Fortson, Ostlund, Alnahari, Jeunon and Kapsiak (2023), Solar Jet Hunter: Jet Catalog from HEK Events 2011-2016, Data Repository for the University of Minnesota (DRUM), https://doi.org/10.13020/83de-jf51, licence CC BY-NC 3.0 US (non-commercial use only); see Musset et al. (2024), Solar Jet Hunter: A citizen science initiative to identify and characterize coronal jets at 304 A, Astronomy and Astrophysics 688, A127, https://doi.org/10.1051/0004-6361/202348074.",
+        url: "https://doi.org/10.13020/83de-jf51",
+        files: Files::Kept(include_str!("data/musset_2023_solar_jet_hunter.csv")),
+        read: kept_table,
+        part: "",
     },
 ];
 
@@ -9763,6 +9774,7 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("s-type-iii-bursts-mohan", 26),
             ("psp-switchbacks-huang", 6397),
             ("psp-near-sun-switchbacks-li", 4971),
+            ("coronal-jets-solar-jet-hunter", 883),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
