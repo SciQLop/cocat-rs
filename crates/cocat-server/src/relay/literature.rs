@@ -232,7 +232,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 268] = [
+static LISTS: [List; 274] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3395,6 +3395,72 @@ static LISTS: [List; 268] = [
         credit: "Wu, Ye, Fischer, Wang, Long, Menietti, Cecconi and Kurth (2021), Statistical Study of Spatial Distribution and Polarization for Saturn Narrowband Emissions. Supplementary material: Event catalogue, PADC/MASER, https://doi.org/10.25935/zmmz-ca38, licence CC-BY-4.0; see Wu et al. (2021), Statistical Study on Spatial Distribution and Polarization of Saturn Narrowband Emissions, ApJ 918, 64, https://doi.org/10.3847/1538-4357/ac0af1.",
         url: "https://doi.org/10.25935/zmmz-ca38",
         files: Files::Kept(include_str!("data/wu_2021_saturn_narrowband_20khz.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "norp-bursts-white",
+        folder: "Literature/Sun",
+        name: "Solar microwave bursts seen by the Nobeyama Radio Polarimeters, 1988-2025 (White)",
+        about: "The 4,239 solar radio bursts that White found in the light curves of the Nobeyama Radio Polarimeters (NoRP) at 1, 2, 3.75, 9.4, 17 and 35 GHz, 15 January 1988 to 31 December 2025, during the Japanese day (about 20 to 09 UT). Each event runs from the burst's start to its end, to the second, and `peak_time` is its maximum; the file gives each time on the day of the maximum, so a start after the maximum is on the day before and an end before it on the day after (124 bursts cross 00 UT). Attributes: the list's event id (the day and minute of the maximum), the peak flux at each frequency (sfu; 0 as the file gives it), the associated GOES soft X-ray flare class when there is one (3,269) and the highest RHESSI hard X-ray band (keV) in which the flare was seen (1,058, until 2018). Converted once from the Zenodo file myNoRP_Event_List_1988-2025.csv.",
+        credit: "White (2026), Nobeyama Radio Polarimeter (NoRP) Solar Radio Burst List 1988-2025, Zenodo, https://doi.org/10.5281/zenodo.21300266, licence CC-BY-4.0; NoRP: Shimojo and Iwai (2023), Over seven decades of solar microwave data obtained with Toyokawa and Nobeyama Radio Polarimeters, Geoscience Data Journal 10, 114-129, https://doi.org/10.1002/gdj3.165.",
+        url: "https://doi.org/10.5281/zenodo.21300266",
+        files: Files::Kept(include_str!("data/white_2026_norp_bursts.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "messenger-crossings-hollman",
+        folder: "Literature/Mercury",
+        name: "MESSENGER bow shock and magnetopause crossings by a random forest classifier, 2011-2015 (Hollman et al. 2026)",
+        about: "The 31,408 bow shock and magnetopause crossings that Hollman, Jackman, Domijan, Bowers, Walker, Rutala and Fogg labelled in MESSENGER magnetometer data in orbit around Mercury, 23 March 2011 to 30 April 2015, with a random forest region classifier (accuracy above 98%) trained on Philpott et al.'s (2020) crossing intervals and then post-processed. Each event is a crossing, to the tenth of a second. `label` is the boundary and the direction: BS_IN, solar wind to magnetosheath (9,998), BS_OUT (9,991), MP_IN, magnetosheath to magnetosphere (5,718), MP_OUT (5,696), and 5 transitions the authors mark UNPHYSICAL; `trajectory` is whether the spacecraft moved inwards or outwards with respect to the boundary's normal. The deposit's raw classifier output and prepared data are left out. Converted once from the Zenodo file hollman_2026_crossing_list.csv.",
+        credit: "Hollman, Jackman, Domijan, Bowers, Walker, Rutala and Fogg (2026), MESSENGER Magnetospheric Boundary Crossings, Zenodo, https://doi.org/10.5281/zenodo.21392216, licence CC-BY-SA-4.0; see Hollman et al. (2026), Identifying MESSENGER Magnetospheric Boundary Crossings Using a Random Forest Region Classifier, JGR Machine Learning and Computation 3, e2025JH000921, https://doi.org/10.1029/2025JH000921.",
+        url: "https://doi.org/10.5281/zenodo.21392216",
+        files: Files::Kept(include_str!("data/hollman_2026_messenger_crossings.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mercury-substorms-cushen",
+        folder: "Literature/Mercury",
+        name: "Substorm onsets in Mercury's magnetotail, MESSENGER, 2011-2015 (Cushen et al. 2026, preprint)",
+        about: "The 524 substorm onsets that Cushen found in MESSENGER magnetometer data on 371 orbits, 20 April 2011 to 29 April 2015, to locate where substorm reconnection starts in Mercury's magnetotail. Each event runs from the approximate start of the substorm to its end, to the millisecond, and `peak_loading_time` is the peak of the tail's loading. `event_type` is how the onset shows: ramp (255) or trough (161); 108 events are typed n, which the record does not define. `orbit` is MESSENGER's orbit number. For 163 trough events the file also gives the `lobe` (south 122, north 41) and whether a Bz recovery is seen, with its start, stop when given, and duration (s). Converted once from the Zenodo file ramp_trough_event_list.json.",
+        credit: "Cushen (2026), Mercury substorm event list: ramp and trough observations, Zenodo, https://doi.org/10.5281/zenodo.23890550, licence CC-BY-4.0; see Cushen, Jia, Slavin, Sun and Bowers (2026), Locating substorm reconnection at Mercury, preprint, Research Square, https://doi.org/10.21203/rs.3.rs-12036177/v1.",
+        url: "https://doi.org/10.5281/zenodo.23890550",
+        files: Files::Kept(include_str!("data/cushen_2026_mercury_substorms.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "maven-shocks-fruchtman",
+        folder: "Literature/Mars",
+        name: "Martian bow shock crossings with their shock parameters, MAVEN, 2014-2019 (Fruchtman et al. 2023)",
+        about: "The 3,845 bow shock crossings that Fruchtman, Halekas, Gruesbeck, Mitchell and Mazelle identified automatically in MAVEN data, 15 November 2014 to 15 November 2019, to study how the shock's structure varies with season and Mach number. Each event is a crossing, to the second. Attributes, as the file names them with their unit: the start and end of the upstream and downstream intervals the averages are taken over, the solar longitude Ls, the MSO position and geographic latitude and longitude, the distance to the Sun over its mean, the upstream ion and electron densities and temperatures, the downstream and upstream (fine and coarse) ion velocities, the upstream and downstream fields (fitted, measured, maximum and spread), the shock normal and the normal of the closest point of the Trotignon et al. (2006) conic, the Alfvén and sound speeds, θBn, the fast magnetosonic Mach number, the betas, the critical Mach number, the four parameters m0 to m3 of the hyperbolic tangent fitted to the field profile, and the authors' comment when they kept a measured value over a fitted one (223). Converted once from the Zenodo file shockdataExpandedFormatted.csv.",
+        credit: "Fruchtman (2023), MAVEN Shock Crossing data, Zenodo, https://doi.org/10.5281/zenodo.8161688, licence CC-BY-4.0; see Fruchtman, Halekas, Gruesbeck, Mitchell and Mazelle (2023), Seasonal and Mach Number Variation of the Martian Bow Shock Structure, JGR Space Physics 128, e2023JA031759, https://doi.org/10.1029/2023JA031759.",
+        url: "https://doi.org/10.5281/zenodo.8161688",
+        files: Files::Kept(include_str!("data/fruchtman_2023_maven_shocks.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "psp-solo-hss-jegadeeshbabu",
+        folder: "Literature/Heliosphere",
+        name: "High-speed solar wind streams at Parker Solar Probe and Solar Orbiter, 2018-2025 (Jegadeeshbabu and Heinemann)",
+        about: "The 115 high-speed streams that Jegadeeshbabu and Heinemann identified in PSP (51) and Solar Orbiter (64) plasma and field data, 16 November 2018 to 23 December 2025, with the coronal holes they come from. Each event is the time of the stream's peak radial speed, the maximum after the density peak, to the second. Attributes: the event id, Carrington rotation and stream number, the peak speed and its Carrington longitude, the speed, proton density, temperature and field strength averaged over ±3° of Carrington longitude around the peak with their standard deviations, the spacecraft's distance to the Sun (au), the source's Carrington longitude and time, the coronal hole's area and its uncertainties (the record gives no unit), and whether the coronal hole is seen from both spacecraft or polar. Converted once from the Zenodo file High_Speed_Streams_from_PSP_and_SO_catalog.csv.",
+        credit: "Jegadeeshbabu and Heinemann (2026), List of High Speed Stream events identified from Parker Solar Probe and Solar Orbiter, Zenodo, https://doi.org/10.5281/zenodo.24166376, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.24166376",
+        files: Files::Kept(include_str!("data/jegadeeshbabu_2026_psp_solo_hss.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mex-heavy-pickup-ions-dong",
+        folder: "Literature/Mars",
+        name: "Heavy pickup ions seen by Mars Express, with MAVEN's upstream conditions, 2014-2022 (Dong et al. 2025)",
+        about: "The 1,507 detections of heavy pickup ions by the Mars Express Ion Mass Analyzer (IMA), 30 November 2014 to 8 January 2022, that Dong, Ramstad, Davis, Holmström, Brain, Espley and Curry used to derive the interplanetary magnetic field from Mars Express alone. Each event is a detection, to the minute. Attributes: the Mars Express orbit and IMA scan, the pickup ions' normalised flux direction (MSO) and energy (eV), the spacecraft's MSO position (km), and the simultaneous IMF (MSO, nT) and solar wind speed (km/s) measured by MAVEN, with the solar wind speed IMA measured when there is one (the file's 0 for the other 670 is left out). Converted once from the Zenodo file MEX_HPUI_detections.csv.",
+        credit: "Dong, Ramstad, Davis, Holmström, Brain, Espley and Curry (2025), Mars Express heavy pickup ion detections, Zenodo, https://doi.org/10.5281/zenodo.15485195, licence CC-BY-4.0; see Dong et al. (2025), Deriving IMF Properties From Mars Express Heavy Pickup Ion Measurements, GRL 52, e2025GL114745, https://doi.org/10.1029/2025GL114745.",
+        url: "https://doi.org/10.5281/zenodo.15485195",
+        files: Files::Kept(include_str!("data/dong_2025_mex_heavy_pickup_ions.csv")),
         read: kept_table,
         part: "",
     },
@@ -8976,6 +9042,12 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("solo-rpw-type-iii-pesini", 15_934),
             ("saturn-narrowband-5khz-wu", 2_166),
             ("saturn-narrowband-20khz-wu", 1_159),
+            ("norp-bursts-white", 4_239),
+            ("messenger-crossings-hollman", 31_408),
+            ("mercury-substorms-cushen", 524),
+            ("maven-shocks-fruchtman", 3_845),
+            ("psp-solo-hss-jegadeeshbabu", 115),
+            ("mex-heavy-pickup-ions-dong", 1_507),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
@@ -8988,6 +9060,19 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             typo.attributes["peak_time"],
             json!("1999-01-27T00:49:00Z"),
             "a peak before its start stays on its day when the event does not cross midnight"
+        );
+        let norp = kept_events("norp-bursts-white");
+        let late = starting_at(&norp, "2025-12-28T23:56:04Z");
+        assert_eq!(
+            late.stop,
+            at("2025-12-29T00:13:21Z"),
+            "the end is on the next day"
+        );
+        let early = starting_at(&norp, "2025-12-07T23:56:04Z");
+        assert_eq!(
+            early.attributes["peak_time"],
+            json!("2025-12-08T00:14:22Z"),
+            "the start is on the day before its maximum"
         );
         let slams = kept_events("cluster-slams-bergman");
         let first = starting_at(&slams, "2002-01-05T02:38:17.47Z");
