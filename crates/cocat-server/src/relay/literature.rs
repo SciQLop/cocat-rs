@@ -236,7 +236,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 284] = [
+static LISTS: [List; 285] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3577,6 +3577,17 @@ static LISTS: [List; 284] = [
         credit: "McPherron (2026), Files produced by MATLAB script that selects negative bay onsets corresponding to the onset of a magnetospheric substorm expansion, Zenodo, https://doi.org/10.5281/zenodo.22711679, licence CC-BY-4.0; see McPherron, Application of Pattern Recognition to the Creation of a Substorm Onset List from the SML Index, submitted to JGR Space Physics. The list derives from the SuperMAG SML index, whose terms of use ask to acknowledge SuperMAG (https://supermag.jhuapl.edu) and restrict redistributing its data. In case of doubt, ask the authors.",
         url: "https://doi.org/10.5281/zenodo.22711679",
         files: Files::Kept(include_str!("data/mcpherron_2026_sml_substorm_onsets.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "e-callisto-bursts",
+        folder: "Literature/Sun",
+        name: "Solar radio bursts seen by the e-CALLISTO network, 2020-2026",
+        about: "The monthly burst lists of the e-CALLISTO network of solar radio spectrometers (about 45 MHz to 870 MHz), March 2020 to 13 December 2026. Until the end of 2024 the PI, Christian Monstein, found the bursts by eye in the dynamic spectra of the network's stations; from January 2025 a machine-learning detector (deARCE, University of Alcala) flags a burst seen at the same time by at least three stations (two in Australia and New Zealand). Each event runs from the burst's first to its last minute (24:00 is midnight at the end of the day). In 19 rows the end comes before the start, a typo by its look (14:58-14:53): each is an instant at its start, with the end as written in `end_as_written`. Attributes: `type`, the burst type (II, III, IV, V, VI, CTM continuum, RBR broadband, U, J, DCIM..., with Zurich subtypes such as III/1, IIIG and IIIGG, and the observers' question marks as written; absent when no type was given, from December 2024 to July 2026), and `stations`, the stations that saw it as the list writes them (stations in parentheses or brackets are not explained by the lists). The lists warn of false bursts from interference, bursts missed at low signal, typing errors, and late or missing months. Four rows are dated outside their monthly file (26200226 in February 2026): they are put in the file's month. Exactly repeated rows are kept once. Converted once from the monthly files; later months are not read.",
+        credit: "e-CALLISTO burst lists, C. Monstein and, from 2025, the e-Callisto Collaboration (University of Alcala), https://soleil.i4ds.ch/solarradio/data/BurstLists/2010-yyyy_Monstein/; free for anyone to use, as the lists' readme says; see Benz, A. O., et al. (2009), A World-Wide Net of Solar Radio Spectrometers: e-CALLISTO, Earth, Moon, and Planets 104, 277-285, https://doi.org/10.1007/s11038-008-9267-6.",
+        url: "https://soleil.i4ds.ch/solarradio/data/BurstLists/2010-yyyy_Monstein/",
+        files: Files::Kept(include_str!("data/e_callisto_bursts.csv")),
         read: kept_table,
         part: "",
     },
@@ -9270,6 +9281,7 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("aia-filament-eruptions-mccauley", 977),
             ("cosee-cat-warmuth", 303),
             ("sml-substorm-onsets-mcpherron", 314_560),
+            ("e-callisto-bursts", 18_920),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
@@ -9299,6 +9311,16 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let slams = kept_events("cluster-slams-bergman");
         let first = starting_at(&slams, "2002-01-05T02:38:17.47Z");
         assert_eq!(first.stop, at("2002-01-05T02:38:20.37Z"));
+        let bursts = kept_events("e-callisto-bursts");
+        let backwards = starting_at(&bursts, "2021-05-06T14:58:00Z");
+        assert_eq!(backwards.stop, backwards.start, "14:58-14:53 is a typo");
+        assert_eq!(backwards.attributes["end_as_written"], json!("14:53"));
+        let misdated = starting_at(&bursts, "2026-02-26T15:18:00Z");
+        assert_eq!(
+            misdated.attributes["type"],
+            json!("III/1"),
+            "26200226, in February 2026's file"
+        );
     }
 
     #[test]
