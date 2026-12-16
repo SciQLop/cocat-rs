@@ -128,6 +128,11 @@ const SOLER: &str = "Morosan, Gieseler, Dresing, Warmuth, Mitchell, Bhandari, Bo
 const SEEDS_FOLDER: &str = "Literature/Sun/SEEDS automatic CME catalogues";
 const SEEDS_CREDIT: &str = "SEEDS CME catalogues, J. Zhang and the SEEDS team, George Mason University, http://spaceweather.gmu.edu/seeds/; see Olmedo, O., Zhang, J., Wechsler, H., Poland, A., and Borne, K. (2008), Automatic Detection and Tracking of Coronal Mass Ejections in Coronagraph Time Series, Solar Physics 248, 485-499, https://doi.org/10.1007/s11207-007-9104-5. The site states no licence. In case of doubt, ask the authors.";
 
+const SWPC_EVENTS_FOLDER: &str = "Literature/Sun/SWPC edited solar event reports";
+const SWPC_EVENTS_CREDIT: &str = "NOAA Space Weather Prediction Center, Edited Solar Events Lists (daily solar event reports), as archived by NOAA NCEI, https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/ (US government work, public domain).";
+const SWPC_EVENTS_URL: &str =
+    "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/";
+
 /// The description of a region list from our own run of the Olshevsky et al. (2021) classifier:
 /// it must say first that this is our version, with how the run differs from the paper.
 const TOY_EDENS_FOLDER: &str = "Literature/Earth/MMS dayside regions by clustering (Toy-Edens)";
@@ -244,7 +249,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 317] = [
+static LISTS: [List; 323] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3958,6 +3963,72 @@ static LISTS: [List; 317] = [
         credit: "Musset, Sankar, Lasko, Jol, Glesener, Fleishman, Panesar, Zhang, Hurlburt, Fortson, Ostlund, Alnahari, Jeunon and Kapsiak (2023), Solar Jet Hunter: Jet Catalog from HEK Events 2011-2016, Data Repository for the University of Minnesota (DRUM), https://doi.org/10.13020/83de-jf51, licence CC BY-NC 3.0 US (non-commercial use only); see Musset et al. (2024), Solar Jet Hunter: A citizen science initiative to identify and characterize coronal jets at 304 A, Astronomy and Astrophysics 688, A127, https://doi.org/10.1051/0004-6361/202348074.",
         url: "https://doi.org/10.13020/83de-jf51",
         files: Files::Kept(include_str!("data/musset_2023_solar_jet_hunter.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "swpc-radio-sweeps",
+        folder: SWPC_EVENTS_FOLDER,
+        name: "Sweep-frequency solar radio bursts in NOAA's edited event lists, 1996-2026",
+        about: "The 61,579 sweep-frequency radio burst reports (RSP) of NOAA SWPC's edited solar event lists. Each event runs from the burst's begin to its end. Attributes: `frequency_range_mhz` as written, and `low_frequency_mhz` and `high_frequency_mhz` when it reads as a range; `burst_type`, II (slow drift), III (fast drift), IV (broadband smooth continuum), V (brief continuum after type III), VI (series of type III for 10 min or more), VII (series of type III and V) or CTM (long-lived decametric continuum); `intensity`, 1 minor, 2 significant, 3 major; `shock_speed_km_s`, given for some type II bursts; `quality`, C corrected, G good, U uncertain. SWPC compiles the lists from the preliminary reports of contributing observatories, edited by the forecaster on duty; incorrect, missed and incomplete reports are possible. Each row is one report: `swpc_event` (day and number) groups the reports of one event, and `selected` is true for the report the forecaster chose to stand for several. Begin, maximum and end are to the minute; a maximum or end earlier than the begin is on the next day. A time can be qualified (`begin_qualifier`, `peak_qualifier`, `end_qualifier`): after, before or uncertain. `observatory` is the reporting site (CUL Culgoora, HOL Holloman, LEA Learmonth, PAL Palehua, RAM Ramey, SAG Sagamore Hill, SVI San Vito, and others; G12 and the like are GOES spacecraft). `region` is the NOAA active region; the reports write 4 digits, so past region 10000 (June 2002) 0528 stands for 10528, and the full number is given here (0000, no region, is left out). Converted once from the NCEI copy of the daily files, 31 July 1996 to early December 2026; later days are not read.",
+        credit: SWPC_EVENTS_CREDIT,
+        url: SWPC_EVENTS_URL,
+        files: Files::Kept(include_str!("data/swpc_events_rsp.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "swpc-halpha-flares",
+        folder: SWPC_EVENTS_FOLDER,
+        name: "H-alpha flares in NOAA's edited event lists, 1996-2026",
+        about: "The 41,318 optical flare reports (FLA) of NOAA SWPC's edited solar event lists, flares seen in H-alpha. Each event runs from the flare's begin to its end, with `peak_time` its maximum. Attributes: `location`, heliographic latitude and longitude from the central meridian (e.g. S10E34); `importance`, the corrected area at maximum (S subflare up to 2 square degrees, then 1 to 4) and the brightness (F faint, N normal, B brilliant), e.g. SF or 1N; `characteristics`, such as ERU (several eruptive centres), DSD (dark surge on the disk), PRB (parallel ribbon), VWL (visible in white light), UMB, LPS, YSR, BPT, HSS, DSF, BLU; `quality`, the observing conditions from 1 (very poor) to 5 (excellent). SWPC compiles the lists from the preliminary reports of contributing observatories, edited by the forecaster on duty; incorrect, missed and incomplete reports are possible. Each row is one report: `swpc_event` (day and number) groups the reports of one event, and `selected` is true for the report the forecaster chose to stand for several. Begin, maximum and end are to the minute; a maximum or end earlier than the begin is on the next day. A time can be qualified (`begin_qualifier`, `peak_qualifier`, `end_qualifier`): after, before or uncertain. `observatory` is the reporting site (CUL Culgoora, HOL Holloman, LEA Learmonth, PAL Palehua, RAM Ramey, SAG Sagamore Hill, SVI San Vito, and others; G12 and the like are GOES spacecraft). `region` is the NOAA active region; the reports write 4 digits, so past region 10000 (June 2002) 0528 stands for 10528, and the full number is given here (0000, no region, is left out). Converted once from the NCEI copy of the daily files, 31 July 1996 to early December 2026; later days are not read.",
+        credit: SWPC_EVENTS_CREDIT,
+        url: SWPC_EVENTS_URL,
+        files: Files::Kept(include_str!("data/swpc_events_fla.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "swpc-filament-disappearances",
+        folder: SWPC_EVENTS_FOLDER,
+        name: "Filament disappearances in NOAA's edited event lists, 1996-2026",
+        about: "The 3,300 filament disappearance reports (DSF) of NOAA SWPC's edited solar event lists. Each event runs from the begin to the end, often qualified (after, before), as the disappearance falls between two observations. Attributes: `location` (given since September 2003), and `particulars` as written, which SWPC's description of the lists does not define for this type; `quality` is the observing conditions from 1 to 5. SWPC compiles the lists from the preliminary reports of contributing observatories, edited by the forecaster on duty; incorrect, missed and incomplete reports are possible. Each row is one report: `swpc_event` (day and number) groups the reports of one event, and `selected` is true for the report the forecaster chose to stand for several. Begin, maximum and end are to the minute; a maximum or end earlier than the begin is on the next day. A time can be qualified (`begin_qualifier`, `peak_qualifier`, `end_qualifier`): after, before or uncertain. `observatory` is the reporting site (CUL Culgoora, HOL Holloman, LEA Learmonth, PAL Palehua, RAM Ramey, SAG Sagamore Hill, SVI San Vito, and others; G12 and the like are GOES spacecraft). `region` is the NOAA active region; the reports write 4 digits, so past region 10000 (June 2002) 0528 stands for 10528, and the full number is given here (0000, no region, is left out). Converted once from the NCEI copy of the daily files, 31 July 1996 to early December 2026; later days are not read.",
+        credit: SWPC_EVENTS_CREDIT,
+        url: SWPC_EVENTS_URL,
+        files: Files::Kept(include_str!("data/swpc_events_dsf.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "swpc-fixed-frequency-bursts",
+        folder: SWPC_EVENTS_FOLDER,
+        name: "Fixed-frequency solar radio bursts in NOAA's edited event lists, 1996-2026",
+        about: "The 56,765 fixed-frequency radio burst reports (RBR) of NOAA SWPC's edited solar event lists, at 245, 410, 610, 1415, 2695, 4995, 8800 or 15400 MHz. Each event runs from the burst's begin to its end, with `peak_time` its maximum. Attributes: `frequency_mhz`; `peak_flux_sfu`, the peak above the pre-burst background, in solar flux units (10^-22 W m^-2 Hz^-1); `other_particulars`, any further text of the report; `quality`, C corrected, G good, U uncertain. SWPC compiles the lists from the preliminary reports of contributing observatories, edited by the forecaster on duty; incorrect, missed and incomplete reports are possible. Each row is one report: `swpc_event` (day and number) groups the reports of one event, and `selected` is true for the report the forecaster chose to stand for several. Begin, maximum and end are to the minute; a maximum or end earlier than the begin is on the next day. A time can be qualified (`begin_qualifier`, `peak_qualifier`, `end_qualifier`): after, before or uncertain. `observatory` is the reporting site (CUL Culgoora, HOL Holloman, LEA Learmonth, PAL Palehua, RAM Ramey, SAG Sagamore Hill, SVI San Vito, and others; G12 and the like are GOES spacecraft). `region` is the NOAA active region; the reports write 4 digits, so past region 10000 (June 2002) 0528 stands for 10528, and the full number is given here (0000, no region, is left out). Converted once from the NCEI copy of the daily files, 31 July 1996 to early December 2026; later days are not read.",
+        credit: SWPC_EVENTS_CREDIT,
+        url: SWPC_EVENTS_URL,
+        files: Files::Kept(include_str!("data/swpc_events_rbr.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "swpc-radio-noise-storms",
+        folder: SWPC_EVENTS_FOLDER,
+        name: "Solar radio noise storms in NOAA's edited event lists, 1996-2026",
+        about: "The 2,463 radio noise storm reports (RNS) of NOAA SWPC's edited solar event lists. Each event runs from the storm's begin to its end, with `peak_time` its maximum. Attributes: `frequency_mhz`; `peak_flux_sfu`, the report's value, which SWPC's description defines for fixed-frequency bursts only (a peak flux in solar flux units) and not for storms; `other_particulars`; `quality`, C corrected, G good, U uncertain. SWPC compiles the lists from the preliminary reports of contributing observatories, edited by the forecaster on duty; incorrect, missed and incomplete reports are possible. Each row is one report: `swpc_event` (day and number) groups the reports of one event, and `selected` is true for the report the forecaster chose to stand for several. Begin, maximum and end are to the minute; a maximum or end earlier than the begin is on the next day. A time can be qualified (`begin_qualifier`, `peak_qualifier`, `end_qualifier`): after, before or uncertain. `observatory` is the reporting site (CUL Culgoora, HOL Holloman, LEA Learmonth, PAL Palehua, RAM Ramey, SAG Sagamore Hill, SVI San Vito, and others; G12 and the like are GOES spacecraft). `region` is the NOAA active region; the reports write 4 digits, so past region 10000 (June 2002) 0528 stands for 10528, and the full number is given here (0000, no region, is left out). Converted once from the NCEI copy of the daily files, 31 July 1996 to early December 2026; later days are not read.",
+        credit: SWPC_EVENTS_CREDIT,
+        url: SWPC_EVENTS_URL,
+        files: Files::Kept(include_str!("data/swpc_events_rns.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "swpc-sxi-flares",
+        folder: SWPC_EVENTS_FOLDER,
+        name: "GOES SXI flares in NOAA's edited event lists, 2004-2007",
+        about: "The 3,923 GOES Solar X-ray Imager flare reports (XFL) of NOAA SWPC's edited solar event lists, January 2004 to March 2007: SWPC's algorithm, triggered by a GOES X-ray event, finds the brightest area in the latest SXI image and assigns the closest active region (a west limb event can get a region that rotated off the disk). Each event runs from the begin, minutes after the X-ray event's, to the end, the last SXI image before the X-ray event's end, with `peak_time` the most intense image. Attributes: `location`; `max_area` and `max_intensity`, as the lists give them, without units. SWPC compiles the lists from the preliminary reports of contributing observatories, edited by the forecaster on duty; incorrect, missed and incomplete reports are possible. Each row is one report: `swpc_event` (day and number) groups the reports of one event, and `selected` is true for the report the forecaster chose to stand for several. Begin, maximum and end are to the minute; a maximum or end earlier than the begin is on the next day. A time can be qualified (`begin_qualifier`, `peak_qualifier`, `end_qualifier`): after, before or uncertain. `observatory` is the reporting site (CUL Culgoora, HOL Holloman, LEA Learmonth, PAL Palehua, RAM Ramey, SAG Sagamore Hill, SVI San Vito, and others; G12 and the like are GOES spacecraft). `region` is the NOAA active region; the reports write 4 digits, so past region 10000 (June 2002) 0528 stands for 10528, and the full number is given here (0000, no region, is left out). Converted once from the NCEI copy of the daily files, 31 July 1996 to early December 2026; later days are not read.",
+        credit: SWPC_EVENTS_CREDIT,
+        url: SWPC_EVENTS_URL,
+        files: Files::Kept(include_str!("data/swpc_events_xfl.csv")),
         read: kept_table,
         part: "",
     },
@@ -9775,6 +9846,12 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("psp-switchbacks-huang", 6397),
             ("psp-near-sun-switchbacks-li", 4971),
             ("coronal-jets-solar-jet-hunter", 883),
+            ("swpc-radio-sweeps", 61_579),
+            ("swpc-halpha-flares", 41_318),
+            ("swpc-filament-disappearances", 3_300),
+            ("swpc-fixed-frequency-bursts", 56_765),
+            ("swpc-radio-noise-storms", 2_463),
+            ("swpc-sxi-flares", 3_923),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
