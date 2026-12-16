@@ -239,7 +239,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 296] = [
+static LISTS: [List; 303] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3712,6 +3712,93 @@ static LISTS: [List; 296] = [
         credit: "Bozoki, Tomasik and Heilig (2026), Swarm A and B EMIC Wave Event Database During the May 2024 Geomagnetic Storm (9-16 May 2024), Zenodo, https://doi.org/10.5281/zenodo.25184173, licence CC-BY-4.0; method: Bozoki and Heilig (2025), Spatial distribution of Pc1/EMIC waves relative to the nightside ionospheric footprint of the plasmapause, J. Geophys. Res. Space Physics 130, e2024JA033385, https://doi.org/10.1029/2024JA033385.",
         url: "https://doi.org/10.5281/zenodo.25184173",
         files: Files::Kept(include_str!("data/bozoki_2026_swarm_b_emic_may_2024.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mercury-bow-shock-inbound-zhong",
+        folder: "Literature/Mercury",
+        name: "Mercury bow shock, inbound, MESSENGER, 2011-2015 (Zhong)",
+        about: "Inbound crossings of Mercury's bow shock by MESSENGER over its whole orbital mission: 4,041 passes, 23 March 2011 to 30 April 2015. Zhong picked the crossings by eye in MESSENGER magnetometer data, from abrupt changes in field strength and direction as the spacecraft went through the current layer, helped by the sharp boundary in the FIPS ion flux spectrogram. The boundary moves in and out, so a pass often crosses it several times; the record gives only the first and the last crossing of each pass. Each event runs from the first to the last crossing, to the second; an event with no stop is a pass with a single crossing (1,284 such passes). In 8 passes of 2013 the written last crossing is days or hours before the first one (it repeats an earlier pass's time); these are kept as instants at the first crossing, with the written value in `written_last_crossing`. The 13 passes where no bow shock was found (both times NAN) are left out. Converted once from the Zenodo file BS_in.dat.",
+        credit: "Zhong (2024), List of Mercury's Bow Shock and Magnetopause Crossings by the MESSENGER Spacecraft, Zenodo, https://doi.org/10.5281/zenodo.13958819, licence CC-BY-4.0; see Zhong, Wan, Slavin, Wei, Lin, Chai, Raines, Rong and Han (2015), Mercury's three-dimensional asymmetric magnetopause, JGR Space Physics 120, 7658-7671, https://doi.org/10.1002/2015JA021425.",
+        url: "https://doi.org/10.5281/zenodo.13958819",
+        files: Files::Kept(include_str!(
+            "data/zhong_2024_mercury_bow_shock_inbound.csv"
+        )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mercury-bow-shock-outbound-zhong",
+        folder: "Literature/Mercury",
+        name: "Mercury bow shock, outbound, MESSENGER, 2011-2015 (Zhong)",
+        about: "Outbound crossings of Mercury's bow shock by MESSENGER over its whole orbital mission: 4,043 passes, 24 March 2011 to 30 April 2015. Zhong picked the crossings by eye in MESSENGER magnetometer data, from abrupt changes in field strength and direction as the spacecraft went through the current layer, helped by the sharp boundary in the FIPS ion flux spectrogram. The boundary moves in and out, so a pass often crosses it several times; the record gives only the first and the last crossing of each pass. Each event runs from the first to the last crossing, to the second; an event with no stop is a pass with a single crossing (1,142 such passes). The 11 passes where no bow shock was found (both times NAN) are left out. Converted once from the Zenodo file BS_out.dat.",
+        credit: "Zhong (2024), List of Mercury's Bow Shock and Magnetopause Crossings by the MESSENGER Spacecraft, Zenodo, https://doi.org/10.5281/zenodo.13958819, licence CC-BY-4.0; see Zhong, Wan, Slavin, Wei, Lin, Chai, Raines, Rong and Han (2015), Mercury's three-dimensional asymmetric magnetopause, JGR Space Physics 120, 7658-7671, https://doi.org/10.1002/2015JA021425.",
+        url: "https://doi.org/10.5281/zenodo.13958819",
+        files: Files::Kept(include_str!(
+            "data/zhong_2024_mercury_bow_shock_outbound.csv"
+        )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mercury-magnetopause-inbound-zhong",
+        folder: "Literature/Mercury",
+        name: "Mercury magnetopause, inbound, MESSENGER, 2011-2015 (Zhong)",
+        about: "Inbound crossings of Mercury's magnetopause by MESSENGER over its whole orbital mission: 4,054 passes, 24 March 2011 to 30 April 2015. Zhong picked the crossings by eye in MESSENGER magnetometer data, from abrupt changes in field strength and direction as the spacecraft went through the current layer, helped by the sharp boundary in the FIPS ion flux spectrogram. The boundary moves in and out, so a pass often crosses it several times; the record gives only the first and the last crossing of each pass. Each event runs from the first to the last crossing, to the second; an event with no stop is a pass with a single crossing (1,602 such passes). Converted once from the Zenodo file MP_in.dat.",
+        credit: "Zhong (2024), List of Mercury's Bow Shock and Magnetopause Crossings by the MESSENGER Spacecraft, Zenodo, https://doi.org/10.5281/zenodo.13958819, licence CC-BY-4.0; see Zhong, Wan, Slavin, Wei, Lin, Chai, Raines, Rong and Han (2015), Mercury's three-dimensional asymmetric magnetopause, JGR Space Physics 120, 7658-7671, https://doi.org/10.1002/2015JA021425.",
+        url: "https://doi.org/10.5281/zenodo.13958819",
+        files: Files::Kept(include_str!(
+            "data/zhong_2024_mercury_magnetopause_inbound.csv"
+        )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mercury-magnetopause-outbound-zhong",
+        folder: "Literature/Mercury",
+        name: "Mercury magnetopause, outbound, MESSENGER, 2011-2015 (Zhong)",
+        about: "Outbound crossings of Mercury's magnetopause by MESSENGER over its whole orbital mission: 4,054 passes, 24 March 2011 to 30 April 2015. Zhong picked the crossings by eye in MESSENGER magnetometer data, from abrupt changes in field strength and direction as the spacecraft went through the current layer, helped by the sharp boundary in the FIPS ion flux spectrogram. The boundary moves in and out, so a pass often crosses it several times; the record gives only the first and the last crossing of each pass. Each event runs from the first to the last crossing, to the second; an event with no stop is a pass with a single crossing (1,630 such passes). Converted once from the Zenodo file MP_out.dat.",
+        credit: "Zhong (2024), List of Mercury's Bow Shock and Magnetopause Crossings by the MESSENGER Spacecraft, Zenodo, https://doi.org/10.5281/zenodo.13958819, licence CC-BY-4.0; see Zhong, Wan, Slavin, Wei, Lin, Chai, Raines, Rong and Han (2015), Mercury's three-dimensional asymmetric magnetopause, JGR Space Physics 120, 7658-7671, https://doi.org/10.1002/2015JA021425.",
+        url: "https://doi.org/10.5281/zenodo.13958819",
+        files: Files::Kept(include_str!(
+            "data/zhong_2024_mercury_magnetopause_outbound.csv"
+        )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mercury-bow-shock-pump",
+        folder: "Literature/Mercury",
+        name: "Mercury bow shock crossings found automatically, MESSENGER, 2011-2015 (Pump, Heyner and Plaschke)",
+        about: "The 13,502 crossings of Mercury's bow shock that an automatic algorithm found in 1 s MESSENGER magnetometer data, 24 March 2011 to 28 April 2015 (version 2 of the list). The search ran on the intervals between the first and last bow shock crossings of each orbit leg in the list of Philpott (2020), https://doi.org/10.5683/SP2/1U6FEO, extended by 45 s on either side. The algorithm compares the mean field magnitude in two adjacent 15 s windows, 2 s apart, and keeps a crossing where their ratio exceeds a threshold (1.4 by default); of several ratio maxima within 10 s, it keeps the one with the smallest sum of variances. Each event is the crossing time, to the second, with an uncertainty of +/- 2 s. `orbit` is MESSENGER's orbit number; `x_mso_km`, `y_mso_km`, `z_mso_km` are the position in MSO (km, not aberrated); `jump_ratio` is the ratio of the mean fields on the two sides; `indicator` is the quality: 1 very clear (1,765), 2 clear (5,027), 3 unclear (6,710). The authors advise using only indicators 1 and 2. Converted once from the Zenodo file bow_shock_crossing_list_automatic_detection_Mercury_MESSENGER_20250326.csv.",
+        credit: "Pump, Heyner and Plaschke (2025), Bow shock crossing list at Mercury (from MESSENGER magnetic field data), Zenodo, https://doi.org/10.5281/zenodo.15092592, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.15092592",
+        files: Files::Kept(include_str!("data/pump_2025_mercury_bow_shock.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "themis-magnetopause-shue",
+        folder: "Literature/Earth",
+        name: "THEMIS magnetopause crossings, 2007-2008 (Shue et al. 2011)",
+        about: "The 1,397 magnetopause crossings by the five THEMIS probes catalogued for Shue et al. (2011), Uneven compression levels of Earth's magnetic fields by shocked solar wind, 2 June 2007 to 31 August 2008. They were picked by hand in FGM magnetometer and ESA plasma data. Each event is the crossing time, to the second. `probe` is the THEMIS probe, tha (173), thb (246), thc (288), thd (369) or the (321); `x_gsm_re`, `y_gsm_re`, `z_gsm_re` are its position at the crossing in GSM (Earth radii). Converted once from the Zenodo file THEMIS_crossing_list.txt.",
+        credit: "Shue (2026), THEMIS Probes Magnetopause Crossings List in 2007 and 2008, Zenodo, https://doi.org/10.5281/zenodo.19878057, licence CC-BY-4.0; see Shue, Chen, Hsieh, Nowada, Lee, Song, Russell, Angelopoulos, Glassmeier, McFadden and Larson (2011), Uneven compression levels of Earth's magnetic fields by shocked solar wind, JGR Space Physics 116, https://doi.org/10.1029/2010JA016149.",
+        url: "https://doi.org/10.5281/zenodo.19878057",
+        files: Files::Kept(include_str!("data/shue_2011_themis_magnetopause.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "artemis-thin-current-sheets-kamaletdinov",
+        folder: "Literature/Earth",
+        name: "Thin current sheet crossings in the lunar-distance magnetotail with current densities, ARTEMIS, 2012-2022 (Kamaletdinov et al. 2024)",
+        about: "The 452 crossings of thin current sheets in Earth's magnetotail at lunar distances by ARTEMIS P1 (THEMIS-B, `thb`), 7 January 2012 to 9 December 2022, for which Kamaletdinov could reliably estimate the current density. They are the subset, out of 1,261 crossings picked by hand, where the ion flow along the sheet normal correlates with the rate of change of the main field component, so that the sheet's flapping motion turns time into distance, and where two estimates of the sheet's thickness agree within a factor of 4. Each event runs over the interval used for the minimum variance analysis of the sheet, to the minute or the second (40 s to 35 min). `jy_flapping_na_m2` (nA/m^2) is the current density estimated from the flapping motion; `jey_na_m2` and `jiy_na_m2` (nA/m^2) are given as Jey and Jiy, which the record does not define. The file does not state a frame; the paper works in aberrated GSM. `dataset_file` names the crossing's time series (field, plasma moments, position) in the record's dataset.zip. Converted once from the Zenodo file Currents_dataset.txt.",
+        credit: "Kamaletdinov (2024), Dataset of thin current sheet crossings (ARTEMIS), Zenodo, https://doi.org/10.5281/zenodo.12701241, licence CC-BY-4.0; see Kamaletdinov, Artemyev, Runov and Angelopoulos (2024), Thin current sheets in the magnetotail at lunar distances: statistics of ARTEMIS observations, JGR Space Physics 129, e2023JA032130, https://doi.org/10.1029/2023JA032130.",
+        url: "https://doi.org/10.5281/zenodo.12701241",
+        files: Files::Kept(include_str!(
+            "data/kamaletdinov_2024_artemis_current_sheets.csv"
+        )),
         read: kept_table,
         part: "",
     },
@@ -9417,6 +9504,13 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("quasi-periodic-substorm-onsets-dimarco", 5530),
             ("swarm-a-emic-may-2024-bozoki", 151),
             ("swarm-b-emic-may-2024-bozoki", 184),
+            ("mercury-bow-shock-inbound-zhong", 4041),
+            ("mercury-bow-shock-outbound-zhong", 4043),
+            ("mercury-magnetopause-inbound-zhong", 4054),
+            ("mercury-magnetopause-outbound-zhong", 4054),
+            ("mercury-bow-shock-pump", 13502),
+            ("themis-magnetopause-shue", 1397),
+            ("artemis-thin-current-sheets-kamaletdinov", 452),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
