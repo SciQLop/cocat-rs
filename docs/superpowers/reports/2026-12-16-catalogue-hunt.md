@@ -59,3 +59,14 @@ SERPENTINE SEPs (12204702), Mohan DH type II and type III lists (13993511, 21133
 (10.25935/8may-4320), Kamaletdinov ARTEMIS current sheets (12701241), Shue THEMIS MP (19878057),
 Shen ELFIN dropouts (8136713), Kumar substorm phases (17470238), DiMarco quasi-periodic onsets
 (20367835), Bozoki Swarm EMIC May 2024 (25184173), Solar Jet Hunter (CC BY-NC).
+
+## Request 72 (EDR encounters), and the backlog
+
+Done: Wang, Fu and Cao 2026 (16 events, `mms-edr-xlines-wang`) and Webster et al. 2018
+(32 events, `mms-dayside-edrs-webster`, typed from the arXiv table image and checked against
+Wang's 16).
+
+Backlog: Huang et al. 2025, Reviews of Modern Plasma Physics 9, 4,
+https://doi.org/10.1007/s41614-025-00179-6. Closed review; neither the LPP nor the Jussieu
+network has access. Vincent Génot is looking for a copy. When it comes, compare its EDR events
+with Webster, Wang and Lenouvel and add what is new.
