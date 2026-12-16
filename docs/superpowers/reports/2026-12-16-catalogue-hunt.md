@@ -35,7 +35,9 @@ file opened. None is already in `literature.rs` (checked by DOI and by author).
 Decided 2026-12-16: import them all; a list with no clear licence says to cite the paper and,
 in case of doubt, to ask the authors. Done: RibbonDB, McCauley filament eruptions, CoSEE-Cat, e-CALLISTO (2020-2026), SEEDS (LASCO,
 COR2-A, COR2-B), IZMIRAN FEID (from its MariaDB, 1954-2021), McPherron, TRACERS (both Halekas
-deposits; the type codes are in the record). Still to do: HEK, SWPC reports, SIDC TAP.
+deposits; the type codes are in the record). Then SIDC TAP (flares, CMEs, ICME arrivals, live), SWPC edited event reports (six lists,
+1996-2026, snapshot) and Solar Jet Hunter. HEK skipped: duplicate submissions per event, and
+McCauley already curates its filament eruptions.
 
 - **Licence unclear:** e-CALLISTO radio bursts (only "free to use"), CoSEE-Cat (cite only),
   RibbonDB, McCauley AIA filament eruptions, IZMIRAN Forbush database ("all rights reserved"),
