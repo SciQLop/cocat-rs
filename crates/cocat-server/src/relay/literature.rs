@@ -239,7 +239,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 289] = [
+static LISTS: [List; 291] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3635,6 +3635,28 @@ static LISTS: [List; 289] = [
         credit: SEEDS_CREDIT,
         url: "http://spaceweather.gmu.edu/seeds/secchi.php",
         files: Files::Kept(include_str!("data/seeds_cor2_b_cmes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "tracers-cusp-passes-halekas",
+        folder: "Literature/Earth",
+        name: "TRACERS passes through the northern cusp, September-October 2025 (Halekas 2026)",
+        about: "The 149 passes of the TRACERS SV2 spacecraft through the northern magnetospheric cusp that Halekas listed, 11 September to 23 October 2025. Each event runs from the cusp entry to the exit, to the second (23 s to about 4 min). `entry_type` and `exit_type` classify each boundary as the record defines: s, no observable dispersion; d, dispersion; r, opposite dispersion; a, auroral; b, boundary layer; md, multiple dispersion. The file also uses mb (4 exits) and mr (2 entries), which the record does not define. The file lists the boundaries one per line in time order; each pair, entry then exit, is one event. Converted once from the Zenodo file cusp_boundaries.",
+        credit: "Halekas (2026), Cusp Boundary Types, Zenodo, https://doi.org/10.5281/zenodo.18552793, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.18552793",
+        files: Files::Kept(include_str!("data/halekas_2026_tracers_cusp_passes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "tracers-two-point-cusp-halekas",
+        folder: "Literature/Earth",
+        name: "TRACERS two-point timing of cusp encounters, April-June 2026 (Halekas 2026)",
+        about: "92 cusp encounters, 10 April to 29 June 2026, that Halekas timed with the two TRACERS spacecraft, all at southern magnetic latitudes (-78.7 to -62.9). Each event is an instant, the cusp encounter time of TS2. The attributes are the file's columns, as the record describes them: `spacecraft_separation` (TSC), the spacecraft time separation in orbit; `ocb_separation` (TEQ), the separation of their encounters with the open-closed field line boundary (OCB); `structure_lag` (TES), the lag of cusp structures from the correlation of the ~100 eV electron flux; `ocb_velocity` (VOCB) and `structure_velocity` (VES), the inferred velocities of the OCB and of the cusp structures, each with its propagated error; and `ocb_mlat_deg`, the OCB's magnetic latitude. The record gives no units for the times and velocities. Converted once from the Zenodo file two_point_cusp.txt.",
+        credit: "Halekas (2026), TRACERS ACE two-point cusp dataset, Zenodo, https://doi.org/10.5281/zenodo.24317227, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.24317227",
+        files: Files::Kept(include_str!("data/halekas_2026_tracers_two_point_cusp.csv")),
         read: kept_table,
         part: "",
     },
@@ -9333,6 +9355,8 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("seeds-lasco-cmes", 79_237),
             ("seeds-cor2-a-cmes", 46_269),
             ("seeds-cor2-b-cmes", 9_880),
+            ("tracers-cusp-passes-halekas", 149),
+            ("tracers-two-point-cusp-halekas", 92),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
