@@ -120,6 +120,9 @@ const SLAMS: &str = "Bergman, Karlsson, Wong Chan and Trollvik (2026), Database 
 const SOLER_FOLDER: &str = "Literature/Sun/SOLER energetic solar eruptions";
 const SOLER: &str = "Morosan, Gieseler, Dresing, Warmuth, Mitchell, Bhandari, Bocharova, Farwa, Palmroos, Santala and Vainio (2026), SOLER Catalogues v0.5, Zenodo, https://doi.org/10.5281/zenodo.21370767, licence CC-BY-4.0; SOLER (Energetic Solar Eruptions: Data and Analysis Tools) is funded by the European Union's Horizon Europe programme, grant 101134999.";
 
+const SEEDS_FOLDER: &str = "Literature/Sun/SEEDS automatic CME catalogues";
+const SEEDS_CREDIT: &str = "SEEDS CME catalogues, J. Zhang and the SEEDS team, George Mason University, http://spaceweather.gmu.edu/seeds/; see Olmedo, O., Zhang, J., Wechsler, H., Poland, A., and Borne, K. (2008), Automatic Detection and Tracking of Coronal Mass Ejections in Coronagraph Time Series, Solar Physics 248, 485-499, https://doi.org/10.1007/s11207-007-9104-5. The site states no licence. In case of doubt, ask the authors.";
+
 /// The description of a region list from our own run of the Olshevsky et al. (2021) classifier:
 /// it must say first that this is our version, with how the run differs from the paper.
 const TOY_EDENS_FOLDER: &str = "Literature/Earth/MMS dayside regions by clustering (Toy-Edens)";
@@ -236,7 +239,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 287] = [
+static LISTS: [List; 289] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3604,12 +3607,34 @@ static LISTS: [List; 287] = [
     },
     List {
         key: "seeds-lasco-cmes",
-        folder: "Literature/Sun",
+        folder: SEEDS_FOLDER,
         name: "CMEs detected automatically in LASCO C2 images, 1996-2026 (SEEDS)",
         about: "The LASCO C2 catalogue of SEEDS (Solar Eruptive Event Detection System, George Mason University): 79,237 CMEs found and tracked by an automatic method in SOHO/LASCO C2 images, from 31 January 1996 to 22 August 2026. Each event is the CME's first detection in C2. Attributes: the number of frames it was tracked over (`frames`), its central position angle and angular width (deg), its speed from a linear fit to the height-time track (km/s) and its acceleration from a second-order fit (m/s2, absent when the page gives none), and `quicklook`, true when only quicklook data were available that day. SEEDS warns that an automated catalogue carries computational biases and that the detection rate follows the image cadence, which nearly doubled in 2010 when EIT was switched off. Several CMEs can begin in the same image at different position angles; rows that repeat exactly are kept once. Converted once from the monthly pages; later months are not read.",
-        credit: "SEEDS LASCO C2 CME catalogue, J. Zhang and the SEEDS team, George Mason University, http://spaceweather.gmu.edu/seeds/; see Olmedo, O., Zhang, J., Wechsler, H., Poland, A., and Borne, K. (2008), Automatic Detection and Tracking of Coronal Mass Ejections in Coronagraph Time Series, Solar Physics 248, 485-499, https://doi.org/10.1007/s11207-007-9104-5. The site states no licence. In case of doubt, ask the authors.",
+        credit: SEEDS_CREDIT,
         url: "http://spaceweather.gmu.edu/seeds/lasco.php",
         files: Files::Kept(include_str!("data/seeds_lasco_cmes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "seeds-cor2-a-cmes",
+        folder: SEEDS_FOLDER,
+        name: "CMEs detected automatically in STEREO-A COR2 images, 5 Ma-11 D (SEEDS)",
+        about: "The SECCHI COR2 catalogue of SEEDS (Solar Eruptive Event Detection System, George Mason University) for STEREO-A: 46,269 CMEs found and tracked by the same automatic method as its LASCO catalogue, in STEREO-A COR2 images, from 5 March 2007 to 11 December 2026. Since 2014, when STEREO passed behind the Sun, the catalogue has gaps whenever COR2 data did not come back. Each event is the CME's first detection in COR2. Attributes: the number of frames it was tracked over (`frames`), its central position angle and angular width (deg), its speed from a linear fit to the height-time track (km/s) and its acceleration from a second-order fit (m/s2, absent when the file gives none). SEEDS warns that its SECCHI module has not been tested as rigorously as the LASCO one, that STEREO-B has systematic false detections, likely from saturation at the occulter arm, and advises keeping events tracked over more than 2 frames. Rows that repeat exactly are kept once. Converted once from the monthly text files; later months are not read.",
+        credit: SEEDS_CREDIT,
+        url: "http://spaceweather.gmu.edu/seeds/secchi.php",
+        files: Files::Kept(include_str!("data/seeds_cor2_a_cmes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "seeds-cor2-b-cmes",
+        folder: SEEDS_FOLDER,
+        name: "CMEs detected automatically in STEREO-B COR2 images, 5 Ma-26 S (SEEDS)",
+        about: "The SECCHI COR2 catalogue of SEEDS (Solar Eruptive Event Detection System, George Mason University) for STEREO-B: 9,880 CMEs found and tracked by the same automatic method as its LASCO catalogue, in STEREO-B COR2 images, from 5 March 2007 to 26 September 2014. Contact with STEREO-B was lost on 1 October 2014. Each event is the CME's first detection in COR2. Attributes: the number of frames it was tracked over (`frames`), its central position angle and angular width (deg), its speed from a linear fit to the height-time track (km/s) and its acceleration from a second-order fit (m/s2, absent when the file gives none). SEEDS warns that its SECCHI module has not been tested as rigorously as the LASCO one, that STEREO-B has systematic false detections, likely from saturation at the occulter arm, and advises keeping events tracked over more than 2 frames. Rows that repeat exactly are kept once. Converted once from the monthly text files; later months are not read.",
+        credit: SEEDS_CREDIT,
+        url: "http://spaceweather.gmu.edu/seeds/secchi.php",
+        files: Files::Kept(include_str!("data/seeds_cor2_b_cmes.csv")),
         read: kept_table,
         part: "",
     },
@@ -9306,6 +9331,8 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("e-callisto-bursts", 18_920),
             ("forbush-decreases-izmiran-feid", 8_317),
             ("seeds-lasco-cmes", 79_237),
+            ("seeds-cor2-a-cmes", 46_269),
+            ("seeds-cor2-b-cmes", 9_880),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
