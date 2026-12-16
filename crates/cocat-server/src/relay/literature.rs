@@ -116,6 +116,9 @@ const GARNIER: &str = "Garnier (2022), Martian shock crossings dataset, Zenodo, 
 const SLAMS_FOLDER: &str = "Literature/Earth/Cluster foreshock SLAMS (Bergman)";
 const SLAMS: &str = "Bergman, Karlsson, Wong Chan and Trollvik (2026), Database of Short Large-Amplitude Magnetic Structures (SLAMS) detected by spacecraft 1 of the Cluster mission in the foreshock of Earth, Zenodo, https://doi.org/10.5281/zenodo.21915347, licence CC-BY-4.0; see Bergman, Karlsson, Wong Chan and Trollvik (2025), Statistical Properties of Short Large-Amplitude Magnetic Structures (SLAMS) in the Foreshock of Earth From Cluster Measurements, JGR Space Physics 130, e2024JA033568, https://doi.org/10.1029/2024JA033568.";
 
+const SOLER_FOLDER: &str = "Literature/Sun/SOLER energetic solar eruptions";
+const SOLER: &str = "Morosan, Gieseler, Dresing, Warmuth, Mitchell, Bhandari, Bocharova, Farwa, Palmroos, Santala and Vainio (2026), SOLER Catalogues v0.5, Zenodo, https://doi.org/10.5281/zenodo.21370767, licence CC-BY-4.0; SOLER (Energetic Solar Eruptions: Data and Analysis Tools) is funded by the European Union's Horizon Europe programme, grant 101134999.";
+
 /// The description of a region list from our own run of the Olshevsky et al. (2021) classifier:
 /// it must say first that this is our version, with how the run differs from the paper.
 const TOY_EDENS_FOLDER: &str = "Literature/Earth/MMS dayside regions by clustering (Toy-Edens)";
@@ -232,7 +235,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 274] = [
+static LISTS: [List; 277] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3461,6 +3464,39 @@ static LISTS: [List; 274] = [
         credit: "Dong, Ramstad, Davis, Holmström, Brain, Espley and Curry (2025), Mars Express heavy pickup ion detections, Zenodo, https://doi.org/10.5281/zenodo.15485195, licence CC-BY-4.0; see Dong et al. (2025), Deriving IMF Properties From Mars Express Heavy Pickup Ion Measurements, GRL 52, e2025GL114745, https://doi.org/10.1029/2025GL114745.",
         url: "https://doi.org/10.5281/zenodo.15485195",
         files: Files::Kept(include_str!("data/dong_2025_mex_heavy_pickup_ions.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "soler-sep",
+        folder: SOLER_FOLDER,
+        name: "Multi-spacecraft solar energetic particle events, 2020-2023 (SOLER)",
+        about: "The large solar energetic particle (SEP) events of solar cycle 25, with protons above 25 MeV, that the SOLER project measured at five places: Solar Orbiter, PSP, STEREO-A, L1 (SOHO and Wind) and BepiColombo. The catalogue has a row for each of its 98 events at each of the five; the 291 rows where the spacecraft saw an onset or a peak are kept as events (L1 80, STEREO-A 74, Solar Orbiter 63, PSP 50, BepiColombo 24), 29 November 2020 to 1 January 2024, and the 199 where it saw neither are left out. Each event runs from the earliest onset to the latest peak among three channels: 25 MeV protons (p25mev), 100 keV electrons (e100kev) and 1 MeV electrons (e1mev). For each channel: the PyOnset onset time with its 95% bounds and settings, the background interval, the peak time and flux with the averaging and the telescope sector used, a `<=` or `>=` prefix when the time or flux is a limit, the inferred injection time at the Sun with the path length (au) and the solar wind speed used. Attributes also give the spacecraft's distance (au) and Carrington position, the flare (time, position, GOES class, comment), the type II bursts (who saw them, decametric and metric times as the file gives them, frequency ranges, imaging) and the authors' comments. Each date and its time are joined into one time. `sep_idx`, `flare_idx` and `cme_idx` link the three SOLER catalogues to one another. Converted once from SOLER_SEP_catalogue.csv in the Zenodo archive, version 0.5.",
+        credit: SOLER,
+        url: "https://doi.org/10.5281/zenodo.21370767",
+        files: Files::Kept(include_str!("data/soler_sep_events.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "soler-flares",
+        folder: SOLER_FOLDER,
+        name: "Solar flares above M5, cycle 25, seen by GOES or STIX, 2021-2024 (SOLER)",
+        about: "The 367 flares above class M5 in solar cycle 25, 3 July 2021 to 30 December 2024, seen by GOES (116), Solar Orbiter STIX (147) or both (104). Each event runs from the flare's start to its end as seen from 1 au, from GOES when it saw the flare (220) and STIX otherwise (147), as `times_from` says; STIX is closer to the Sun, and its times at 1 au are its own shifted by the light travel time. Attributes: every start, peak and end time at the observer, at 1 au and at the Sun for both instruments, the GOES class and the class estimated from STIX, the Heliographic Stonyhurst position and distance (au) each saw, the active region, a link to the interplanetary radio burst plot, and the decametric type II burst (start and end as HH:MM, frequency range) with a radio comment. `sep_idx`, `flare_idx` and `cme_idx` link the three SOLER catalogues to one another. Converted once from SOLER_Flare_catalogue.csv in the Zenodo archive, version 0.5.",
+        credit: SOLER,
+        url: "https://doi.org/10.5281/zenodo.21370767",
+        files: Files::Kept(include_str!("data/soler_flares.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "soler-cmes",
+        folder: SOLER_FOLDER,
+        name: "Fast coronal mass ejections above 1000 km/s, 2021-2024 (SOLER)",
+        about: "The 231 CMEs faster than 1000 km/s, 13 July 2021 to 24 December 2024, that SOLER took from the SOHO/LASCO CME lists. Each event is the CME's first appearance in LASCO, to the second; `start_1au_time` and `start_sun_time` shift it to 1 au and to the Sun. Attributes: the central position angle (Halo for a halo CME) and angular width (deg), the speed (km/s), the acceleration (m/s²), the mass (g) and kinetic energy (erg), the associated flare's GOES class or the class estimated from STIX, and the decametric type II burst's start, end and frequency range with a radio comment. The file marks uncertain values with a star: `acceleration_uncertain` (75) and `mass_uncertain` (84, for the mass and the energy) keep that mark, and the values are kept without it. `sep_idx`, `flare_idx` and `cme_idx` link the three SOLER catalogues to one another. Converted once from SOLER_CME_catalogue.csv in the Zenodo archive, version 0.5.",
+        credit: SOLER,
+        url: "https://doi.org/10.5281/zenodo.21370767",
+        files: Files::Kept(include_str!("data/soler_cmes.csv")),
         read: kept_table,
         part: "",
     },
@@ -9048,6 +9084,9 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("maven-shocks-fruchtman", 3_845),
             ("psp-solo-hss-jegadeeshbabu", 115),
             ("mex-heavy-pickup-ions-dong", 1_507),
+            ("soler-sep", 291),
+            ("soler-flares", 367),
+            ("soler-cmes", 231),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
