@@ -236,7 +236,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 283] = [
+static LISTS: [List; 284] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3567,6 +3567,17 @@ static LISTS: [List; 283] = [
         url: NOAA_PROTON_EVENTS,
         files: Files::Remote(&[NOAA_PROTON_EVENTS]),
         read: noaa_proton_events,
+        part: "",
+    },
+    List {
+        key: "sml-substorm-onsets-mcpherron",
+        folder: "Literature/Earth",
+        name: "Substorm onsets from the SML index by pattern recognition, 1966-2024 (McPherron 2026, submitted)",
+        about: "The 314,560 negative bay onsets, taken as substorm expansion onsets, that McPherron found in the SuperMAG SML index, 1 January 1966 to 29 May 2024. A superposed epoch of the smoothed, standardised SML and its first two derivatives around an initial onset list gives average waveforms; convolved with the series and summed, they give a correlation series whose peaks are the correlation onsets. Each event is a correlation onset, to the minute. The attributes are the deposit's three files: the times of the start of the growth phase, the refined expansion onset, the fastest descent, the deepest minimum and the end of the recovery, in minutes from the correlation onset (`*_min`), and SML at each of them (nT); then the amplitude, the range of SML in the two hours centred on the onset, the bay's decrease from the refined onset to the deepest minimum (nT), its duration (min) and its width at half prominence (min). For 12,452 onsets the program could not determine the phase times, and those values are left out. Converted once from ftims.txt, fvals.txt and fadd.txt in the Zenodo archive.",
+        credit: "McPherron (2026), Files produced by MATLAB script that selects negative bay onsets corresponding to the onset of a magnetospheric substorm expansion, Zenodo, https://doi.org/10.5281/zenodo.22711679, licence CC-BY-4.0; see McPherron, Application of Pattern Recognition to the Creation of a Substorm Onset List from the SML Index, submitted to JGR Space Physics. The list derives from the SuperMAG SML index, whose terms of use ask to acknowledge SuperMAG (https://supermag.jhuapl.edu) and restrict redistributing its data. In case of doubt, ask the authors.",
+        url: "https://doi.org/10.5281/zenodo.22711679",
+        files: Files::Kept(include_str!("data/mcpherron_2026_sml_substorm_onsets.csv")),
+        read: kept_table,
         part: "",
     },
 ];
@@ -9258,6 +9269,7 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("ribbondb-kazachenko", 3_135),
             ("aia-filament-eruptions-mccauley", 977),
             ("cosee-cat-warmuth", 303),
+            ("sml-substorm-onsets-mcpherron", 314_560),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
