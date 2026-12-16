@@ -236,7 +236,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 285] = [
+static LISTS: [List; 286] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3588,6 +3588,17 @@ static LISTS: [List; 285] = [
         credit: "e-CALLISTO burst lists, C. Monstein and, from 2025, the e-Callisto Collaboration (University of Alcala), https://soleil.i4ds.ch/solarradio/data/BurstLists/2010-yyyy_Monstein/; free for anyone to use, as the lists' readme says; see Benz, A. O., et al. (2009), A World-Wide Net of Solar Radio Spectrometers: e-CALLISTO, Earth, Moon, and Planets 104, 277-285, https://doi.org/10.1007/s11038-008-9267-6.",
         url: "https://soleil.i4ds.ch/solarradio/data/BurstLists/2010-yyyy_Monstein/",
         files: Files::Kept(include_str!("data/e_callisto_bursts.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "forbush-decreases-izmiran-feid",
+        folder: "Literature/Heliosphere",
+        name: "Forbush decreases and interplanetary disturbances, 1954-2021 (IZMIRAN FEID)",
+        about: "IZMIRAN's database of Forbush effects and interplanetary disturbances (FEID): 8,317 Forbush effects from March 1954 to December 2021, from the cosmic ray density and anisotropy for 10 GV particles that the global survey method derives from the neutron monitor network, with the solar wind, IMF and geomagnetic conditions and the solar source of each. Each event runs from the Forbush effect's onset to the cosmic ray density minimum (`Tmin` hours later; an instant when Tmin is not positive). Three times are joined from the database's date and time columns: `solar_event_time`, the parent solar event (as a rule the start of the X-ray flare of the CME), `cme_time`, the related LASCO CME, and `mc_start_time`, the magnetic cloud's onset. The other attributes keep the database's names, as in its parameter list (http://spaceweather.izmiran.ru/dbs/fds/full-list-parameters-eng.pdf): OType, the onset (1 shock and SSC, 2 shock, 3 weak SSC, 9 neither); SType and Source, the solar source; Qs, the quality of that identification (5 confident to 1 unreliable); Magn and MagnM, the magnitude (%) without and with the Dst correction; DMin, the largest hourly decrease; the solar wind speed, IMF and Bz extremes (VMax, HMax, Bzmin) and the times to them in hours; Kpmax, Apmax, DstMin; the anisotropy components before, at and after the onset (Axb...Pxy1, %); the CME's width and angle; the magnetic cloud's duration and size (MCdur, RMC); and more. The 59 columns of the database that the parameter list does not describe, or calls reserved (Var1, Var2), are left out. The database writes a missing value in many ways (-1, -99, -99.9, -999, 99.99, -9000000000...) depending on the parameter, and -1 can be a real value: they are kept as written. Converted once from IZMIRAN's public MariaDB copy (user cosray), which goes further than the yearly pages (1957-2019) and the archive of event files (to July 2016).",
+        credit: "IZMIRAN Space Weather Prediction Center, Catalogue of the Forbush-effects and interplanetary disturbances (FEID), http://spaceweather.izmiran.ru/eng/dbs.html; see Belov, A. V. (2008), Forbush effects and their connection with solar, interplanetary and geomagnetic phenomena, Proceedings of the International Astronomical Union 4 (S257), 439-450, https://doi.org/10.1017/S1743921309029676. The site says all rights reserved. In case of doubt, ask the authors.",
+        url: "http://spaceweather.izmiran.ru/eng/dbs.html",
+        files: Files::Kept(include_str!("data/izmiran_feid_forbush_decreases.csv")),
         read: kept_table,
         part: "",
     },
@@ -9282,6 +9293,7 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("cosee-cat-warmuth", 303),
             ("sml-substorm-onsets-mcpherron", 314_560),
             ("e-callisto-bursts", 18_920),
+            ("forbush-decreases-izmiran-feid", 8_317),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
