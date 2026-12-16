@@ -239,7 +239,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 291] = [
+static LISTS: [List; 296] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3657,6 +3657,61 @@ static LISTS: [List; 291] = [
         credit: "Halekas (2026), TRACERS ACE two-point cusp dataset, Zenodo, https://doi.org/10.5281/zenodo.24317227, licence CC-BY-4.0.",
         url: "https://doi.org/10.5281/zenodo.24317227",
         files: Files::Kept(include_str!("data/halekas_2026_tracers_two_point_cusp.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "elfin-dropouts-shen",
+        folder: "Literature/Earth",
+        name: "Energetic electron flux dropouts in the plasma sheet projection, ELFIN, 2020-2022 (Shen et al. 2023)",
+        about: "The 145 energetic electron flux dropouts that Shen and colleagues found in the ionospheric projection of the plasma sheet with the ELFIN-A and ELFIN-B CubeSats, 29 January 2020 to 7 September 2022 (the record speaks of April 2019 to September 2022). A dropout is seen by ELFIN-A (80 events), ELFIN-B (28) or both (37). Each event runs from the earliest start to the latest end the table gives for either spacecraft, to the second; `ela_start_time`, `ela_end_time`, `elb_start_time` and `elb_end_time` keep each spacecraft's own times. One spacecraft sees a dropout for 77 s to 20 min; when both see it, their starts differ by 40 s to 36 min, so the event also covers the time between the two passes. `fac` is the table's identification of large-scale field-aligned currents in the FGM magnetometer data, as written: current good R1/up (22), ELB current good R1/up (4), ELA current good R1/up (1), current good near R1/R2 interface (1); empty for the other 117. `activity` is the event's relation to substorm and auroral activity from the SML index: recovery of enhanced auroral activity (40), substorm recovery (31), enhanced auroral activity (23), expansion of enhanced auroral activity (19), quiet time (17), substorm expansion (9), substorm growth/onset (4), substorm growth (2). The table's own summary counts 67 recovery and 29 expansion events where its rows give 71 and 28. Converted once from the Zenodo file ELFIN_flux_gap_final_event_lists_final_revision.xlsx.",
+        credit: "Shen (2023), Dataset for \"Energetic electron flux dropouts measured by ELFIN in the ionospheric projection of the plasma sheet\", Zenodo, https://doi.org/10.5281/zenodo.8136713, licence CC-BY-4.0; see Shen, Artemyev, Runov, Angelopoulos, Liu, Zhang, Weygand, Wu, Tsai and Wilkins (2023), Energetic electron flux dropouts measured by ELFIN in the ionospheric projection of the plasma sheet, J. Geophys. Res. Space Physics 128, e2023JA031631, https://doi.org/10.1029/2023JA031631.",
+        url: "https://doi.org/10.5281/zenodo.8136713",
+        files: Files::Kept(include_str!("data/shen_2023_elfin_dropouts.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "substorms-2015-2020-kumar",
+        folder: "Literature/Earth",
+        name: "Substorm onset, peak and end times, 2015-2020 (Kumar 2025)",
+        about: "The 6,053 substorms that Kumar listed with their onset, peak and end times, 1 January 2015 to 30 December 2020; the record does not say how they were found. Each event runs from the onset to the end, to the minute, and `peak_time` is the peak. `min_sml_nt` and `max_sml_nt` are the file's Min SML and Max SML, the minimum and maximum of the SML auroral index (nT) as the column names suggest; the file gives no unit or definition. Events last from 5 min to 4.4 days (median about 2 h); 401 last more than 10 hours, and all are kept as written. One Max SML reads 999999, a fill value, and is left empty. The file gives no time zone; the times are taken as UT. Converted once from the Zenodo file Substorms_list15-20.csv.",
+        credit: "Kumar (2025), List of substorm onset, peak, and end times from 2015-2020, Zenodo, https://doi.org/10.5281/zenodo.17470238, licence CC-BY-4.0.",
+        url: "https://doi.org/10.5281/zenodo.17470238",
+        files: Files::Kept(include_str!("data/kumar_2025_substorms.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "quasi-periodic-substorm-onsets-dimarco",
+        folder: "Literature/Earth",
+        name: "Quasi-periodic substorm onsets from the McPherron SML list, 1980-2015 (DiMarco et al. 2026)",
+        about: "The 5,530 substorm onsets, in 1,650 quasi-periodic sequences, that DiMarco, Pulkkinen, McPherron, Henderson and Gjerloev picked from the McPherron and Chu (2018) substorm onset list, derived from SuperMAG SML bays, as a control group for sawtooth events, 16 February 1980 to 21 December 2015. They kept substorms whose bay minimum is -300 nT or below, took the characteristic recurrence period from the peak of a kernel density estimate of the intervals between onsets, and kept runs of at least 3 consecutive substorms whose every interval lies within 25% of it (about 100 to 200 min; 115 to 190 min in the file). Sawtooth-event periods were removed first. Each event is an onset, a moment to the minute, in UTC. `sequence_id` numbers the sequence (1 to 1650), `position_in_sequence` is the onset's rank in it (1 for the first) and `sequence_length` the number of onsets in the sequence (3 to 8). Converted once from the Zenodo file periodic_substorms_300.csv.",
+        credit: "DiMarco, Pulkkinen, McPherron, Henderson and Gjerloev (2026), Quasi-Periodic Substorm Onset Catalog (1980-2015) Derived from the McPherron SML Substorm List, Zenodo, https://doi.org/10.5281/zenodo.20367835, licence CC-BY-4.0; see DiMarco, Pulkkinen, McPherron, Henderson and Gjerloev (2026), Comparative dynamics of substorms and sawtooth events, J. Geophys. Res. Space Physics 131, e2026JA035415, https://doi.org/10.1029/2026JA035415; derived from McPherron and Chu (2018), The midlatitude positive bay index and the statistics of substorm occurrence, J. Geophys. Res. Space Physics 123, 2831-2850, https://doi.org/10.1002/2017JA024766.",
+        url: "https://doi.org/10.5281/zenodo.20367835",
+        files: Files::Kept(include_str!("data/dimarco_2026_quasi_periodic_onsets.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "swarm-a-emic-may-2024-bozoki",
+        folder: "Literature/Earth",
+        name: "EMIC waves, Swarm A, during the May 2024 storm (Bozoki et al. 2026)",
+        about: "The 151 EMIC (Pc1) wave events that Bozoki, Tomasik and Heilig detected automatically in the 50 Hz Level-1b magnetometer data of Swarm A (about 470 km, dawn-dusk orbit near 07 and 19 MLT) during the May 2024 geomagnetic storm, 10 to 16 May 2024 (the record covers 9 to 16 May). Events are detected independently in the two transverse components of a mean-field-aligned frame: `component` is BY (azimuthal, positive eastward; 74 events) or BZ (meridional, positive towards the Earth; 77), so a wave seen in both appears twice (24 minutes hold events in both components). Each event is a moment, the detection time to the minute. `frequency_hz` is the event's average frequency, `intensity_nt2_per_hz` its average power spectral density (nT^2/Hz; the onboard low-pass filter, cut-off near 9 Hz, is not corrected, so intensities above about 9 Hz are attenuated), `ellipticity` its average ellipticity (singular value decomposition method of Santolik et al. 2003), `lat_deg` and `lon_deg` its geographic latitude and longitude, `mlat_deg` and `mlt_h` its quasi-dipole magnetic latitude and local time. `waveband` is the most likely magnetospheric wave band: H-band (72), He-band (52) or O-band (15), found by comparing where the H+, He+ and O+ gyrofrequencies match the event frequency on the equator (T05 model) with the mapped midlatitude ionospheric trough, a proxy for the plasmapause; it is empty (12 events, NaN in the files) when the possible source regions do not overlap the trough and no band is assigned. Converted once from Events_sat_A_BY.csv and Events_sat_A_BZ.csv.",
+        credit: "Bozoki, Tomasik and Heilig (2026), Swarm A and B EMIC Wave Event Database During the May 2024 Geomagnetic Storm (9-16 May 2024), Zenodo, https://doi.org/10.5281/zenodo.25184173, licence CC-BY-4.0; method: Bozoki and Heilig (2025), Spatial distribution of Pc1/EMIC waves relative to the nightside ionospheric footprint of the plasmapause, J. Geophys. Res. Space Physics 130, e2024JA033385, https://doi.org/10.1029/2024JA033385.",
+        url: "https://doi.org/10.5281/zenodo.25184173",
+        files: Files::Kept(include_str!("data/bozoki_2026_swarm_a_emic_may_2024.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "swarm-b-emic-may-2024-bozoki",
+        folder: "Literature/Earth",
+        name: "EMIC waves, Swarm B, during the May 2024 storm (Bozoki et al. 2026)",
+        about: "The 184 EMIC (Pc1) wave events that Bozoki, Tomasik and Heilig detected automatically in the 50 Hz Level-1b magnetometer data of Swarm B (about 510 km, pre-noon to pre-midnight orbit near 11 and 23 MLT) during the May 2024 geomagnetic storm, 9 to 16 May 2024. Events are detected independently in the two transverse components of a mean-field-aligned frame: `component` is BY (azimuthal, positive eastward; 95 events) or BZ (meridional, positive towards the Earth; 89), so a wave seen in both appears twice (23 minutes hold events in both components); in 5 minutes the same component holds two events with different values, all kept. Each event is a moment, the detection time to the minute. `frequency_hz` is the event's average frequency, `intensity_nt2_per_hz` its average power spectral density (nT^2/Hz; the onboard low-pass filter, cut-off near 9 Hz, is not corrected, so intensities above about 9 Hz are attenuated), `ellipticity` its average ellipticity (singular value decomposition method of Santolik et al. 2003), `lat_deg` and `lon_deg` its geographic latitude and longitude, `mlat_deg` and `mlt_h` its quasi-dipole magnetic latitude and local time. `waveband` is the most likely magnetospheric wave band: H-band (98), He-band (24) or O-band (18), found by comparing where the H+, He+ and O+ gyrofrequencies match the event frequency on the equator (T05 model) with the mapped midlatitude ionospheric trough, a proxy for the plasmapause; it is empty (44 events, NaN in the files) when the possible source regions do not overlap the trough and no band is assigned. Converted once from Events_sat_B_BY.csv and Events_sat_B_BZ.csv.",
+        credit: "Bozoki, Tomasik and Heilig (2026), Swarm A and B EMIC Wave Event Database During the May 2024 Geomagnetic Storm (9-16 May 2024), Zenodo, https://doi.org/10.5281/zenodo.25184173, licence CC-BY-4.0; method: Bozoki and Heilig (2025), Spatial distribution of Pc1/EMIC waves relative to the nightside ionospheric footprint of the plasmapause, J. Geophys. Res. Space Physics 130, e2024JA033385, https://doi.org/10.1029/2024JA033385.",
+        url: "https://doi.org/10.5281/zenodo.25184173",
+        files: Files::Kept(include_str!("data/bozoki_2026_swarm_b_emic_may_2024.csv")),
         read: kept_table,
         part: "",
     },
@@ -9357,6 +9412,11 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("seeds-cor2-b-cmes", 9_880),
             ("tracers-cusp-passes-halekas", 149),
             ("tracers-two-point-cusp-halekas", 92),
+            ("elfin-dropouts-shen", 145),
+            ("substorms-2015-2020-kumar", 6053),
+            ("quasi-periodic-substorm-onsets-dimarco", 5530),
+            ("swarm-a-emic-may-2024-bozoki", 151),
+            ("swarm-b-emic-may-2024-bozoki", 184),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
