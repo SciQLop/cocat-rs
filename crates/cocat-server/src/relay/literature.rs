@@ -249,7 +249,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 323] = [
+static LISTS: [List; 325] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -4029,6 +4029,28 @@ static LISTS: [List; 323] = [
         credit: SWPC_EVENTS_CREDIT,
         url: SWPC_EVENTS_URL,
         files: Files::Kept(include_str!("data/swpc_events_xfl.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-dayside-edrs-webster",
+        folder: "Literature/Earth",
+        name: "Dayside electron diffusion regions seen by MMS, 2015-2017 (Webster et al. 2018)",
+        about: "The 32 electron diffusion region (EDR) or near-EDR encounters of MMS at the dayside magnetopause in Webster et al. (2018), Table 1, 19 September 2015 to 27 January 2017. Each event is the encounter's central time, as the table gives it to the second; every quantity is computed over 4 s around it (plus or minus 2 s) for each spacecraft, then averaged over the four. `event` is the paper's name (A01 to A13 in phase 1a, B14 to B32 in phase 1b); `previously_reported` marks the 11 events published before; `mms3_data_outage` is true for B26. Attributes: the MMS centroid's position in GSM (`x_gsm_re`, `y_gsm_re`, `z_gsm_re`, Earth radii), `separation_km`, the maximum electron and ion gyroradii (km), `avg_ne_cm3`, the average and maximum current density and the maximum GSM y-current (uA/m2), `min_b_nt`, the maximum parallel electric field (mV/m; the table writes mV*m^-2), `avg_te_ev`, the minimum and maximum Te parallel/perpendicular ratios, the average, maximum and integrated j.E' (nW/m3; the integral is over the longest run of 30 ms intervals above 2 nW/m3, 0 when none), and the average and maximum agyrotropy sqrt(Qe) (points with ne below 5 cm-3 left out). Typed once from the table, which the arXiv copy (1712.09866) gives only as an image, and checked against the 16 events Wang, Fu and Cao (2026) take from it. 20 of these events are also in the MMS EDR list of Lenouvel et al.",
+        credit: "Webster, Burch, Reiff, Daou, Genestreti, Graham, Torbert, Ergun, et al. (2018), Magnetospheric Multiscale Dayside Reconnection Electron Diffusion Region Events, Journal of Geophysical Research: Space Physics 123, 4858-4878, https://doi.org/10.1029/2018JA025245, licence CC BY-NC-ND 4.0 (values with the citation). In case of doubt, ask the authors.",
+        url: "https://doi.org/10.1029/2018JA025245",
+        files: Files::Kept(include_str!("data/webster_2018_mms_edrs.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-edr-xlines-wang",
+        folder: "Literature/Earth",
+        name: "Dayside EDR encounters with a captured X-line, MMS, 2015-2017 (Wang, Fu and Cao 2026)",
+        about: "The 16 dayside magnetopause electron diffusion region (EDR) encounters of Wang, Fu and Cao (2026), Table 1, 19 September 2015 to 27 January 2017, selected from Webster et al. (2018) because each has more than 40 reliable FOTE reconstructions, a sign that the reconnection X-line was inside the MMS tetrahedron. Each event is the encounter's central time; the quantities are computed over 4 s around it (plus or minus 2 s). `event` is the paper's number and `webster_event` the name of the same event in Webster et al. (2018). Attributes: the MMS centroid in GSM (`x_gsm_re`, `y_gsm_re`, `z_gsm_re`, Earth radii), `separation_km`, `min_b_nt`, `avg_ne_cm3`, `avg_te_ev`, `max_j_ua_m2` (uA/m2) and `reliable_fote_reconstructions`. Converted once from the article's table; event 2's X position, printed 9..23, is read as 9.23, Webster's 9.231.",
+        credit: "Wang, Fu and Cao (2026), Fundamental Understanding of Magnetic Reconnection via Spiral CT Scan. IX. Statistics of Ion Velocity and Electron Velocity, The Astrophysical Journal 1010, 212, https://doi.org/10.3847/1538-4357/aea40b, licence CC BY 4.0.",
+        url: "https://doi.org/10.3847/1538-4357/aea40b",
+        files: Files::Kept(include_str!("data/wang_2026_mms_edr_xlines.csv")),
         read: kept_table,
         part: "",
     },
@@ -9852,6 +9874,8 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("swpc-fixed-frequency-bursts", 56_765),
             ("swpc-radio-noise-storms", 2_463),
             ("swpc-sxi-flares", 3_923),
+            ("mms-dayside-edrs-webster", 32),
+            ("mms-edr-xlines-wang", 16),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
@@ -9891,6 +9915,10 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             json!("III/1"),
             "26200226, in February 2026's file"
         );
+        let xlines = kept_events("mms-edr-xlines-wang");
+        let second = starting_at(&xlines, "2015-10-16T10:33:30Z");
+        assert_eq!(second.attributes["x_gsm_re"], json!(9.23), "printed 9..23");
+        assert_eq!(second.attributes["webster_event"], json!("A02"));
     }
 
     #[test]
