@@ -1,0 +1,4 @@
+granule_uid,departure_time,arrival,arrival_time,observed_speed_km_s,impact_time,observed_kmax,target
+Arrival_ICME_SIDC_CME_16_Historical_16_Evaluation_2025-05-08T07:45:03Z_Target_Earth,2456424.5083333333,2456427.8333333335,2456427.8333333335,,2456427.8333333335,2,Earth
+Arrival_ICME_SIDC_CME_731_Evaluation_2026-10-20T10:38:23_FINAL_2026-10-20T10:38:33_Target_Earth,2461333.8333333335,,,-1,,,Earth
+Arrival_ICME_SIDC_CME_41_Historical_41_Evaluation_2025-05-08T07:45:06Z_Target_Earth,2456593.591666667,2456230.9583333335,2456230.9583333335,,2456230.9583333335,3,Earth

@@ -28,7 +28,7 @@ use Count::{AtLeast, Exact};
 /// which would only hide a provider that is down.
 const LIST_TIMEOUT: Duration = Duration::from_secs(180);
 
-const EXPECTED: [(&str, Count); 128] = [
+const EXPECTED: [(&str, Count); 131] = [
     ("juno-magnetopause", Exact(243)),
     ("juno-bow-shock", Exact(75)),
     ("cassini-magnetopause", Exact(2123)),
@@ -160,6 +160,9 @@ const EXPECTED: [(&str, Count); 128] = [
     ("tums-saturn-hfa", AtLeast(17)),
     ("tums-jupiter-other", AtLeast(2)),
     ("noaa-solar-proton-events", AtLeast(320)),
+    ("sidc-flares", AtLeast(8500)),
+    ("sidc-cmes", AtLeast(790)),
+    ("sidc-icme-arrivals", AtLeast(284)),
 ];
 
 /// How many events a run publishes: rows a file repeats share their uuid and are one event.

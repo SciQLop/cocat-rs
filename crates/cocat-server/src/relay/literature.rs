@@ -33,6 +33,11 @@ const MIRROR_PAUSE: Duration = Duration::from_secs(10);
 const MAX_UNZIPPED: usize = 512 * 1024 * 1024;
 const SHARP_FILE: &str = "https://sharp.fmi.fi/wp-content/All_shocks.csv";
 const NOAA_PROTON_EVENTS: &str = "https://www.ngdc.noaa.gov/stp/space-weather/interplanetary-data/solar-proton-events/SEP%20page%20code.html";
+const SIDC_FLARE: &str = "https://vo-tap.oma.be/tap/sync?REQUEST=doQuery&LANG=ADQL&RESPONSEFORMAT=csv&QUERY=SELECT%20granule_uid%2C%20fl_class%20AS%20class%2C%20fl_starttime%20AS%20start_time%2C%20fl_peaktime%20AS%20peak_time%2C%20fl_endtime%20AS%20end_time%2C%20fl_issuetime%20AS%20issue_time%2C%20fl_locationevaluation_time%20AS%20location_time%2C%20fl_longitude_stonyhurst%20AS%20longitude_deg%2C%20fl_latitude_stonyhurst%20AS%20latitude_deg%20FROM%20sidc_flare.epn_core";
+const SIDC_ICME: &str = "https://vo-tap.oma.be/tap/sync?REQUEST=doQuery&LANG=ADQL&RESPONSEFORMAT=csv&QUERY=SELECT%20a.granule_uid%2C%20c.cme_departuretime%20AS%20departure_time%2C%20a.arrivaltime%20AS%20arrival%2C%20a.arrivaltime%20AS%20arrival_time%2C%20a.observedspeed%20AS%20observed_speed_km_s%2C%20g.observationtime%20AS%20impact_time%2C%20g.observedKmax%20AS%20observed_kmax%2C%20a.targetlocation%20AS%20target%20FROM%20sidc_icme_arrival.epn_core%20AS%20a%20JOIN%20link_cme__icme_arrival.epn_links%20AS%20l%20ON%20l.icme_arrival_ref%20%3D%20a.granule_uid%20JOIN%20sidc_cme.epn_core%20AS%20c%20ON%20c.granule_uid%20%3D%20l.cme_ref%20LEFT%20OUTER%20JOIN%20link_cme__geomagnetic_impact.epn_links%20AS%20m%20ON%20m.cme_ref%20%3D%20l.cme_ref%20LEFT%20OUTER%20JOIN%20sidc_geomagnetic_impact.epn_core%20AS%20g%20ON%20g.granule_uid%20%3D%20m.geomagnetic_impact_ref";
+const SIDC_CME: &str = "https://vo-tap.oma.be/tap/sync?REQUEST=doQuery&LANG=ADQL&RESPONSEFORMAT=csv&QUERY=SELECT%20granule_uid%2C%20cme_departuretime%20AS%20departure_time%2C%20cme_issuetime%20AS%20issue_time%2C%20cme_backsided%20AS%20backsided%2C%20cme_3d_consolidated_time21_5%20AS%20at_21_5_rs_time%2C%20cme_3d_consolidated_principallongitude%20AS%20longitude_deg%2C%20cme_3d_consolidated_principallatitude%20AS%20latitude_deg%2C%20cme_3d_consolidated_width%20AS%20width_deg%2C%20cme_3d_consolidated_speed%20AS%20speed_km_s%2C%20cme_3d_consolidated_sourcelongitude%20AS%20source_longitude_deg%2C%20cme_3d_consolidated_sourcelatitude%20AS%20source_latitude_deg%20FROM%20sidc_cme.epn_core";
+const SIDC_FOLDER: &str = "Literature/Sun/SIDC space weather evaluations";
+const SIDC_CREDIT: &str = "Solar Influences Data analysis Center (SIDC), Royal Observatory of Belgium, space weather evaluations by the forecasters on duty, served by the SIDC VO-TAP service, https://vo-tap.oma.be/tap; the service states no licence. In case of doubt, ask the SIDC.";
 const CARRINGTON_FILE: &str = "https://cdaweb.gsfc.nasa.gov/pub/event_lists/carrington_event_1859_auroral_sightings/Great_Magnetic_Storm_of_1859_List_of_Auroral_Sightings.csv";
 
 /// One event read from a file: its key within the list, its ends and its attributes.
@@ -239,7 +244,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 313] = [
+static LISTS: [List; 316] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3912,6 +3917,39 @@ static LISTS: [List; 313] = [
         read: kept_table,
         part: "",
     },
+    List {
+        key: "sidc-flares",
+        folder: SIDC_FOLDER,
+        name: "Flares evaluated by the SIDC forecasters, since March 2024",
+        about: "The solar flares that the forecasters on duty at the SIDC (Royal Observatory of Belgium) evaluate, as a rule those of GOES class C and above, from 25 March 2024; about 8,500 when added, and growing. Each event runs from the flare's start to its end, to the minute. Attributes: `class`, the GOES class (absent for some); `peak_time`; `issue_time`, when the forecaster evaluated it; `location_time`, when its location was estimated (the peak time when the forecaster made the flare by hand from AIA images); and `longitude_deg` and `latitude_deg`, the location in Stonyhurst coordinates. The event's id is the SIDC's identifier of this evaluation. Read on each run from the SIDC VO-TAP table sidc_flare.",
+        credit: SIDC_CREDIT,
+        url: "https://vo-tap.oma.be/tap",
+        files: Files::Remote(&[SIDC_FLARE]),
+        read: sidc_table,
+        part: "start_time end_time",
+    },
+    List {
+        key: "sidc-cmes",
+        folder: SIDC_FOLDER,
+        name: "CMEs evaluated by the SIDC forecasters, since 2013",
+        about: "The coronal mass ejections that the forecasters on duty at the SIDC (Royal Observatory of Belgium) evaluate, from January 2013 (the earlier ones entered as historical evaluations in May 2025); about 790 when added, and growing. Each event is the CME's departure time, the earliest of its 2D detections, to the minute. Attributes: `issue_time`, when it was evaluated; `backsided`, whether it comes from the far side of the Sun; and, for the CMEs with a consolidated 3D estimate (about 130): `at_21_5_rs_time`, the estimated time at 21.5 solar radii; `longitude_deg` and `latitude_deg`, its principal direction in Stonyhurst coordinates; `width_deg` and `speed_km_s`, its deprojected width and speed; and `source_longitude_deg` and `source_latitude_deg`, its source region. The event's id is the SIDC's identifier of this evaluation. Read on each run from the SIDC VO-TAP table sidc_cme.",
+        credit: SIDC_CREDIT,
+        url: "https://vo-tap.oma.be/tap",
+        files: Files::Remote(&[SIDC_CME]),
+        read: sidc_table,
+        part: "departure_time departure_time",
+    },
+    List {
+        key: "sidc-icme-arrivals",
+        folder: SIDC_FOLDER,
+        name: "ICME arrivals at Earth of the SIDC's CMEs, since 2013",
+        about: "The arrivals at Earth that the SIDC forecasters evaluated for their CMEs, from 2013; about 284 when added, and growing. Each event runs from the CME's departure from the Sun to the ICME's observed arrival, to the minute: the CME's transit. `observed_speed_km_s` is the largest observed speed of the arrival, and -1 when the ICME did not arrive (66 when added); such an event, like the two with no arrival time, is an instant at the departure. Three arrivals are written before their departure (one a year early, 2012-10-30 for a CME of 2013-10-28): these too are instants at the departure, and `arrival_time` keeps the arrival as written. `impact_time` and `observed_kmax` are the CME's observed geomagnetic impact, the time and largest K index (-1 when the expected impact did not come); `target` is Earth. The CME is the one of the SIDC CME list whose identifier the event's id holds. Read on each run from the SIDC VO-TAP tables sidc_icme_arrival, sidc_cme and sidc_geomagnetic_impact, joined by their link tables.",
+        credit: SIDC_CREDIT,
+        url: "https://vo-tap.oma.be/tap",
+        files: Files::Remote(&[SIDC_ICME]),
+        read: sidc_table,
+        part: "departure_time arrival",
+    },
 ];
 
 /// Every list: those read from their own sources, then those VizieR keeps.
@@ -5750,6 +5788,65 @@ fn table_rows(html: &str) -> Vec<Vec<String>> {
                 .collect()
         })
         .collect()
+}
+
+/// A table of the SIDC's VO-TAP service, asked as CSV: `granule_uid` keys each row, and a
+/// column whose name ends in `_time` holds a Julian day. `part` names the start and stop
+/// columns; a stop that is missing or before the start makes the event an instant.
+fn sidc_table(text: &str, part: &str) -> Result<Vec<Item>, String> {
+    let (start, stop) = part.split_once(' ').ok_or("part: start and stop columns")?;
+    let mut reader = csv::ReaderBuilder::new().from_reader(text.as_bytes());
+    let headers = reader.headers().map_err(|error| error.to_string())?.clone();
+    reader
+        .records()
+        .map(|record| {
+            let record = record.map_err(|error| error.to_string())?;
+            let cell = |name: &str| {
+                headers
+                    .iter()
+                    .position(|header| header == name)
+                    .and_then(|at| record.get(at))
+            };
+            let first = cell(start)
+                .and_then(julian_day)
+                .ok_or_else(|| format!("bad {start} in {record:?}"))?;
+            let last = cell(stop)
+                .and_then(julian_day)
+                .map_or(first, |last| last.max(first));
+            let cells: Vec<(&str, String)> = headers
+                .iter()
+                .zip(record.iter())
+                .filter(|(header, _)| !["granule_uid", start, stop].contains(header))
+                .map(|(header, cell)| match header.ends_with("_time") {
+                    true => (
+                        header,
+                        julian_day(cell)
+                            .and_then(|at| at.rfc3339().ok())
+                            .unwrap_or_default(),
+                    ),
+                    false => (header, cell.to_owned()),
+                })
+                .collect();
+            let mut attributes = Map::new();
+            keep(
+                &mut attributes,
+                cells.iter().map(|(name, cell)| (*name, cell.as_str())),
+            );
+            Ok(Item {
+                id: cell("granule_uid").ok_or("no granule_uid")?.to_owned(),
+                start: first,
+                stop: last,
+                attributes,
+            })
+        })
+        .collect()
+}
+
+/// A Julian day, to the second: the SIDC's times are given to the minute.
+fn julian_day(cell: &str) -> Option<Timestamp> {
+    let day: f64 = cell.trim().parse().ok()?;
+    let seconds = ((day - 2_440_587.5) * 86_400.0).round();
+    Timestamp::from_unix_nanos(seconds as i64 * 1_000_000_000)
 }
 
 /// NOAA's solar proton events affecting the Earth environment: one HTML table, ten cells per
@@ -9541,6 +9638,41 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let first = starting_at(&shocks, "1995-01-01T19:35:00Z");
         assert_eq!(first.attributes["min_smr_nt"], json!(10.3), "no stray x");
         assert_eq!(first.attributes["monitor"], json!("Wind"));
+    }
+
+    #[test]
+    fn the_sidc_tables_turn_julian_days_into_times() {
+        let flares = sidc_table(
+            include_str!("../../tests/fixtures/relay/literature_sidc_flares.csv"),
+            "start_time end_time",
+        )
+        .unwrap();
+        let flare = starting_at(&flares, "2024-03-25T14:56:00Z");
+        assert_eq!(flare.id, "SIDC_Flare_185_2024-03-25T15:01:00Z");
+        assert_eq!(flare.stop, at("2024-03-25T15:07:00Z"));
+        assert_eq!(flare.attributes["peak_time"], json!("2024-03-25T15:01:00Z"));
+        assert_eq!(flare.attributes["class"], json!("C7.8"));
+        assert!(!flare.attributes.contains_key("start_time"));
+    }
+
+    #[test]
+    fn an_icme_that_never_arrived_or_arrived_before_leaving_is_its_departure() {
+        let icmes = sidc_table(
+            include_str!("../../tests/fixtures/relay/literature_sidc_icme_arrivals.csv"),
+            "departure_time arrival",
+        )
+        .unwrap();
+        let arrived = starting_at(&icmes, "2013-05-12T00:12:00Z");
+        assert_eq!(arrived.stop, at("2013-05-15T08:00:00Z"));
+        let never = starting_at(&icmes, "2026-10-20T08:00:00Z");
+        assert_eq!(never.stop, never.start);
+        assert_eq!(never.attributes["observed_speed_km_s"], json!(-1.0));
+        let backwards = starting_at(&icmes, "2013-10-28T02:12:00Z");
+        assert_eq!(backwards.stop, backwards.start);
+        assert_eq!(
+            backwards.attributes["arrival_time"],
+            json!("2012-10-30T11:00:00Z")
+        );
     }
 
     #[test]
