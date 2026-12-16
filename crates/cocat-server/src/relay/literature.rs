@@ -32,6 +32,7 @@ const MIRROR_PAUSE: Duration = Duration::from_secs(10);
 /// How much text an archive may unpack to: a guard against a damaged or hostile one.
 const MAX_UNZIPPED: usize = 512 * 1024 * 1024;
 const SHARP_FILE: &str = "https://sharp.fmi.fi/wp-content/All_shocks.csv";
+const NOAA_PROTON_EVENTS: &str = "https://www.ngdc.noaa.gov/stp/space-weather/interplanetary-data/solar-proton-events/SEP%20page%20code.html";
 const CARRINGTON_FILE: &str = "https://cdaweb.gsfc.nasa.gov/pub/event_lists/carrington_event_1859_auroral_sightings/Great_Magnetic_Storm_of_1859_List_of_Auroral_Sightings.csv";
 
 /// One event read from a file: its key within the list, its ends and its attributes.
@@ -235,7 +236,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 282] = [
+static LISTS: [List; 283] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3557,6 +3558,17 @@ static LISTS: [List; 282] = [
         read: kept_table,
         part: "",
     },
+    List {
+        key: "noaa-solar-proton-events",
+        folder: "Literature/Heliosphere",
+        name: "Solar proton events affecting the Earth environment, since 1976 (NOAA SWPC)",
+        about: "NOAA's list of the solar proton events affecting the Earth environment, from April 1976: the events in which the >10 MeV proton flux at geostationary orbit (GOES) reaches 10 pfu, the threshold of NOAA's S1 radiation storm. Each event runs from its begin, when the flux crosses 10 pfu, to its maximum, to the minute; the list gives no end. Attributes: the >10 MeV peak flux (pfu), the NOAA region and the location of the associated flare (or Farside, Beyond the limb...), the flare (class, optical importance, and its maximum as the list writes it), whether a type II and a type IV radio burst were seen, the CME's linear speed, and the list's notes. N/A cells are left out. Read on each run from the NCEI copy of the list, which grows with each new event; the page's usual host, umbra.nascom.nasa.gov, no longer answers. One row of the page holds two events (29 January and 9 February 2024), and two events begin at the same minute (6 January 2014): each is kept.",
+        credit: "NOAA Space Weather Prediction Center, Solar Proton Events Affecting the Earth Environment, via NOAA NCEI, https://www.ngdc.noaa.gov/stp/space-weather/interplanetary-data/solar-proton-events/SEP%20page%20code.html (US government work, public domain).",
+        url: NOAA_PROTON_EVENTS,
+        files: Files::Remote(&[NOAA_PROTON_EVENTS]),
+        read: noaa_proton_events,
+        part: "",
+    },
 ];
 
 /// Every list: those read from their own sources, then those VizieR keeps.
@@ -5395,6 +5407,75 @@ fn table_rows(html: &str) -> Vec<Vec<String>> {
                 .collect()
         })
         .collect()
+}
+
+/// NOAA's solar proton events affecting the Earth environment: one HTML table, ten cells per
+/// event (begin, maximum, >10 MeV peak in pfu, region, location, flare, type II, type IV, CME
+/// speed, notes). A row of the page can hold two events, a `<tr>` being missing.
+fn noaa_proton_events(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    const NAMES: [&str; 8] = [
+        "peak_flux_pfu",
+        "region",
+        "location",
+        "flare",
+        "type_ii",
+        "type_iv",
+        "cme_speed_km_s",
+        "notes",
+    ];
+    table_rows(text)
+        .iter()
+        .flat_map(|row| row.chunks(10))
+        .filter(|cells| cells.len() == 10 && noaa_time(&cells[0]).is_some())
+        .map(|cells| {
+            let start = noaa_time(&cells[0]).ok_or("no begin")?;
+            let peak = noaa_time(&cells[1]).ok_or_else(|| format!("bad maximum in {cells:?}"))?;
+            let flux = cells[2].replace(',', "");
+            let notes = cells[9].replace("Flux Plot", "").replace("a>", "");
+            let values = [
+                &flux, &cells[3], &cells[4], &cells[5], &cells[6], &cells[7], &cells[8], &notes,
+            ];
+            let mut attributes = Map::new();
+            keep(
+                &mut attributes,
+                NAMES
+                    .into_iter()
+                    .zip(values.map(|cell| cell.trim()))
+                    .filter(|(_, cell)| *cell != "N/A"),
+            );
+            Ok(Item {
+                // Two events begin on 2014-01-06 at 09:15: the maximum tells them apart.
+                id: format!("{}/{}", cells[0], cells[1]),
+                start,
+                stop: peak.max(start),
+                attributes,
+            })
+        })
+        .collect()
+}
+
+/// NOAA's `1976 04/30 2120`: year, month/day, hour and minute. One cell writes the last
+/// space as a slash (`1979 07/07/1010`).
+fn noaa_time(cell: &str) -> Option<Timestamp> {
+    let parts: Vec<&str> = cell
+        .split([' ', '/'])
+        .filter(|part| !part.is_empty())
+        .collect();
+    let [year, month, day, clock] = parts[..] else {
+        return None;
+    };
+    let (hour, minute) = (
+        clock.get(..2)?.parse().ok()?,
+        clock.get(2..4)?.parse().ok()?,
+    );
+    utc(
+        year.parse().ok()?,
+        month.parse().ok()?,
+        day.parse().ok()?,
+        hour,
+        minute,
+        0.0,
+    )
 }
 
 /// A day of the year with its fraction, as the CfA writes a shock's time.
@@ -9117,6 +9198,34 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let first = starting_at(&shocks, "1995-01-01T19:35:00Z");
         assert_eq!(first.attributes["min_smr_nt"], json!(10.3), "no stray x");
         assert_eq!(first.attributes["monitor"], json!("Wind"));
+    }
+
+    #[test]
+    fn the_noaa_proton_events_split_a_row_that_holds_two() {
+        let events = noaa_proton_events(
+            include_str!("../../tests/fixtures/relay/literature_noaa_proton_events.html"),
+            "",
+        )
+        .unwrap();
+        assert_eq!(events.len(), 8, "7 rows, one of them holding two events");
+        let ids: std::collections::HashSet<_> = events.iter().map(|event| &event.id).collect();
+        assert_eq!(ids.len(), 8, "two events begin on 2014-01-06 at 09:15");
+        let typo = starting_at(&events, "1979-07-07T00:15:00Z");
+        assert_eq!(
+            typo.stop,
+            at("1979-07-07T10:10:00Z"),
+            "07/07/1010 for 07/07 1010"
+        );
+        let first = starting_at(&events, "1976-04-30T21:20:00Z");
+        assert_eq!(first.stop, at("1976-05-01T17:00:00Z"));
+        assert_eq!(first.attributes["peak_flux_pfu"], json!(12.0));
+        assert!(!first.attributes.contains_key("type_ii"), "N/A is no value");
+        let second_of_row = starting_at(&events, "2024-02-09T15:30:00Z");
+        assert_eq!(
+            second_of_row.attributes["location"],
+            json!("Beyond SW limb")
+        );
+        assert_eq!(second_of_row.attributes["type_iv"], json!("Yes"));
     }
 
     #[test]
