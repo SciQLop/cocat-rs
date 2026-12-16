@@ -33,8 +33,9 @@ file opened. None is already in `literature.rs` (checked by DOI and by author).
 ## Needs a decision
 
 Decided 2026-12-16: import them all; a list with no clear licence says to cite the paper and,
-in case of doubt, to ask the authors. Done so far: RibbonDB, McCauley filament eruptions,
-CoSEE-Cat. Still to do: e-CALLISTO, SEEDS, IZMIRAN, HEK, McPherron, SWPC reports, SIDC TAP.
+in case of doubt, to ask the authors. Done: RibbonDB, McCauley filament eruptions, CoSEE-Cat, e-CALLISTO (2020-2026), SEEDS (LASCO,
+COR2-A, COR2-B), IZMIRAN FEID (from its MariaDB, 1954-2021), McPherron, TRACERS (both Halekas
+deposits; the type codes are in the record). Still to do: HEK, SWPC reports, SIDC TAP.
 
 - **Licence unclear:** e-CALLISTO radio bursts (only "free to use"), CoSEE-Cat (cite only),
   RibbonDB, McCauley AIA filament eruptions, IZMIRAN Forbush database ("all rights reserved"),
@@ -47,6 +48,8 @@ CoSEE-Cat. Still to do: e-CALLISTO, SEEDS, IZMIRAN, HEK, McPherron, SWPC reports
 - **Missing legend:** TRACERS cusp boundaries (Halekas 2026). The type codes are not explained.
 
 ## Lower priority, also verified
+
+✅ All imported 2026-12-16 (22 lists), except the Solar Jet Hunter.
 
 Huang PSP switchbacks E1–24 (zenodo 18226177), Li & Shi PSP switchbacks (21314515), Helios
 SERPENTINE SEPs (12204702), Mohan DH type II and type III lists (13993511, 21133265), MADCAT
