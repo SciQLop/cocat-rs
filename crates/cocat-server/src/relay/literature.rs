@@ -235,7 +235,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 278] = [
+static LISTS: [List; 282] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3508,6 +3508,52 @@ static LISTS: [List; 278] = [
         credit: "Nedal, Shalaby, Mahrous, Long, Cuddy and Gallagher (2026), A Catalogue of Coronal Mass Ejections and Their In-Situ Arrivals at Earth, STEREO and Solar Orbiter, 1996-2026, version 1.0, Zenodo, https://doi.org/10.5281/zenodo.23785168, licence CC-BY-4.0; see Nedal, Shalaby, Mahrous, Long and Gallagher, Advances in Space Research (submitted). The catalogue republishes links and forecasts from Richardson and Cane, DONKI and the CCMC Scoreboard: follow each source's terms and cite the list named in `association_source` and `named_by`.",
         url: "https://doi.org/10.5281/zenodo.23785168",
         files: Files::Kept(include_str!("data/nedal_2026_cme_arrivals.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "rbsp-plumes-hartley",
+        folder: "Literature/Earth",
+        name: "Plasmaspheric plumes crossed by the Van Allen Probes, 2012-2019 (Hartley)",
+        about: "The 1,740 plasmaspheric plume density structures that Hartley identified in Van Allen Probes data, 17 September 2012 to 7 October 2019: 1,075 crossed by probe A and 665 by probe B, as `probe` says. Each event runs from the boundary where the spacecraft enters the plume to the one where it leaves it, to the millisecond. Converted once from the files rbsp-a_plume_list.txt and rbsp-b_plume_list.txt of the Iowa Research Online deposit.",
+        credit: "Hartley (2022), List of Plasmaspheric Plumes from Van Allen Probes (RBSP), University of Iowa, https://doi.org/10.25820/data.006173, licence ODC-By-1.0.",
+        url: "https://doi.org/10.25820/data.006173",
+        files: Files::Kept(include_str!("data/hartley_2022_rbsp_plumes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "ribbondb-kazachenko",
+        folder: "Literature/Sun",
+        name: "Flare ribbons and their reconnection flux, SDO, C1 and above, 2010-2016 (RibbonDB, Kazachenko et al. 2017)",
+        about: "The 3,135 flares of class C1 and above, 12 June 2010 to 17 April 2016, whose ribbons Kazachenko, Lynch, Welsch and Sun measured in SDO/AIA 1600 Å images, with the magnetic flux they swept from SDO/HMI magnetograms. Each event runs from the GOES start of the flare to its end, to the minute, and `peak_time` is the GOES peak. Attributes: the database key (date, time, active region and class), the GOES peak flux (W/m²), the flare's latitude and longitude, the NOAA active region, the active region's unsigned flux and area, the ribbons' reconnection flux and area with their uncertainties (Mx, cm²), and the ribbons' share of the region's flux and area (%). The file holds 3,137 rows; two repeat another flare and are kept once. Converted once from ribbondb_v1.0.csv.",
+        credit: "Kazachenko, Lynch, Welsch and Sun (2017), RibbonDB v1.0, http://solarmuri.ssl.berkeley.edu/~kazachenko/RibbonDB/, no licence stated, cite the paper: A Database of Flare Ribbon Properties from the Solar Dynamics Observatory. I. Reconnection Flux, ApJ 845, 49, https://doi.org/10.3847/1538-4357/aa7ed6. In case of doubt, ask the authors.",
+        url: "http://solarmuri.ssl.berkeley.edu/~kazachenko/RibbonDB/",
+        files: Files::Kept(include_str!("data/kazachenko_2017_ribbondb.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "aia-filament-eruptions-mccauley",
+        folder: "Literature/Sun",
+        name: "Prominence and filament eruptions seen by SDO/AIA, 2010-2014 (McCauley et al. 2015)",
+        about: "The 977 prominence and filament eruptions of the SDO/AIA Filament Eruption Catalog, 24 April 2010 to 19 October 2014, taken from the HEK filament eruption events and characterised by McCauley, Su, Schanche, Evans, Su, McKillop and Reeves. Each event runs from the eruption's start to its end in the catalogue's movie, to the second. Attributes: the catalogue id and its page, the position (arcsec), an interest rating from 1 to 5, and, for 924 eruptions, the filament type (QS quiescent, AR active region, IP intermediate, PC polar crown, TE as the catalogue writes it), the eruption (F full, P partial, C confined), symmetry (S, A), direction (R radial, NR non-radial, S sideways), apparent twist, writhe and vertical threads (Y, N), a coronal cavity (Y, N, D during), the flares in the field of view, the CME (Y, N or its speed), the HEK box (arcsec) and the HEK event id. A question mark is the catalogue's uncertain value; a dash, no value, is left out. The catalogue's 61 duplicate rows (rating -1), which have no times, are left out. Converted once from catalog_table.txt.",
+        credit: "McCauley, Su, Schanche, Evans, Su, McKillop and Reeves (2015), SDO/AIA Filament Eruption Catalog, https://aia.cfa.harvard.edu/filament/, no licence stated, cite the paper: Prominence and Filament Eruptions Observed by the Solar Dynamics Observatory: Statistical Properties, Kinematics, and Online Catalog, Solar Physics 290, 1703-1740, https://doi.org/10.1007/s11207-015-0699-7. In case of doubt, ask the authors.",
+        url: "https://aia.cfa.harvard.edu/filament/",
+        files: Files::Kept(include_str!(
+            "data/mccauley_2015_aia_filament_eruptions.csv"
+        )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cosee-cat-warmuth",
+        folder: "Literature/Heliosphere",
+        name: "Solar energetic electron events at Solar Orbiter with their solar sources, 2020-2022 (CoSEE-Cat DR1, Warmuth et al. 2025)",
+        about: "The 303 solar energetic electron events of CoSEE-Cat data release 1, 17 November 2020 to 30 December 2022, seen by Solar Orbiter's EPD and tied to their solar sources with STIX, EUI, RPW and Metis. Each event runs from the EPD onset to the peak, to the second. The 67 attributes are the catalogue's fields, named with their unit: the spacecraft's distance and position, the onset, peak, peak intensity and energy, the injection time by time shifting (TSA) and by velocity dispersion (VDA, with path length and uncertainties), the anisotropy (small, medium, large), composition (impulsive 231, gradual 58, intermediate 5), whether the event is part of a series or dispersive, the GOES class and STIX's estimate, the STIX flare (peak times, maximum energy, position, active region, quality of the EPD link), up to three EUI sources with their type, the RPW type III bursts (time, frequency, number) and type II, Metis, and the magnetic connection's longitude and latitude with a confidence from 1 to 4. A status of 1 means the instrument saw something, 0 that it did not; EUI's cor means occulted. Converted once from the catalogue's TAP service, table coseecat_dr1.main.",
+        credit: "Warmuth, Schuller, Gómez-Herrero, Cernuda, Carcaboso, Mason, Dresing, Pacheco, Rodríguez-García, Jarry et al. (2025), CoSEE-Cat: A Comprehensive Solar Energetic Electron event Catalogue obtained from combined in situ and remote-sensing observations from Solar Orbiter, A&A 701, A20, https://doi.org/10.1051/0004-6361/202554830; catalogue at https://coseecat.aip.de, no licence stated, cite the paper. In case of doubt, ask the authors.",
+        url: "https://coseecat.aip.de",
+        files: Files::Kept(include_str!("data/warmuth_2025_cosee_cat.csv")),
         read: kept_table,
         part: "",
     },
@@ -9099,6 +9145,10 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("soler-flares", 367),
             ("soler-cmes", 231),
             ("cme-arrivals-nedal", 1_684),
+            ("rbsp-plumes-hartley", 1_740),
+            ("ribbondb-kazachenko", 3_135),
+            ("aia-filament-eruptions-mccauley", 977),
+            ("cosee-cat-warmuth", 303),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
