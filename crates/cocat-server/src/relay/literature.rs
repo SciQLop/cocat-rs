@@ -227,7 +227,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 254] = [
+static LISTS: [List; 255] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3234,6 +3234,17 @@ static LISTS: [List; 254] = [
         files: Files::Kept(include_str!(
             "data/goetz_2026_rosetta_density_increases.csv"
         )),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "ip-shocks-oliveira",
+        folder: "Literature/Heliosphere",
+        name: "Interplanetary shocks at L1 and their impact on Earth, Wind, ACE and DSCOVR, 1995-2024 (Oliveira)",
+        about: "The 650 interplanetary shocks of Oliveira's shock data base, January 1995 to December 2024, seen at L1 by Wind (341), ACE (268) or DSCOVR (41), as `monitor` says. Each event is the shock's arrival at the monitor, to the minute; `ground_onset_time` is the onset of the ground magnetometers' response (24 fall on the next day). Attributes: the shock normal in GSE, the impact angle (between the normal and the Sun-Earth line, 180° for a head-on shock), the normal's angle in the GSE YZ plane and the shock angle θBn (deg), the shock, sound, Alfvén and fast magnetosonic speeds (km/s), the Alfvén and magnetosonic Mach numbers, the upstream and downstream ram pressures (nPa), the density, ram pressure and field compression ratios, IMF Bz upstream and downstream (nT), the monitor's GSE position (RE) at the shock, and the minimum SMR (nT) in the two hours after the impact. The author updates the list once a year. Converted once from the Zenodo file full_shock_list_2024.txt (version of 1 April 2025).",
+        credit: "Oliveira (2025), Interplanetary shock data base, Zenodo, https://doi.org/10.5281/zenodo.15121223, licence CC-BY-4.0; see Oliveira (2023), Interplanetary shock data base, Front. Astron. Space Sci. 10, https://doi.org/10.3389/fspas.2023.1240323.",
+        url: "https://doi.org/10.5281/zenodo.15121223",
+        files: Files::Kept(include_str!("data/oliveira_2025_ip_shocks.csv")),
         read: kept_table,
         part: "",
     },
@@ -8783,6 +8794,20 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             first.attributes["b_peak_time"],
             json!("2015-10-15T12:17:55Z")
         );
+    }
+
+    #[test]
+    fn the_oliveira_shocks_find_their_ground_onset_on_the_next_day() {
+        let shocks = kept_events("ip-shocks-oliveira");
+        assert_eq!(shocks.len(), 650);
+        let late = starting_at(&shocks, "1995-04-17T23:33:00Z");
+        assert_eq!(
+            late.attributes["ground_onset_time"],
+            json!("1995-04-18T00:28:00Z")
+        );
+        let first = starting_at(&shocks, "1995-01-01T19:35:00Z");
+        assert_eq!(first.attributes["min_smr_nt"], json!(10.3), "no stray x");
+        assert_eq!(first.attributes["monitor"], json!("Wind"));
     }
 
     #[test]
