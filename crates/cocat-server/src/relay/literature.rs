@@ -236,7 +236,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 286] = [
+static LISTS: [List; 287] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3599,6 +3599,17 @@ static LISTS: [List; 286] = [
         credit: "IZMIRAN Space Weather Prediction Center, Catalogue of the Forbush-effects and interplanetary disturbances (FEID), http://spaceweather.izmiran.ru/eng/dbs.html; see Belov, A. V. (2008), Forbush effects and their connection with solar, interplanetary and geomagnetic phenomena, Proceedings of the International Astronomical Union 4 (S257), 439-450, https://doi.org/10.1017/S1743921309029676. The site says all rights reserved. In case of doubt, ask the authors.",
         url: "http://spaceweather.izmiran.ru/eng/dbs.html",
         files: Files::Kept(include_str!("data/izmiran_feid_forbush_decreases.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "seeds-lasco-cmes",
+        folder: "Literature/Sun",
+        name: "CMEs detected automatically in LASCO C2 images, 1996-2026 (SEEDS)",
+        about: "The LASCO C2 catalogue of SEEDS (Solar Eruptive Event Detection System, George Mason University): 79,237 CMEs found and tracked by an automatic method in SOHO/LASCO C2 images, from 31 January 1996 to 22 August 2026. Each event is the CME's first detection in C2. Attributes: the number of frames it was tracked over (`frames`), its central position angle and angular width (deg), its speed from a linear fit to the height-time track (km/s) and its acceleration from a second-order fit (m/s2, absent when the page gives none), and `quicklook`, true when only quicklook data were available that day. SEEDS warns that an automated catalogue carries computational biases and that the detection rate follows the image cadence, which nearly doubled in 2010 when EIT was switched off. Several CMEs can begin in the same image at different position angles; rows that repeat exactly are kept once. Converted once from the monthly pages; later months are not read.",
+        credit: "SEEDS LASCO C2 CME catalogue, J. Zhang and the SEEDS team, George Mason University, http://spaceweather.gmu.edu/seeds/; see Olmedo, O., Zhang, J., Wechsler, H., Poland, A., and Borne, K. (2008), Automatic Detection and Tracking of Coronal Mass Ejections in Coronagraph Time Series, Solar Physics 248, 485-499, https://doi.org/10.1007/s11207-007-9104-5. The site states no licence. In case of doubt, ask the authors.",
+        url: "http://spaceweather.gmu.edu/seeds/lasco.php",
+        files: Files::Kept(include_str!("data/seeds_lasco_cmes.csv")),
         read: kept_table,
         part: "",
     },
@@ -9294,6 +9305,7 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("sml-substorm-onsets-mcpherron", 314_560),
             ("e-callisto-bursts", 18_920),
             ("forbush-decreases-izmiran-feid", 8_317),
+            ("seeds-lasco-cmes", 79_237),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
