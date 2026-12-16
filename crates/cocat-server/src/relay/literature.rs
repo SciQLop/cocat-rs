@@ -235,7 +235,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 277] = [
+static LISTS: [List; 278] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3497,6 +3497,17 @@ static LISTS: [List; 277] = [
         credit: SOLER,
         url: "https://doi.org/10.5281/zenodo.21370767",
         files: Files::Kept(include_str!("data/soler_cmes.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cme-arrivals-nedal",
+        folder: "Literature/Heliosphere",
+        name: "CMEs and their in-situ arrivals near Earth, at STEREO and at Solar Orbiter, 1996-2026 (Nedal et al.)",
+        about: "The 1,684 links between a LASCO CME and its arrival at a spacecraft that Nedal, Shalaby, Mahrous, Long, Cuddy and Gallagher catalogued, arrivals from 23 December 1996 to 17 September 2026: near Earth (OMNI, 910), STEREO-A (487), STEREO-B (132) and Solar Orbiter (155). Every link published by Richardson and Cane (414), DONKI (831) or the CCMC Scoreboard (43) is adopted, and a drag-based matcher adds graded links where no list gives one (396). `catalogue_tier` is main (1,576 links at 1,336 arrivals) or no signature (108 listed arrivals without an in-situ signature, which the authors leave out of their counts). Each event runs from the observed arrival (the shock, else a listed leading edge, else the start of the magnetic obstacle) to the end of the ICME's magnetic obstacle; 655 links have no obstacle end and are an instant. Near Earth the times are OMNI's, at the bow shock nose; `arrival_time_l1` is the arrival at the monitor. Several CMEs can be linked to one arrival: they share `icme_id`, and `cme_role` says which is primary; statistics of in-situ parameters should count each arrival once, through its primary CME. The 200 attributes are the table's columns, named in lower case with their unit: the CME (CDAW and DONKI parameters, height-time fits), the drag model's inputs and forecast, the spacecraft's position, the arrival, shock, sheath and magnetic obstacle parameters, the transit times, the arrival other catalogues report (Richardson and Cane, ICMECAT, Nieves-Chinchilla, CfA, DONKI, CCMC) and the official forecasts' errors. The column of figure paths is left out. Converted once from cme_icme_pair_table.csv in the Zenodo archive, version 1.0 (data cut-off 27 September 2026).",
+        credit: "Nedal, Shalaby, Mahrous, Long, Cuddy and Gallagher (2026), A Catalogue of Coronal Mass Ejections and Their In-Situ Arrivals at Earth, STEREO and Solar Orbiter, 1996-2026, version 1.0, Zenodo, https://doi.org/10.5281/zenodo.23785168, licence CC-BY-4.0; see Nedal, Shalaby, Mahrous, Long and Gallagher, Advances in Space Research (submitted). The catalogue republishes links and forecasts from Richardson and Cane, DONKI and the CCMC Scoreboard: follow each source's terms and cite the list named in `association_source` and `named_by`.",
+        url: "https://doi.org/10.5281/zenodo.23785168",
+        files: Files::Kept(include_str!("data/nedal_2026_cme_arrivals.csv")),
         read: kept_table,
         part: "",
     },
@@ -9087,6 +9098,7 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("soler-sep", 291),
             ("soler-flares", 367),
             ("soler-cmes", 231),
+            ("cme-arrivals-nedal", 1_684),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
