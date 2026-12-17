@@ -66,7 +66,11 @@ Done: Wang, Fu and Cao 2026 (16 events, `mms-edr-xlines-wang`) and Webster et al
 (32 events, `mms-dayside-edrs-webster`, typed from the arXiv table image and checked against
 Wang's 16).
 
-Backlog: Huang et al. 2025, Reviews of Modern Plasma Physics 9, 4,
-https://doi.org/10.1007/s41614-025-00179-6. Closed review; neither the LPP nor the Jussieu
-network has access. Vincent Génot is looking for a copy. When it comes, compare its EDR events
-with Webster, Wang and Lenouvel and add what is new.
+Huang et al. 2025 (Reviews of Modern Plasma Physics 9, 4, https://doi.org/10.1007/s41614-025-00179-6),
+read on 2026-12-17 from a copy Vincent Génot found: a review with no tables and no event list.
+It names two observed EDRs, 16 October 2015 (Webster's A03) and 11 July 2017 (Torbert et al.
+2018, magnetotail), and cites Fu et al. 2019 (GRL 46, 48, https://doi.org/10.1029/2018GL080449)
+for 12 magnetopause EDRs with radial nulls. Nothing to import from the review itself.
+
+Backlog: Fu et al. 2019's 12 EDRs, if the paper lists them. It is free to read on Wiley (no
+licence), but Wiley's bot check stops automated downloads; needs a copy saved by hand.
