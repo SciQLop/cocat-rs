@@ -75,6 +75,9 @@ async fn list(
     ApiPath(room_id): ApiPath<String>,
 ) -> Result<Json<CatalogueList>, ApiError> {
     membership(&state, &room_id, user.id).await?;
+    if let Some(catalogues) = crate::public_pages::catalogues(&state, &room_id).await {
+        return Ok(Json(CatalogueList { catalogues }));
+    }
     let catalogues = state
         .rooms
         .read(&room_id, |doc| {
@@ -146,9 +149,13 @@ async fn events(
     CurrentUser(user): CurrentUser,
     ApiPath((room_id, catalogue)): ApiPath<(String, String)>,
     Query(query): Query<EventsQuery>,
-) -> Result<Json<EventsPage>, ApiError> {
+) -> Result<Response, ApiError> {
     membership(&state, &room_id, user.id).await?;
     let range = Range::parse(&query)?;
+    if let Some(page) = crate::public_pages::events(&state, &room_id, &catalogue, &range).await {
+        let json = HeaderValue::from_static("application/json");
+        return Ok(([(header::CONTENT_TYPE, json)], page).into_response());
+    }
     let id = catalogue.clone();
     let page = state
         .rooms
@@ -164,7 +171,7 @@ async fn events(
         .await?
         .ok_or_else(|| unknown(&catalogue))?
         .map_err(|error| ApiError::Unprocessable(error.to_string()))?;
-    Ok(Json(page))
+    Ok(Json(page).into_response())
 }
 
 async fn votable(state: &AppState, room_id: &str, uuid: &str) -> Result<Response, ApiError> {
@@ -203,7 +210,7 @@ fn invalid(detail: &str) -> ApiError {
 }
 
 /// The events of one page: the time window, the page size and where the last page stopped.
-struct Range {
+pub(crate) struct Range {
     start: Option<Timestamp>,
     stop: Option<Timestamp>,
     limit: usize,
@@ -233,35 +240,51 @@ impl Range {
     }
 
     /// An event belongs to the window when the two intervals overlap, either bound open.
-    fn covers(&self, event: &EventRecord) -> bool {
-        self.start.is_none_or(|start| event.stop >= start)
-            && self.stop.is_none_or(|stop| event.start <= stop)
+    fn covers(&self, start: Timestamp, stop: Timestamp) -> bool {
+        self.start.is_none_or(|from| stop >= from) && self.stop.is_none_or(|to| start <= to)
     }
 
-    // simplify: every page filters and sorts the whole catalogue and a closed room is
-    // parsed again per page; add a short-lived read cache when the UI pages through big
-    // closed rooms.
     fn page(self, events: Vec<EventRecord>) -> EventsPage {
-        let mut selected: Vec<EventRecord> = events
-            .into_iter()
-            .filter(|event| self.covers(event))
-            .filter(|event| match &self.after {
-                None => true,
-                Some((micros, uuid)) => (event.start.unix_micros(), &event.uuid) > (*micros, uuid),
-            })
-            .collect();
-        let more = selected.len() > self.limit;
-        selected.truncate(self.limit);
-        let next = if more {
-            selected.last().map(position)
-        } else {
-            None
-        };
+        let (events, next) = self.pick(events, |event| {
+            (event.start, event.stop, event.uuid.as_str())
+        });
         EventsPage {
-            events: selected,
+            events,
             next,
             origins: BTreeMap::new(),
         }
+    }
+
+    /// The page of `items`, in start order, with the cursor of the next page when there is
+    /// one; `key` gives an item's start, stop and uuid.
+    // simplify: every page filters the whole catalogue, and a closed project's room is parsed
+    // again per page; public catalogues read their pages from a kept snapshot instead.
+    pub(crate) fn pick<T>(
+        &self,
+        items: impl IntoIterator<Item = T>,
+        key: impl Fn(&T) -> (Timestamp, Timestamp, &str),
+    ) -> (Vec<T>, Option<String>) {
+        let mut selected: Vec<T> = items
+            .into_iter()
+            .filter(|item| {
+                let (start, stop, uuid) = key(item);
+                self.covers(start, stop)
+                    && match &self.after {
+                        None => true,
+                        Some((micros, after)) => {
+                            (start.unix_micros(), uuid) > (*micros, after.as_str())
+                        }
+                    }
+            })
+            .take(self.limit + 1)
+            .collect();
+        let more = selected.len() > self.limit;
+        selected.truncate(self.limit);
+        let next = selected.last().filter(|_| more).map(|item| {
+            let (start, _, uuid) = key(item);
+            position_of(start.unix_micros(), uuid)
+        });
+        (selected, next)
     }
 }
 
@@ -289,10 +312,6 @@ pub(crate) fn page_limit(text: &str) -> Result<usize, ApiError> {
 }
 
 /// A cursor names the last event of a page, so the next page starts strictly after it.
-fn position(event: &EventRecord) -> String {
-    position_of(event.start.unix_micros(), &event.uuid)
-}
-
 pub(crate) fn position_of(start_micros: i128, uuid: &str) -> String {
     URL_SAFE_NO_PAD.encode(format!("{start_micros}|{uuid}"))
 }

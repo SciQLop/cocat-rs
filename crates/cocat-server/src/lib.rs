@@ -30,6 +30,7 @@ pub mod openapi;
 pub mod password;
 pub mod presence;
 pub mod public_api;
+pub mod public_pages;
 pub mod public_search;
 pub mod public_snapshot;
 pub mod public_tags;

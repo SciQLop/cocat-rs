@@ -11,8 +11,11 @@
 //! Snapshots are written in the background, one at a time: loading the largest room takes
 //! minutes and gigabytes. A search never waits long for them: it answers from the snapshots
 //! there are, an out-of-date one included, and says how many catalogues are not indexed yet.
+//!
+//! A snapshot's first line also lists the room's catalogues: a public catalogue's pages are
+//! read from it rather than from its room (see `public_pages`).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -64,6 +67,8 @@ pub struct PublicIndex {
     building: Arc<Mutex<HashMap<String, watch::Receiver<bool>>>>,
     /// One rewrite at a time.
     builds: Arc<Semaphore>,
+    /// The snapshots read for catalogue pages.
+    pub(crate) pages: crate::public_pages::Pages,
 }
 
 impl Default for PublicIndex {
@@ -72,6 +77,7 @@ impl Default for PublicIndex {
             kept: Arc::default(),
             building: Arc::default(),
             builds: Arc::new(Semaphore::new(1)),
+            pages: crate::public_pages::Pages::default(),
         }
     }
 }
@@ -410,7 +416,7 @@ pub fn spawn_indexer(state: AppState) -> JoinHandle<()> {
     })
 }
 
-fn snapshot_path(state: &AppState, room_id: &str) -> PathBuf {
+pub(crate) fn snapshot_path(state: &AppState, room_id: &str) -> PathBuf {
     state
         .rooms
         .update_dir()
@@ -481,13 +487,11 @@ async fn snapshot(state: &AppState, room_id: &str, stamp: &str) -> Result<PathBu
     if snapshot_stamp(&path).as_deref() == Some(stamp) {
         return Ok(path);
     }
-    let header = Header {
-        stamp: stamp.to_owned(),
-    };
+    let stamp = stamp.to_owned();
     // The text while the room is loaded: events as structs weigh five times their JSON.
     let text = state
         .rooms
-        .read(room_id, move |doc| snapshot_text(doc, &header))
+        .read(room_id, move |doc| snapshot_text(doc, stamp))
         .await??;
     let written = path.clone();
     tokio::task::spawn_blocking(move || write_snapshot(&folder, &written, &text))
@@ -496,10 +500,15 @@ async fn snapshot(state: &AppState, room_id: &str, stamp: &str) -> Result<PathBu
     Ok(path)
 }
 
-fn snapshot_text(doc: &yrs::Doc, header: &Header) -> std::io::Result<Vec<u8>> {
+fn snapshot_text(doc: &yrs::Doc, stamp: String) -> std::io::Result<Vec<u8>> {
+    let txn = doc.transact();
     let everything = Predicate::And(Vec::new());
-    let events = model::search(&doc.transact(), &everything, Timestamp::now()).unwrap_or_default();
-    let mut text = serde_json::to_vec(header)?;
+    let events = model::search(&txn, &everything, Timestamp::now()).unwrap_or_default();
+    let header = Header {
+        stamp,
+        pages: Some(Listed::read(&txn, &events)),
+    };
+    let mut text = serde_json::to_vec(&header)?;
     for event in &events {
         text.push(b'\n');
         serde_json::to_writer(&mut text, event)?;
@@ -507,18 +516,80 @@ fn snapshot_text(doc: &yrs::Doc, header: &Header) -> std::io::Result<Vec<u8>> {
     Ok(text)
 }
 
+/// The snapshot's first line.
 #[derive(Serialize, Deserialize)]
-struct Header {
+pub(crate) struct Header {
     stamp: String,
+    /// What a catalogue page needs beside the events; a snapshot written before pages were
+    /// read from snapshots lacks it, and is written again.
+    #[serde(default)]
+    pages: Option<Listed>,
+}
+
+/// The room's catalogues, and which one the snapshot's lines are the events of.
+#[derive(Debug, Serialize, Deserialize)]
+pub(crate) struct Listed {
+    pub catalogues: Vec<model::CatalogueSummary>,
+    /// The catalogue that holds every live event and has no rule: its pages are the lines.
+    /// A rule may name the time now, so its events are not fixed in a file.
+    pub whole: Option<String>,
+    /// The names of the origins the events name, by id.
+    pub origins: BTreeMap<String, String>,
+}
+
+impl Listed {
+    fn read<T: yrs::ReadTxn>(txn: &T, events: &[EventRecord]) -> Self {
+        let live: HashSet<&str> = events.iter().map(|event| event.uuid.as_str()).collect();
+        let catalogues = model::catalogues(txn);
+        let whole = catalogues
+            .iter()
+            .filter(|catalogue| !catalogue.deleted && catalogue.rule.is_none())
+            .find(|catalogue| {
+                model::catalogue_events(txn, &catalogue.uuid)
+                    .and_then(Result::ok)
+                    .is_some_and(|members| {
+                        let members: HashSet<&str> =
+                            members.iter().map(|event| event.uuid.as_str()).collect();
+                        members == live
+                    })
+            })
+            .map(|catalogue| catalogue.uuid.clone());
+        let origins = events
+            .iter()
+            .filter_map(|event| event.origin.as_deref())
+            .collect::<HashSet<_>>()
+            .into_iter()
+            .filter_map(|id| Some((id.to_owned(), model::origin(txn, id)?.name)))
+            .collect();
+        Self {
+            catalogues,
+            whole,
+            origins,
+        }
+    }
 }
 
 fn snapshot_stamp(path: &Path) -> Option<String> {
+    let header = snapshot_header(path)?;
+    header.pages.is_some().then_some(header.stamp)
+}
+
+/// The first line of the snapshot at `path`, read alone.
+pub(crate) fn snapshot_header(path: &Path) -> Option<Header> {
     use std::io::BufRead as _;
     let file = std::fs::File::open(path).ok()?;
     let line = std::io::BufReader::new(file).lines().next()?.ok()?;
-    serde_json::from_str::<Header>(&line)
-        .ok()
-        .map(|header| header.stamp)
+    serde_json::from_str::<Header>(&line).ok()
+}
+
+impl Header {
+    pub(crate) fn stamp(&self) -> &str {
+        &self.stamp
+    }
+
+    pub(crate) fn into_pages(self) -> Option<Listed> {
+        self.pages
+    }
 }
 
 /// Written beside and renamed over, so a scan never reads half a file.

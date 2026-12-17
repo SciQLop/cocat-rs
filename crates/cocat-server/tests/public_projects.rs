@@ -1183,3 +1183,137 @@ async fn the_public_index_gives_each_catalogue_its_span_and_tags() {
         ])
     );
 }
+
+/// Events and one catalogue holding them all, written straight into `room`'s file, as the
+/// relay leaves a list.
+fn append_listed(world: &World, room: &str, catalogue: &str, events: &[(&str, &str)]) {
+    let doc = Doc::new();
+    let update = {
+        let mut txn = doc.transact_mut();
+        for (uuid, start) in events {
+            let at = Timestamp::parse(start).unwrap();
+            model::create_event(&mut txn, &EventRecord::new(*uuid, at, at)).unwrap();
+        }
+        let new = model::NewCatalogue {
+            uuid: catalogue.to_owned(),
+            name: "The list".to_owned(),
+            ..model::NewCatalogue::default()
+        };
+        model::create_catalogue(&mut txn, &new).unwrap();
+        let uuids: Vec<String> = events.iter().map(|(uuid, _)| (*uuid).to_owned()).collect();
+        model::add_catalogue_events(&mut txn, catalogue, &uuids);
+        txn.encode_update_v1()
+    };
+    let (mut store, _) = FileRoomStore::open(&world.update_dir, room).unwrap();
+    store.append(bytes::Bytes::from(update)).unwrap();
+    store.flush().unwrap();
+}
+
+/// 2026-12-17: opening McPherron's 314,560 onsets loaded its 205 MB room for the catalogue
+/// list and again for each page, 7 s apiece. A public catalogue's pages come from the index
+/// the public search keeps on disk, which holds every live event of it.
+#[tokio::test]
+async fn a_public_catalogues_pages_come_from_its_index_without_loading_it() {
+    let world = World::start().await;
+    let id = world.public(json!({"name": "Onsets"})).await;
+    append_listed(
+        &world,
+        &id,
+        "c1",
+        &[
+            ("e3", "2020-01-03T00:00:00Z"),
+            ("e1", "2020-01-01T00:00:00Z"),
+            ("e2", "2020-01-02T00:00:00Z"),
+        ],
+    );
+    let get = |path: String| {
+        let world = &world;
+        async move {
+            world
+                .call(Some(world.reader), Method::GET, &path, None)
+                .await
+        }
+    };
+    let uuids = |page: &Value| -> Vec<String> {
+        page["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|event| event["uuid"].as_str().unwrap().to_owned())
+            .collect()
+    };
+
+    let (status, _) = get("/api/public/events?q=".to_owned()).await;
+    assert_eq!(status, StatusCode::OK, "the search writes the index");
+    // The index keeps its stamp but loses e2: only pages read from it lack e2.
+    let snapshot = world
+        .update_dir
+        .join("public-index")
+        .join(format!("{id}.jsonl"));
+    let kept: Vec<String> = fs::read_to_string(&snapshot)
+        .unwrap()
+        .lines()
+        .filter(|line| !line.contains("\"e2\""))
+        .map(str::to_owned)
+        .collect();
+    fs::write(&snapshot, kept.join("\n")).unwrap();
+
+    let (status, listed) = get(format!("/api/rooms/{id}/catalogues")).await;
+    assert_eq!(status, StatusCode::OK, "{listed}");
+    assert_eq!(listed["catalogues"][0]["uuid"], "c1");
+    assert_eq!(listed["catalogues"][0]["event_count"], 3);
+    let (status, first) = get(format!("/api/rooms/{id}/catalogues/c1/events?limit=1")).await;
+    assert_eq!(status, StatusCode::OK, "{first}");
+    assert_eq!(uuids(&first), ["e1"], "in start order");
+    let cursor = first["next"].as_str().unwrap().to_owned();
+    let (_, second) = get(format!(
+        "/api/rooms/{id}/catalogues/c1/events?limit=1&cursor={cursor}"
+    ))
+    .await;
+    assert_eq!(
+        (uuids(&second), second["next"].clone()),
+        (vec!["e3".to_owned()], Value::Null),
+        "read from the index, not the room"
+    );
+    let (_, windowed) = get(format!(
+        "/api/rooms/{id}/catalogues/c1/events?start=2020-01-02T12:00:00Z&stop=2020-01-03T12:00:00Z"
+    ))
+    .await;
+    assert_eq!(uuids(&windowed), ["e3"]);
+    assert!(!world.state.rooms.is_open(&id));
+}
+
+/// The index holds every live event of the room: a catalogue holding fewer is read from the
+/// room, as is any catalogue of a room someone has open.
+#[tokio::test]
+async fn a_public_catalogue_holding_only_some_events_is_read_from_its_room() {
+    let world = World::start().await;
+    let id = world.public(json!({"name": "Onsets"})).await;
+    append_listed(&world, &id, "c1", &[("e1", "2020-01-01T00:00:00Z")]);
+    append_events(&world, &id, &[("e2", "2020-01-02T00:00:00Z", &[])]);
+    let (status, _) = world
+        .call(
+            Some(world.reader),
+            Method::GET,
+            "/api/public/events?q=",
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, page) = world
+        .call(
+            Some(world.reader),
+            Method::GET,
+            &format!("/api/rooms/{id}/catalogues/c1/events"),
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    let uuids: Vec<&str> = page["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|event| event["uuid"].as_str().unwrap())
+        .collect();
+    assert_eq!(uuids, ["e1"]);
+}
