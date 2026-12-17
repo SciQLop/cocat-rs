@@ -72,5 +72,9 @@ It names two observed EDRs, 16 October 2015 (Webster's A03) and 11 July 2017 (To
 2018, magnetotail), and cites Fu et al. 2019 (GRL 46, 48, https://doi.org/10.1029/2018GL080449)
 for 12 magnetopause EDRs with radial nulls. Nothing to import from the review itself.
 
-Backlog: Fu et al. 2019's 12 EDRs, if the paper lists them. It is free to read on Wiley (no
-licence), but Wiley's bot check stops automated downloads; needs a copy saved by hand.
+Fu et al. 2019 done (`mms-edr-nulls-fu`, 12 events, from the article page saved by hand): 7
+match Webster's events to the second, 2015-09-08 is Eriksson's (in Lenouvel), 2015-09-19
+09:09:57 is new, and three sit minutes from Webster/Lenouvel events of the same day (likely
+misprints, kept as printed).
+
+Possible next: Fuselier et al. 2017 (JGR), where those 12 events come from.

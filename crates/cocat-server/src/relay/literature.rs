@@ -249,7 +249,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 325] = [
+static LISTS: [List; 326] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -4051,6 +4051,17 @@ static LISTS: [List; 325] = [
         credit: "Wang, Fu and Cao (2026), Fundamental Understanding of Magnetic Reconnection via Spiral CT Scan. IX. Statistics of Ion Velocity and Electron Velocity, The Astrophysical Journal 1010, 212, https://doi.org/10.3847/1538-4357/aea40b, licence CC BY 4.0.",
         url: "https://doi.org/10.3847/1538-4357/aea40b",
         files: Files::Kept(include_str!("data/wang_2026_mms_edr_xlines.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "mms-edr-nulls-fu",
+        folder: "Literature/Earth",
+        name: "Possible dayside EDRs searched for magnetic nulls, MMS, 2015-2016 (Fu et al. 2019)",
+        about: "The 12 possible electron diffusion region (EDR) events of MMS's first magnetopause phase, 8 September 2015 to 7 February 2016, in which Fu et al. (2019) looked for magnetic nulls with the FOTE method and found radial nulls (X-lines) in all of them; the events were first suggested as diffusion regions by Fuselier et al. (2017). Each event is the interval of Table 1, mostly 2 s. Attributes: `guide_field_nt`, missing for the five events without a guide field; `ion_inertial_length_km`, a hybrid ion inertial length from the Cassak and Shay (2007) scaling, with Fuselier et al.'s densities; the spacecraft separation and the smallest null-to-spacecraft distance, in km and in ion inertial lengths; `webster_event`, the name of the same event in Webster et al. (2018) when its time falls inside the interval. Three intervals sit minutes from an event of Webster et al. and of Lenouvel et al. on the same day and may be misprints: 1 November 2015 15:07:06 (others 15:08:06), 6 December 2015 23:32:30 (others 23:38:31) and 7 February 2016 20:33:34 (others 20:23:35); they are kept as printed and not linked. The 8 December 2015 interval is printed 11:20:43-11:21:45, a minute long where the others last 2 s; also kept as printed. Converted once from the article's table.",
+        credit: "Fu, Cao, Cao, Wang, Vaivads, Khotyaintsev, Burch and Huang (2019), Evidence of Magnetic Nulls in Electron Diffusion Region, Geophysical Research Letters 46, 48-54, https://doi.org/10.1029/2018GL080449, (c) American Geophysical Union, free to read (values with the citation). In case of doubt, ask the authors.",
+        url: "https://doi.org/10.1029/2018GL080449",
+        files: Files::Kept(include_str!("data/fu_2019_mms_edr_nulls.csv")),
         read: kept_table,
         part: "",
     },
@@ -9876,6 +9887,7 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             ("swpc-sxi-flares", 3_923),
             ("mms-dayside-edrs-webster", 32),
             ("mms-edr-xlines-wang", 16),
+            ("mms-edr-nulls-fu", 12),
         ];
         for (key, count) in counts {
             assert_eq!(kept_events(key).len(), count, "{key}");
