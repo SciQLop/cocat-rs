@@ -160,9 +160,7 @@ fn CatalogueView(
     let query = boxed.query;
     let building = RwSignal::new(false);
     let projects = expect_context::<Projects>();
-    if projects.public.with_untracked(Option::is_none) {
-        projects.reload_public(|_| {});
-    }
+    projects.read_public();
     let public_names = Memo::new(move |_| {
         projects
             .public

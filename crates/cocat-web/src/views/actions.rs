@@ -235,9 +235,7 @@ pub fn Compare(uuid: String, form: RwSignal<Form>) -> impl IntoView {
     use crate::compare::{self, Kept, Other};
     let room = expect_context::<Room>();
     let projects = expect_context::<Projects>();
-    if projects.public.with_untracked(Option::is_none) {
-        projects.reload_public(|_| {});
-    }
+    projects.read_public();
     let listed: Vec<(String, String)> = room
         .read_untracked(|txn| model::catalogues(txn))
         .into_iter()

@@ -61,6 +61,53 @@ fn read_notice() -> Option<Notice> {
     })
 }
 
+/// Asks the page to download the whole project it reads in pages.
+#[derive(Clone, Copy)]
+pub struct LoadWhole(pub RwSignal<bool>);
+
+/// Connects the room: a project at once; a public catalogue the visitor cannot edit once the
+/// public index says it is small, or when the visitor asks for all of it, and until then it
+/// is read in pages.
+fn connect_when_due(room: &Room) -> Result<(), yrs::TransactionAcqError> {
+    let public = cocat_core::room_id::is_public_id(&room.config.room_id);
+    let editor = room.can_write();
+    let asked = RwSignal::new(false);
+    provide_context(LoadWhole(asked));
+    let connection = StoredValue::new_local(None::<connection::Connection>);
+    on_cleanup(move || {
+        connection
+            .try_with_value(|connection| connection.as_ref().map(connection::Connection::close));
+    });
+    if crate::preview::downloads(public, editor, None) == Some(true) {
+        connection.set_value(Some(connection::connect_project(room.clone())?));
+        return Ok(());
+    }
+    room.loading.set(Some(crate::sync::Loading::Paged));
+    let projects = expect_context::<Projects>();
+    projects.read_public();
+    let (room, id) = (room.clone(), room.config.room_id.clone());
+    Effect::new(move |_| {
+        if connection.with_value(Option::is_some) {
+            return;
+        }
+        let count = projects.public.with(|all| {
+            let all = all.as_ref()?;
+            Some(
+                all.iter()
+                    .find(|listed| listed.id == id)
+                    .and_then(|listed| listed.count),
+            )
+        });
+        if asked.get() || crate::preview::downloads(public, editor, count) == Some(true) {
+            match connection::connect_project(room.clone()) {
+                Ok(link) => connection.set_value(Some(link)),
+                Err(error) => leptos::logging::warn!("the project cannot sync: {error}"),
+            }
+        }
+    });
+    Ok(())
+}
+
 fn failure(message: String) -> impl IntoView {
     view! {
         <main class="loading">
@@ -120,13 +167,9 @@ fn App(config: RoomConfig) -> impl IntoView {
     provide_context(files);
     // An upload into a project without files makes its file list; the page syncs it then.
     let files_on = Uploads::provide(config_has_files).files_on;
-    let connection = match connection::connect_project(room.clone()) {
-        Ok(connection) => StoredValue::new_local(connection),
-        Err(error) => return failure(format!("The project cannot sync: {error}")).into_any(),
-    };
-    on_cleanup(move || {
-        connection.try_with_value(|connection| connection.close());
-    });
+    if let Err(error) = connect_when_due(&room) {
+        return failure(format!("The project cannot sync: {error}")).into_any();
+    }
     let (editor, published) = (room.can_write(), room.editing);
     let route = expect_context::<Projects>().route;
     let editing_details = RwSignal::new(false);

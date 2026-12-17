@@ -18,6 +18,10 @@ pub const NEXT_PAGE: usize = 10_000;
 /// Rows left below the view when the next page is asked for: a page takes about a second,
 /// and half the first page is more than a visitor scrolls in that time.
 const AHEAD: usize = FIRST_PAGE / 2;
+/// Events above which a public catalogue the visitor cannot edit is read in pages until they
+/// ask for all of it: reading McPherron's 314,560 onsets into the page took 8 s after a
+/// 47 MB download, and held the page all along.
+pub const WHOLE_UP_TO: i64 = 20_000;
 /// What a column header says while the preview cannot sort.
 pub const SORT_HINT: &str = "sorting once loaded";
 
@@ -106,6 +110,17 @@ impl PreviewState {
         self.stalled |= self.next.as_deref() == Some(cursor);
     }
 
+    /// The header of a catalogue read in pages, which the project does not follow.
+    pub fn header_paged(&self) -> String {
+        let (shown, total) = (self.rows.len(), self.catalogue.event_count);
+        let rest = match (self.stalled, self.next.is_some()) {
+            (true, _) => ". Could not load more.",
+            (false, true) => "; scroll for more",
+            (false, false) => "",
+        };
+        format!("Showing {shown} of {total} events{rest}")
+    }
+
     pub fn header(&self) -> String {
         let (shown, total) = (self.rows.len(), self.catalogue.event_count);
         let rest = match self.stalled {
@@ -114,6 +129,15 @@ impl PreviewState {
         };
         format!("Showing {shown} of {total} events{rest}")
     }
+}
+
+/// Whether the page downloads the whole project: `count` is the public index's count of
+/// it, `None` until the index arrives, then `Some(None)` when it has none.
+pub fn downloads(public: bool, editor: bool, count: Option<Option<i64>>) -> Option<bool> {
+    if !public || editor {
+        return Some(true);
+    }
+    Some(count?.is_none_or(|count| count <= WHOLE_UP_TO))
 }
 
 /// An event without an author shows what made it, as the live table does.
@@ -269,6 +293,37 @@ mod tests {
         assert_eq!(
             state.header(),
             "Showing 1 of 107000 events. Could not load more; the rest arrives with the project."
+        );
+    }
+
+    #[test]
+    fn a_catalogue_read_in_pages_says_so_and_offers_the_rest_on_scroll() {
+        let mut state = preview(107_000, page(&[("a", "2020-01-01T00:00:00Z")], Some("c1")));
+        assert_eq!(
+            state.header_paged(),
+            "Showing 1 of 107000 events; scroll for more"
+        );
+        state.stall("c1");
+        assert_eq!(
+            state.header_paged(),
+            "Showing 1 of 107000 events. Could not load more."
+        );
+        let all = preview(1, page(&[("a", "2020-01-01T00:00:00Z")], None));
+        assert_eq!(all.header_paged(), "Showing 1 of 1 events");
+    }
+
+    #[test]
+    fn a_big_public_catalogue_the_visitor_cannot_edit_stays_in_pages() {
+        let big = Some(Some(WHOLE_UP_TO + 1));
+        assert_eq!(downloads(true, false, big), Some(false));
+        assert_eq!(downloads(true, false, Some(Some(WHOLE_UP_TO))), Some(true));
+        assert_eq!(downloads(true, true, big), Some(true), "a curator edits it");
+        assert_eq!(downloads(false, false, big), Some(true), "a project");
+        assert_eq!(downloads(true, false, None), None, "the index decides");
+        assert_eq!(
+            downloads(true, false, Some(None)),
+            Some(true),
+            "not counted: as before"
         );
     }
 

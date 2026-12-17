@@ -16,6 +16,8 @@ pub fn Header(shown: Memo<Route>) -> impl IntoView {
     let room = expect_context::<Room>();
     let config = room.config.clone();
     let status = room.status;
+    let loading = room.loading;
+    let paged = move || loading.get() == Some(crate::sync::Loading::Paged);
     let read_only = !config.role.can_write();
     let projects = expect_context::<Projects>();
     let shareable = {
@@ -60,6 +62,7 @@ pub fn Header(shown: Memo<Route>) -> impl IntoView {
                 </Show>
                 <span
                     class="status"
+                    hidden=paged
                     class:live=move || status.get() == Status::Live
                     role="status"
                 >

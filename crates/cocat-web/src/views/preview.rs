@@ -10,6 +10,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use crate::api;
+use crate::app::LoadWhole;
 use crate::period::Period;
 use crate::preview::{FIRST_PAGE, NEXT_PAGE, PreviewState, keeps_preview, wanted};
 use crate::route::Route;
@@ -19,6 +20,7 @@ use crate::search::{self, Side};
 use crate::session::RoomConfig;
 use crate::state::Room;
 use crate::submissions::public_actions;
+use crate::sync::Loading;
 use crate::views::catalogue::{Members, SearchIcon};
 use crate::views::public::relay_of;
 use crate::views::rule::{About, Heading, catalogue_about};
@@ -196,7 +198,11 @@ pub fn PreviewView(
             ))
         })
     });
+    let paged = Memo::new(move |_| loading.get() == Some(Loading::Paged));
     let counts = Signal::derive(move || {
+        if paged.get() {
+            return state.with(|state| state.as_ref().map(PreviewState::header_paged));
+        }
         let progress = loading
             .get()
             .map(|loading| format!(" · {}", loading.text()));
@@ -247,6 +253,7 @@ pub fn PreviewView(
     let placeholder = Signal::derive(move || match boxed.side.get() {
         Side::Search => "Search all events for this catalogue".to_owned(),
         Side::Public => "Search the public catalogues for this catalogue".to_owned(),
+        Side::Filter if paged.get() => "Load all events to filter".to_owned(),
         Side::Filter => "Filter once the project has loaded".to_owned(),
     });
     let building = RwSignal::new(false);
@@ -259,6 +266,9 @@ pub fn PreviewView(
                     own=Signal::derive(move || boxed.searching())>
                     <SearchIcon/>
                 </SearchBox>
+                <Show when=move || paged.get()>
+                    <LoadAllButton/>
+                </Show>
                 <PreviewButtons keys/>
             </div>
         </div>
@@ -267,6 +277,18 @@ pub fn PreviewView(
         <PeriodLine period order members/>
         <Table members order sorting columns selected empty=Signal::stored("") scroll_top sortable=false view_end/>
     }
+}
+
+/// Downloads the whole catalogue, to sort, filter and export it like a project's.
+#[component]
+fn LoadAllButton() -> impl IntoView {
+    let asked = use_context::<LoadWhole>()?.0;
+    Some(view! {
+        <button type="button" class="button primary" on:click=move |_| asked.set(true)
+            title="Downloads every event, to sort, filter and export them">
+            "Load all events"
+        </button>
+    })
 }
 
 /// The live page's buttons, disabled until the project has loaded, so the tools take the

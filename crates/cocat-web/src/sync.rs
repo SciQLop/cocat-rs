@@ -172,6 +172,8 @@ pub enum Loading {
     },
     /// The download is in; the page reads it.
     Opening,
+    /// No download: the catalogue is read in pages until the visitor asks for all of it.
+    Paged,
 }
 
 impl Loading {
@@ -184,6 +186,7 @@ impl Loading {
             },
             Loading::Downloading { .. } => "Loading…".to_owned(),
             Loading::Opening => "Opening…".to_owned(),
+            Loading::Paged => String::new(),
         }
     }
 }

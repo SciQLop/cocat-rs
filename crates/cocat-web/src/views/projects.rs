@@ -32,6 +32,9 @@ pub struct Projects {
     pub route: RwSignal<Route>,
     /// The public catalogues, once read.
     pub public: RwSignal<Option<Vec<PublicCatalogue>>>,
+    /// Whether the public catalogues were asked for: the views that need them start
+    /// together, and each asked again while none had arrived.
+    public_asked: RwSignal<bool>,
 }
 
 impl Projects {
@@ -42,18 +45,30 @@ impl Projects {
             notice: RwSignal::new(notice),
             route: RwSignal::new(current_route()),
             public: RwSignal::new(None),
+            public_asked: RwSignal::new(false),
+        }
+    }
+
+    /// Reads the public catalogues unless they are in or asked for already.
+    pub fn read_public(self) {
+        if self.public.with_untracked(Option::is_none) && !self.public_asked.get_untracked() {
+            self.reload_public(|_| {});
         }
     }
 
     /// Reads the public catalogues again; the error goes to `failed`.
     pub fn reload_public(self, failed: impl FnOnce(String) + 'static) {
+        self.public_asked.set(true);
         let api = self.api();
         spawn_local(async move {
             match api::read::<Vec<PublicCatalogue>>(&api, &["public"]).await {
                 Ok(listed) => {
                     self.public.try_set(Some(listed));
                 }
-                Err(error) => failed(error.to_string()),
+                Err(error) => {
+                    self.public_asked.try_set(false);
+                    failed(error.to_string());
+                }
             }
         });
     }

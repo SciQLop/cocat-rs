@@ -139,9 +139,7 @@ pub fn relay_line(relay: &crate::public::Relay) -> impl IntoView + use<> {
 #[component]
 pub fn PublicSidebar(current: Option<String>) -> impl IntoView {
     let projects = expect_context::<Projects>();
-    if projects.public.with_untracked(Option::is_none) {
-        projects.reload_public(|_| {});
-    }
+    projects.read_public();
     let page = window().location().pathname().unwrap_or_default();
     let selected = Memo::new(move |_| match projects.route.get() {
         Route::Public(folder) => Some(folder),
