@@ -944,7 +944,7 @@ fn observe(
     let online = Arc::clone(&inner.online);
     let batching = Arc::clone(&inner.batching);
     let batched = Arc::clone(&inner.batched);
-    doc.observe_update_v1("cocat-client:cache", move |_txn, update| {
+    doc.observe_update_v1("cocat-client:cache", move |txn, update| {
         // Every update is appended, local or remote: the cache is the room's copy on disk,
         // so a room opens offline with what the server already sent and a reconnect asks
         // the server only for what changed since.
@@ -961,6 +961,12 @@ fn observe(
         let written = lock(&cache).write();
         if let Err(error) = written {
             tracing::error!(%error, "the cache could not write an update");
+        }
+        // What the server sent, or the cache replayed, is not news to the server: echoing it
+        // back doubled the traffic, and past a reader's 16 MiB stopped the room as too large.
+        // Unsent work from the cache reaches the server in the handshake diff.
+        if is_remote(txn) || is_replay(txn) {
+            return;
         }
         if batching.load(Ordering::Relaxed) {
             lock(&batched).push(update.update.clone());
@@ -1000,6 +1006,12 @@ fn observe(
 pub(crate) fn is_remote(txn: &TransactionMut<'_>) -> bool {
     txn.origin()
         .is_some_and(|origin| *origin == Origin::from(REMOTE_ORIGIN))
+}
+
+/// Whether this transaction loads what the cache on disk already holds.
+fn is_replay(txn: &TransactionMut<'_>) -> bool {
+    txn.origin()
+        .is_some_and(|origin| *origin == Origin::from(REPLAY_ORIGIN))
 }
 
 /// The room's websocket address, keeping any path prefix the server url carries. A proposal

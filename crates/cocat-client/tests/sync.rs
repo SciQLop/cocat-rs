@@ -495,6 +495,35 @@ fn event_carrying(uuid: &str, bytes: usize) -> cocat_core::model::EventRecord {
     event
 }
 
+/// A public catalogue is read as a viewer, whose socket takes 16 MiB. What the server sent
+/// was queued back to it as a local change, so the room stopped as too large to send.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_viewer_keeps_syncing_a_room_larger_than_it_may_send() {
+    let server = Server::start().await;
+    seeded(&server, ROOM, "owner@x.org").await;
+    let viewer = user(&server, "viewer@x.org").await;
+    member(&server, ROOM, viewer, Role::Viewer).await;
+    let doc = yrs::Doc::new();
+    let mut txn = doc.transact_mut();
+    model::create_event(&mut txn, &event_carrying(E1, 20 << 20)).unwrap();
+    let update = txn.encode_update_v1();
+    server
+        .state()
+        .rooms
+        .write_as(ROOM, u64::MAX, cocat_server::room::Author::Server, update)
+        .await
+        .unwrap();
+
+    let dir = cache();
+    let room = Room::open(dir.path(), ROOM).unwrap();
+    room.connect(&server.url(), &token(&server, viewer).await)
+        .unwrap();
+    room.wait_synced(WAIT).unwrap();
+    tokio::time::sleep(Duration::from_millis(500)).await;
+
+    assert_eq!(room.status(), Status::Synced);
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn an_editor_change_larger_than_16_mib_reaches_the_others() {
     let server = Server::start().await;
