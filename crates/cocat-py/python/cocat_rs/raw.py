@@ -6,6 +6,12 @@ cookie `login` returns, or `cocat_rs.Client(url).session` once signed in.
 """
 
 from ._native import (
+    mentions,
+    room_people,
+    message_counts,
+    delete_message,
+    post_message,
+    event_messages,
     account,
     account_id,
     commit,
@@ -54,6 +60,12 @@ from ._native import (
 )
 
 __all__ = [
+    "mentions",
+    "room_people",
+    "message_counts",
+    "delete_message",
+    "post_message",
+    "event_messages",
     "account",
     "account_id",
     "commit",

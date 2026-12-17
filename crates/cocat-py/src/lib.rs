@@ -2866,6 +2866,111 @@ fn history(
         .collect()
 }
 
+/// The event's messages, oldest first, as dicts (`id`, `author` email, `at_ms`, `text`,
+/// `deleted`). Reading them sees the caller's mentions under the event.
+#[pyfunction]
+fn event_messages(
+    py: Python<'_>,
+    url: String,
+    cookie: String,
+    project_id: String,
+    event: String,
+) -> Result<Vec<Py<PyAny>>> {
+    let messages = py
+        .detach(|| {
+            block_on(cocat_client::event_messages(
+                &url,
+                &cookie,
+                &project_id,
+                &event,
+            ))
+        })?
+        .map_err(http_error)?;
+    messages
+        .iter()
+        .map(|message| to_python(py, message))
+        .collect()
+}
+
+/// Posts `text` under the event; the new message's id.
+#[pyfunction]
+fn post_message(
+    py: Python<'_>,
+    url: String,
+    cookie: String,
+    project_id: String,
+    event: String,
+    text: String,
+) -> Result<String> {
+    py.detach(|| {
+        block_on(cocat_client::post_message(
+            &url,
+            &cookie,
+            &project_id,
+            &event,
+            &text,
+        ))
+    })?
+    .map_err(http_error)
+}
+
+/// Empties a message, keeping its place in the thread.
+#[pyfunction]
+fn delete_message(
+    py: Python<'_>,
+    url: String,
+    cookie: String,
+    project_id: String,
+    message: String,
+) -> Result<()> {
+    py.detach(|| {
+        block_on(cocat_client::delete_message(
+            &url,
+            &cookie,
+            &project_id,
+            &message,
+        ))
+    })?
+    .map_err(http_error)
+}
+
+/// How many messages each event of the project has, by event uuid.
+#[pyfunction]
+fn message_counts(
+    py: Python<'_>,
+    url: String,
+    cookie: String,
+    project_id: String,
+) -> Result<std::collections::BTreeMap<String, i64>> {
+    py.detach(|| block_on(cocat_client::message_counts(&url, &cookie, &project_id)))?
+        .map_err(http_error)
+}
+
+/// The emails a message in the project can mention.
+#[pyfunction]
+fn room_people(
+    py: Python<'_>,
+    url: String,
+    cookie: String,
+    project_id: String,
+) -> Result<Vec<String>> {
+    py.detach(|| block_on(cocat_client::room_people(&url, &cookie, &project_id)))?
+        .map_err(http_error)
+}
+
+/// The messages that mention the caller, not read yet, newest first, as dicts (`room`,
+/// `room_name`, `event`, `message`, `author` email, `text`, `at_ms`).
+#[pyfunction]
+fn mentions(py: Python<'_>, url: String, cookie: String) -> Result<Vec<Py<PyAny>>> {
+    let mentions = py
+        .detach(|| block_on(cocat_client::mentions(&url, &cookie)))?
+        .map_err(http_error)?;
+    mentions
+        .iter()
+        .map(|mention| to_python(py, mention))
+        .collect()
+}
+
 /// What a version changed as a dict (events and catalogues, each with its change, and the
 /// event's fields before and after); with `since`, what changed between the two versions.
 #[pyfunction]
@@ -3022,6 +3127,12 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(account_id, module)?)?;
     module.add_function(wrap_pyfunction!(account, module)?)?;
     module.add_function(wrap_pyfunction!(history, module)?)?;
+    module.add_function(wrap_pyfunction!(event_messages, module)?)?;
+    module.add_function(wrap_pyfunction!(post_message, module)?)?;
+    module.add_function(wrap_pyfunction!(delete_message, module)?)?;
+    module.add_function(wrap_pyfunction!(message_counts, module)?)?;
+    module.add_function(wrap_pyfunction!(room_people, module)?)?;
+    module.add_function(wrap_pyfunction!(mentions, module)?)?;
     module.add_function(wrap_pyfunction!(version_changes, module)?)?;
     module.add_function(wrap_pyfunction!(restore, module)?)?;
     module.add_function(wrap_pyfunction!(name_version, module)?)?;

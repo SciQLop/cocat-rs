@@ -16,6 +16,7 @@ mod rounds;
 mod sign_in;
 mod submissions;
 mod sync;
+mod threads;
 
 pub use changes::Change;
 pub use history::{
@@ -40,4 +41,7 @@ pub use sign_in::{SignInRequest, SignInStatus, poll_sign_in, sign_out, start_sig
 pub use submissions::{
     Copied, NewSubmission, Submission, copy_public_catalogue, propose_change, review_submission,
     submissions, submit_catalogue, submit_update, withdraw_submission,
+};
+pub use threads::{
+    delete_message, event_messages, mentions, message_counts, post_message, room_people,
 };
