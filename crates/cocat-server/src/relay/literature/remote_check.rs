@@ -6,6 +6,7 @@
 //!
 //! Run before every release, with the network:
 //! `cargo test -p cocat-server --lib remote_lists_read_through_the_relay_client -- --ignored --nocapture`
+//! Set `COCAT_LISTS` to a key prefix (`noaa-sid-`) to check only the lists it starts.
 //!
 //! A new remote list needs its count here, or `every_remote_list_has_an_expected_count` fails.
 
@@ -28,7 +29,7 @@ use Count::{AtLeast, Exact};
 /// which would only hide a provider that is down.
 const LIST_TIMEOUT: Duration = Duration::from_secs(180);
 
-const EXPECTED: [(&str, Count); 131] = [
+const EXPECTED: [(&str, Count); 137] = [
     ("juno-magnetopause", Exact(243)),
     ("juno-bow-shock", Exact(75)),
     ("cassini-magnetopause", Exact(2123)),
@@ -163,6 +164,12 @@ const EXPECTED: [(&str, Count); 131] = [
     ("sidc-flares", AtLeast(8500)),
     ("sidc-cmes", AtLeast(790)),
     ("sidc-icme-arrivals", AtLeast(284)),
+    ("noaa-sid-swf", Exact(26292)),
+    ("noaa-sid-scna", Exact(1605)),
+    ("noaa-sid-sea", Exact(34622)),
+    ("noaa-sid-spa", Exact(98824)),
+    ("noaa-sid-ses", Exact(134372)),
+    ("noaa-sid-sfd", Exact(1812)),
 ];
 
 /// How many events a run publishes: rows a file repeats share their uuid and are one event.
@@ -207,7 +214,11 @@ async fn remote_lists_read_through_the_relay_client() {
     let expected: HashMap<&str, Count> = EXPECTED.into_iter().collect();
     let mut downloaded = HashMap::new();
     let mut failed = Vec::new();
-    for list in LISTS.iter().filter(|list| is_remote(&list.files)) {
+    let prefix = std::env::var("COCAT_LISTS").unwrap_or_default();
+    for list in LISTS
+        .iter()
+        .filter(|list| is_remote(&list.files) && list.key.starts_with(&prefix))
+    {
         let begun = Instant::now();
         let read = tokio::time::timeout(LIST_TIMEOUT, texts(&web, &list.files, &mut downloaded))
             .await

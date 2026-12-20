@@ -128,6 +128,60 @@ const SOLER: &str = "Morosan, Gieseler, Dresing, Warmuth, Mitchell, Bhandari, Bo
 const SEEDS_FOLDER: &str = "Literature/Sun/SEEDS automatic CME catalogues";
 const SEEDS_CREDIT: &str = "SEEDS CME catalogues, J. Zhang and the SEEDS team, George Mason University, http://spaceweather.gmu.edu/seeds/; see Olmedo, O., Zhang, J., Wechsler, H., Poland, A., and Borne, K. (2008), Automatic Detection and Tracking of Coronal Mass Ejections in Coronagraph Time Series, Solar Physics 248, 485-499, https://doi.org/10.1007/s11207-007-9104-5. The site states no licence. In case of doubt, ask the authors.";
 
+const SID_FOLDER: &str = "Literature/Earth/NOAA sudden ionospheric disturbances";
+const SID_CREDIT: &str = "NOAA National Centers for Environmental Information (formerly NGDC), Sudden Ionospheric Disturbances reports, compiled from the reports of contributing stations, https://www.ngdc.noaa.gov/stp/solar/sid.html (US government work, public domain).";
+const SID_URL: &str = "https://www.ngdc.noaa.gov/stp/solar/sid.html";
+/// The yearly files from 1969, when the reports start following the published columns;
+/// `2010b` holds all of `2010` and more.
+const SID_FILES: [&str; 46] = [
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1969.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1970.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1971.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1972.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1973.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1974.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1975.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1976.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1977.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1978.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1979.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1980.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1981.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1982.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1983.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1984.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1985.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1986.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1987.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1988.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1989.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1990.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1991.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1992.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1993.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1994.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1995.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1996.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1997.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1998.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1999.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2000.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2001.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2002.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2003.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2004.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2005.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2006.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2007.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2008.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2009.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2010b.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2011b.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2012b.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2013b.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2014b.txt",
+];
+
 const SWPC_EVENTS_FOLDER: &str = "Literature/Sun/SWPC edited solar event reports";
 const SWPC_EVENTS_CREDIT: &str = "NOAA Space Weather Prediction Center, Edited Solar Events Lists (daily solar event reports), as archived by NOAA NCEI, https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/ (US government work, public domain).";
 const SWPC_EVENTS_URL: &str =
@@ -249,7 +303,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 326] = [
+static LISTS: [List; 332] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -4033,6 +4087,72 @@ static LISTS: [List; 326] = [
         part: "",
     },
     List {
+        key: "noaa-sid-swf",
+        folder: SID_FOLDER,
+        name: "Short wave fadeouts, station reports 1969-2008 (NOAA SID)",
+        about: "Short wave fadeouts (SWF): sudden fades of distant HF transmissions (1-30 MHz) on field-strength recordings. 26,292 reports, 1969-2008. Attributes: `dropout`, how the signal fell (S sudden, SL slow, G gradual), and `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        credit: SID_CREDIT,
+        url: SID_URL,
+        files: Files::Together(&SID_FILES),
+        read: sid_reports,
+        part: "swf",
+    },
+    List {
+        key: "noaa-sid-scna",
+        folder: SID_FOLDER,
+        name: "Sudden cosmic noise absorption, station reports 1969-1985 (NOAA SID)",
+        about: "Sudden cosmic noise absorption (SCNA): sudden drops of the galactic radio noise at about 18 to 25 MHz, followed by a gradual recovery. 1,605 reports, 1969-1985. Attributes: `absorption_percent`, the percentage decrease, and `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        credit: SID_CREDIT,
+        url: SID_URL,
+        files: Files::Together(&SID_FILES),
+        read: sid_reports,
+        part: "scna",
+    },
+    List {
+        key: "noaa-sid-sea",
+        folder: SID_FOLDER,
+        name: "Sudden enhancements of atmospherics, station reports 1969-2010 (NOAA SID)",
+        about: "Sudden enhancements or decreases of atmospherics (SEA, SDA): sudden rises or falls of the low-frequency atmospherics near 27 kHz. 34,622 reports, 1969-2010. Attribute: `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        credit: SID_CREDIT,
+        url: SID_URL,
+        files: Files::Together(&SID_FILES),
+        read: sid_reports,
+        part: "sea",
+    },
+    List {
+        key: "noaa-sid-spa",
+        folder: SID_FOLDER,
+        name: "Sudden phase anomalies, station reports 1969-2011 (NOAA SID)",
+        about: "Sudden phase anomalies (SPA): phase shifts of VLF or LF transmissions reflected by the lower ionosphere. 98,824 reports, 1969-2011. Attribute: `phase_shift_deg`, the phase change in degrees, positive or negative. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        credit: SID_CREDIT,
+        url: SID_URL,
+        files: Files::Together(&SID_FILES),
+        read: sid_reports,
+        part: "spa",
+    },
+    List {
+        key: "noaa-sid-ses",
+        folder: SID_FOLDER,
+        name: "Sudden enhancements of signal strength, station reports 1969-2014 (NOAA SID)",
+        about: "Sudden enhancements of signal strength (SES): rises in the field strength of extremely stable VLF transmissions (5 to 50 kHz), on narrow-band receivers. 134,372 reports, 1969-2014. Attribute: `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        credit: SID_CREDIT,
+        url: SID_URL,
+        files: Files::Together(&SID_FILES),
+        read: sid_reports,
+        part: "ses",
+    },
+    List {
+        key: "noaa-sid-sfd",
+        folder: SID_FOLDER,
+        name: "Sudden frequency deviations, station reports 1969-2013 (NOAA SID)",
+        about: "Sudden frequency deviations (SFD): sudden rises, then decays, of the received frequency of HF waves reflected from the E and F1 layers. 1,812 reports, 1969-2013. Attribute: `frequency_shift_hz`, the Doppler shift in hertz (the files write tenths of a hertz). Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        credit: SID_CREDIT,
+        url: SID_URL,
+        files: Files::Together(&SID_FILES),
+        read: sid_reports,
+        part: "sfd",
+    },
+    List {
         key: "mms-dayside-edrs-webster",
         folder: "Literature/Earth",
         name: "Dayside electron diffusion regions seen by MMS, 2015-2017 (Webster et al. 2018)",
@@ -6518,6 +6638,249 @@ fn omni_magnetopause(text: &str, _part: &str) -> Result<Vec<Item>, String> {
             Ok(point(id, start, attributes))
         })
         .collect()
+}
+
+/// A column of NOAA's SID reports: the attribute it fills, where it sits, and how it reads;
+/// `None` is a cell that does not fit the format.
+struct SidColumn {
+    name: &'static str,
+    at: std::ops::Range<usize>,
+    read: fn(&str) -> Option<Value>,
+}
+
+const fn sid_column(
+    name: &'static str,
+    at: std::ops::Range<usize>,
+    read: fn(&str) -> Option<Value>,
+) -> SidColumn {
+    SidColumn { name, at, read }
+}
+
+/// The columns of each kind of disturbance, from NCEI's format description
+/// (https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/format_sudden-ionospheric-disturbances_reports.pdf).
+const SID_KINDS: [(&str, &[SidColumn]); 6] = [
+    (
+        "swf",
+        &[
+            sid_column("dropout", 28..30, sid_dropout),
+            sid_column("importance", 30..32, sid_importance),
+        ],
+    ),
+    (
+        "scna",
+        &[
+            sid_column("absorption_percent", 32..35, sid_percent),
+            sid_column("importance", 35..37, sid_importance),
+        ],
+    ),
+    ("sea", &[sid_column("importance", 37..39, sid_importance)]),
+    ("spa", &[sid_column("phase_shift_deg", 39..43, sid_signed)]),
+    ("ses", &[sid_column("importance", 43..46, sid_importance)]),
+    (
+        "sfd",
+        &[sid_column("frequency_shift_hz", 46..49, sid_tenths)],
+    ),
+];
+
+/// The columns every report has besides its kind's.
+const SID_COMMON: [SidColumn; 5] = [
+    sid_column("definiteness", 49..51, sid_definiteness),
+    sid_column("transmitter", 51..55, sid_transmitter),
+    sid_column("notes", 55..69, sid_blank),
+    sid_column("station", 69..74, sid_station),
+    sid_column("notes", 74..80, sid_blank),
+];
+
+/// The two-digit years of the reports start in 1958.
+const SID_FIRST_YEAR: i32 = 58;
+
+/// NOAA's Sudden Ionospheric Disturbance reports of the kind `part`, every yearly file read
+/// together: one fixed-width line per station and event. A line repeated word for word is
+/// one report; a line whose columns are shifted keeps its text as `report`, with the cells
+/// that still read.
+fn sid_reports(text: &str, part: &str) -> Result<Vec<Item>, String> {
+    let columns = SID_KINDS
+        .iter()
+        .find(|(kind, _)| *kind == part)
+        .map(|(_, columns)| *columns)
+        .ok_or_else(|| format!("no SID kind {part:?}"))?;
+    let mut seen = std::collections::HashSet::new();
+    let mut taken: HashMap<String, usize> = HashMap::new();
+    Ok(text
+        .lines()
+        .map(str::trim_end)
+        .filter(|line| line.starts_with("40 ") && seen.insert(*line))
+        .filter_map(|line| sid_report(line, columns))
+        .map(|mut item| {
+            let count = taken.entry(item.id.clone()).or_default();
+            *count += 1;
+            if *count > 1 {
+                item.id = format!("{}-{count}", item.id);
+            }
+            item
+        })
+        .collect())
+}
+
+/// One report of a kind whose `columns` it fills; nothing when it has none of them, or no
+/// date and start time.
+fn sid_report(line: &str, columns: &[SidColumn]) -> Option<Item> {
+    let line = format!("{line:<80}");
+    let cell = |at: &std::ops::Range<usize>| line.get(at.clone()).unwrap_or("");
+    let filled = |column: &&SidColumn| !matches!(cell(&column.at).trim(), "" | "*");
+    if !columns.iter().any(|column| filled(&column)) {
+        return None;
+    }
+    let day = sid_day(cell(&(5..11)))?;
+    let start = sid_time(day, cell(&(13..17)))?;
+    let mut attributes = Map::new();
+    let mut shifted = false;
+    for column in columns.iter().chain(&SID_COMMON).filter(filled) {
+        match (column.read)(cell(&column.at)) {
+            Some(value) => {
+                attributes.insert(column.name.to_owned(), value);
+            }
+            None => shifted = true,
+        }
+    }
+    let mut later = |at: std::ops::Range<usize>| {
+        let text = cell(&at);
+        let time = sid_time(day, text).map(|time| sid_after(time, start));
+        shifted |= !text.trim().is_empty() && time.is_none();
+        time
+    };
+    let stop = later(18..22).unwrap_or(start);
+    if let Some(peak) = later(23..27).and_then(time_value) {
+        attributes.insert("peak_time".to_owned(), peak);
+    }
+    for (name, at) in [
+        ("begin_qualifier", 17),
+        ("end_qualifier", 22),
+        ("peak_qualifier", 27),
+    ] {
+        match sid_qualifier(cell(&(at..at + 1))) {
+            Ok(Some(qualifier)) => {
+                attributes.insert(name.to_owned(), Value::from(qualifier));
+            }
+            Ok(None) => {}
+            Err(()) => shifted = true,
+        }
+    }
+    if shifted {
+        attributes.insert("report".to_owned(), Value::from(line.trim_end()));
+    }
+    let station = cell(&(69..74)).trim();
+    let transmitter = cell(&(51..55)).trim();
+    Some(Item {
+        id: format!(
+            "{}-{}-{station}-{transmitter}",
+            sid_day_text(day),
+            cell(&(13..17))
+        ),
+        start,
+        stop,
+        attributes,
+    })
+}
+
+fn sid_day_text(day: time::Date) -> String {
+    format!("{}{:02}{:02}", day.year(), u8::from(day.month()), day.day())
+}
+
+/// The day of a report, `yymmdd`.
+fn sid_day(text: &str) -> Option<time::Date> {
+    let digits = |at: std::ops::Range<usize>| text.get(at)?.parse::<u8>().ok();
+    let year = i32::from(digits(0..2)?);
+    let year = year + if year >= SID_FIRST_YEAR { 1900 } else { 2000 };
+    let month = time::Month::try_from(digits(2..4)?).ok()?;
+    time::Date::from_calendar_date(year, month, digits(4..6)?).ok()
+}
+
+/// A time of a report, `hhmm`, on its day.
+fn sid_time(day: time::Date, text: &str) -> Option<Timestamp> {
+    if text.len() != 4 || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    on_day(day, text[..2].parse().ok()?, text[2..].parse().ok()?, 0.0)
+}
+
+/// An end or a maximum earlier than the start is on the next day.
+fn sid_after(time: Timestamp, start: Timestamp) -> Timestamp {
+    const DAY_MICROS: i128 = 86_400_000_000;
+    if time < start {
+        Timestamp::from_unix_micros(time.unix_micros() + DAY_MICROS).unwrap_or(time)
+    } else {
+        time
+    }
+}
+
+/// D after, E before, U uncertain; a blank is none, anything else is a shifted column.
+fn sid_qualifier(text: &str) -> Result<Option<&'static str>, ()> {
+    match text {
+        "D" => Ok(Some("after")),
+        "E" => Ok(Some("before")),
+        "U" => Ok(Some("uncertain")),
+        " " | "" => Ok(None),
+        _ => Err(()),
+    }
+}
+
+/// S sudden, SL slow, G gradual.
+fn sid_dropout(text: &str) -> Option<Value> {
+    matches!(text.trim(), "S" | "SL" | "G").then(|| Value::from(text.trim()))
+}
+
+/// From 1- (weakest) to 3+ (strongest), as text so that 1 and 1+ read alike.
+fn sid_importance(text: &str) -> Option<Value> {
+    let text = text.trim();
+    let mut chars = text.chars();
+    let digit = chars.next().is_some_and(|c| c.is_ascii_digit());
+    let sign = chars.as_str();
+    (digit && matches!(sign, "" | "+" | "-")).then(|| Value::from(text))
+}
+
+fn sid_percent(text: &str) -> Option<Value> {
+    text.trim()
+        .parse::<u8>()
+        .ok()
+        .filter(|percent| *percent <= 100)
+        .map(Value::from)
+}
+
+/// A signed whole number whose sign can stand apart from its digits: `- 36`.
+fn sid_signed(text: &str) -> Option<Value> {
+    let joined: String = text.split_whitespace().collect();
+    joined.parse::<i32>().ok().map(Value::from)
+}
+
+/// A Doppler shift written in tenths of a hertz without the point (format F2.1).
+fn sid_tenths(text: &str) -> Option<Value> {
+    let joined: String = text.split_whitespace().collect();
+    let tenths = joined.parse::<i32>().ok()?;
+    Some(Value::from(f64::from(tenths) / 10.0))
+}
+
+fn sid_definiteness(text: &str) -> Option<Value> {
+    text.trim()
+        .parse::<u8>()
+        .ok()
+        .filter(|rating| *rating <= 5)
+        .map(Value::from)
+}
+
+/// Call letters and frequency, four characters: 2 letters and 2 digits, or 3 and 1.
+fn sid_transmitter(text: &str) -> Option<Value> {
+    (text.len() == 4 && text.bytes().all(|byte| byte.is_ascii_alphanumeric()))
+        .then(|| Value::from(text))
+}
+
+fn sid_station(text: &str) -> Option<Value> {
+    Some(Value::from(text.trim()))
+}
+
+/// A column the format leaves blank: anything in it is a shifted line.
+fn sid_blank(_text: &str) -> Option<Value> {
+    None
 }
 
 fn event(list: &List, item: Item) -> EventRecord {
@@ -9931,6 +10294,114 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let second = starting_at(&xlines, "2015-10-16T10:33:30Z");
         assert_eq!(second.attributes["x_gsm_re"], json!(9.23), "printed 9..23");
         assert_eq!(second.attributes["webster_event"], json!("A02"));
+    }
+
+    /// Real lines of NOAA's SID reports, 1970-2013, and the 1984 file's next lines.
+    const SID_LINES: &str =
+        "40   700101  0647 0740 0718              33        BR16              MA         \r
+40   700101  1328 1415                    *        OM                TR         \r
+40   700102  0944 0948D0948          1+           2                  A17        \r
+40   700102  1451 1505 1454 S 1-                  3                  MC         \r
+40   700103  1914 1933 1916                    08  WI13              BO         \r
+40   700103  1914 1933 1924                    04  WI13              BO         \r
+40   700121  2340 0000 2345              16                          KA         \r
+40   700121  2340 0000 2345              16                          KA         \r
+40   110301  1638      1649                 3+    ML25               A125       \r
+\u{1c}
+40   840113  0102 0119 0109            - 36                          LT         \r
+";
+
+    fn sid_starting(items: &[Item], start: &str) -> Vec<Item> {
+        items
+            .iter()
+            .filter(|item| item.start == at(start))
+            .cloned()
+            .collect()
+    }
+
+    #[test]
+    fn a_sid_phase_anomaly_is_one_station_report_with_its_signed_shift() {
+        let items = sid_reports(SID_LINES, "spa").unwrap();
+        assert_eq!(items.len(), 3, "the two KA lines are one, `*` is no data");
+        let first = &sid_starting(&items, "1970-01-01T06:47:00Z")[0];
+        assert_eq!(first.stop, at("1970-01-01T07:40:00Z"));
+        assert_eq!(first.attributes["peak_time"], json!("1970-01-01T07:18:00Z"));
+        assert_eq!(first.attributes["phase_shift_deg"], json!(33));
+        assert_eq!(first.attributes["transmitter"], json!("BR16"));
+        assert_eq!(first.attributes["station"], json!("MA"));
+        assert!(!first.attributes.contains_key("report"));
+        let split_sign = &sid_starting(&items, "1984-01-13T01:02:00Z")[0];
+        assert_eq!(split_sign.attributes["phase_shift_deg"], json!(-36));
+        let midnight = &sid_starting(&items, "1970-01-21T23:40:00Z")[0];
+        assert_eq!(midnight.stop, at("1970-01-22T00:00:00Z"));
+    }
+
+    #[test]
+    fn a_sid_list_holds_only_its_kind_with_the_kinds_own_columns() {
+        let fadeouts = sid_reports(SID_LINES, "swf").unwrap();
+        assert_eq!(fadeouts.len(), 1);
+        let fadeout = &fadeouts[0].attributes;
+        assert_eq!(fadeout["dropout"], json!("S"));
+        assert_eq!(fadeout["importance"], json!("1-"));
+        assert_eq!(fadeout["definiteness"], json!(3));
+        let atmospherics = sid_reports(SID_LINES, "sea").unwrap();
+        assert_eq!(atmospherics[0].attributes["end_qualifier"], json!("after"));
+        assert_eq!(atmospherics[0].attributes["importance"], json!("1+"));
+    }
+
+    #[test]
+    fn sid_reports_sharing_a_time_and_station_get_numbered_ids() {
+        let deviations = sid_reports(SID_LINES, "sfd").unwrap();
+        assert_eq!(deviations.len(), 2);
+        assert_eq!(deviations[0].id, "19700103-1914-BO-WI13");
+        assert_eq!(deviations[1].id, "19700103-1914-BO-WI13-2");
+        assert_eq!(deviations[0].attributes["frequency_shift_hz"], json!(0.8));
+    }
+
+    #[test]
+    fn a_shifted_sid_line_keeps_its_text_and_what_still_reads() {
+        let enhancements = sid_reports(SID_LINES, "ses").unwrap();
+        let shifted = &enhancements[0];
+        assert_eq!(shifted.stop, shifted.start, "no end time");
+        assert_eq!(shifted.attributes["importance"], json!("3+"));
+        assert!(
+            !shifted.attributes.contains_key("transmitter"),
+            "`L25 ` is cut"
+        );
+        assert!(
+            !shifted.attributes.contains_key("definiteness"),
+            "`M` is not 0-5"
+        );
+        assert_eq!(
+            shifted.attributes["report"],
+            json!("40   110301  1638      1649                 3+    ML25               A125")
+        );
+    }
+
+    #[test]
+    fn the_sid_lists_read_1969_to_2014_without_the_2010_file_2010b_holds() {
+        let Files::Together(urls) = sid_list("spa").files else {
+            panic!("the SID files are read together");
+        };
+        assert_eq!(urls.len(), 46);
+        assert!(urls[0].ends_with("sid-report_1969.txt"));
+        assert!(urls.iter().any(|url| url.ends_with("sid-report_2010b.txt")));
+        assert!(!urls.iter().any(|url| url.ends_with("sid-report_2010.txt")));
+        assert!(urls[45].ends_with("sid-report_2014b.txt"));
+        let parts: Vec<_> = LISTS
+            .iter()
+            .filter(|list| list.key.starts_with("noaa-sid-"))
+            .map(|list| list.part)
+            .collect();
+        assert_eq!(parts, ["swf", "scna", "sea", "spa", "ses", "sfd"]);
+    }
+
+    fn sid_list(part: &str) -> List {
+        LISTS
+            .iter()
+            .find(|list| list.key == format!("noaa-sid-{part}"))
+            .cloned()
+            .unwrap()
     }
 
     #[test]
