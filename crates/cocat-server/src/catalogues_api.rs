@@ -12,6 +12,7 @@ use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use cocat_core::model::{self, CatalogueSummary, EventRecord};
+use cocat_core::stats::WholeStats;
 use cocat_core::time::Timestamp;
 use cocat_core::{STATE_BYTES_HEADER, votable};
 use serde::{Deserialize, Serialize};
@@ -32,6 +33,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(list))
         .routes(routes!(one))
         .routes(routes!(events))
+        .routes(routes!(stats))
         .routes(routes!(project_state))
 }
 
@@ -123,6 +125,45 @@ async fn one(
         Some(summary) => Ok(Json(summary).into_response()),
         None => Err(unknown(&catalogue)),
     }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/rooms/{room_id}/catalogues/{catalogue}/stats",
+    params(
+        ("room_id" = String, Path, description = "Project id (a room in the API)"),
+        ("catalogue" = String, Path, description = "Catalogue uuid"),
+    ),
+    security(("cookie" = [])),
+    responses(
+        (status = 200, description = "What the catalogue's events add up to: span, coverage, durations, gaps, statuses, attributes, tags and authors", body = WholeStats),
+        (status = 401, description = "No valid session", body = Detail),
+        (status = 404, description = "No such room, catalogue or membership", body = Detail),
+        (status = 422, description = "The catalogue's rule does not evaluate", body = Detail),
+    )
+)]
+async fn stats(
+    State(state): State<AppState>,
+    CurrentUser(user): CurrentUser,
+    ApiPath((room_id, catalogue)): ApiPath<(String, String)>,
+) -> Result<Response, ApiError> {
+    membership(&state, &room_id, user.id).await?;
+    if let Some(stats) = crate::public_pages::stats(&state, &room_id, &catalogue).await {
+        let json = HeaderValue::from_static("application/json");
+        return Ok(([(header::CONTENT_TYPE, json)], String::from(stats)).into_response());
+    }
+    let id = catalogue.clone();
+    let stats = state
+        .rooms
+        .read(&room_id, move |doc| {
+            let txn = doc.transact();
+            let events = model::catalogue_events(&txn, &id)?;
+            Some(events.map(|events| cocat_core::stats::whole(&events.iter().collect::<Vec<_>>())))
+        })
+        .await?
+        .ok_or_else(|| unknown(&catalogue))?
+        .map_err(|error| ApiError::Unprocessable(error.to_string()))?;
+    Ok(Json(stats).into_response())
 }
 
 #[utoipa::path(

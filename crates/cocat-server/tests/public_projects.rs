@@ -1283,6 +1283,90 @@ async fn a_public_catalogues_pages_come_from_its_index_without_loading_it() {
     assert!(!world.state.rooms.is_open(&id));
 }
 
+/// 2026-12-21: the statistics panel stayed empty for a public catalogue too big to read in the
+/// page (the SID lists, up to 134,372 events). The server counts it from the same index.
+#[tokio::test]
+async fn a_public_catalogues_statistics_come_from_its_index_without_loading_it() {
+    let world = World::start().await;
+    let id = world.public(json!({"name": "Onsets"})).await;
+    append_listed(
+        &world,
+        &id,
+        "c1",
+        &[
+            ("e1", "2020-01-01T00:00:00Z"),
+            ("e2", "2020-01-02T00:00:00Z"),
+            ("e3", "2020-01-04T00:00:00Z"),
+        ],
+    );
+    let get = |path: String| {
+        let world = &world;
+        async move {
+            world
+                .call(Some(world.reader), Method::GET, &path, None)
+                .await
+        }
+    };
+    let (status, _) = get("/api/public/events?q=".to_owned()).await;
+    assert_eq!(status, StatusCode::OK, "the search writes the index");
+    let snapshot = world
+        .update_dir
+        .join("public-index")
+        .join(format!("{id}.jsonl"));
+    let kept: Vec<String> = fs::read_to_string(&snapshot)
+        .unwrap()
+        .lines()
+        .filter(|line| !line.contains("\"e2\""))
+        .map(str::to_owned)
+        .collect();
+    fs::write(&snapshot, kept.join("\n")).unwrap();
+
+    let (status, stats) = get(format!("/api/rooms/{id}/catalogues/c1/stats")).await;
+    assert_eq!(status, StatusCode::OK, "{stats}");
+    assert_eq!(
+        stats["summary"]["count"], 2,
+        "read from the index, not the room"
+    );
+    let day = 86_400_i64 * 1_000_000_000;
+    assert_eq!(
+        stats["summary"]["span"],
+        json!([
+            1_577_836_800 * 1_000_000_000_i64,
+            1_577_836_800 * 1_000_000_000_i64 + 3 * day
+        ])
+    );
+    assert_eq!(stats["gaps"]["spread"]["min"], 3 * day);
+    assert!(!world.state.rooms.is_open(&id));
+}
+
+/// A catalogue the index does not serve is counted from its room.
+#[tokio::test]
+async fn a_catalogues_statistics_come_from_its_room_otherwise() {
+    let world = World::start().await;
+    let id = world.public(json!({"name": "Onsets"})).await;
+    append_listed(&world, &id, "c1", &[("e1", "2020-01-01T00:00:00Z")]);
+    append_events(&world, &id, &[("e2", "2020-01-02T00:00:00Z", &[])]);
+    let (status, stats) = world
+        .call(
+            Some(world.reader),
+            Method::GET,
+            &format!("/api/rooms/{id}/catalogues/c1/stats"),
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{stats}");
+    assert_eq!(stats["summary"]["count"], 1);
+    let (status, _) = world
+        .call(
+            Some(world.reader),
+            Method::GET,
+            &format!("/api/rooms/{id}/catalogues/nope/stats"),
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
 /// The index holds every live event of the room: a catalogue holding fewer is read from the
 /// room, as is any catalogue of a room someone has open.
 #[tokio::test]

@@ -24,6 +24,7 @@ use crate::views::projects::Projects;
 use crate::views::rule::{Heading, TitleEdit, live_about, live_counts};
 use crate::views::rule_editor::RuleEditor;
 use crate::views::search::{Boxed, SearchBox, SearchBuilder, SearchLine, own_search};
+use crate::views::stats::Figures;
 use crate::views::submissions::{CopyForm, ProposeForm, SubmitForm, UpdateForm};
 use crate::views::table::Table;
 use crate::views::timeline::{PeriodLine, Timeline};
@@ -81,7 +82,7 @@ impl OnScreen {
 pub fn CataloguePage(
     shown: Memo<Route>,
     selected: RwSignal<Option<Row>>,
-    screen: RwSignal<Option<OnScreen>>,
+    screen: RwSignal<Option<Figures>>,
 ) -> impl IntoView {
     let room = expect_context::<Room>();
     let loading = room.loading;
@@ -98,21 +99,65 @@ pub fn CataloguePage(
         let first_page = preview.with(Option::is_some);
         loading.with(|loading| stage(loading.as_ref(), first_page))
     });
-    move || {
-        match stage.get() {
+    move || match stage.get() {
         Stage::Waiting => view! { <LoadingNote loading/> }.into_any(),
-        Stage::Preview => {
-            view! { <PreviewView state=preview selected scroll_top=preview_scroll period=preview_period/> }.into_any()
+        Stage::Preview => view! {
+            <PreviewView state=preview selected scroll_top=preview_scroll period=preview_period/>
+            <WholeCount preview screen/>
         }
+        .into_any(),
         Stage::Live => {
             let kept = selected.with_untracked(|selected| {
-                let (scroll, period) = (preview_scroll.get_untracked(), preview_period.get_untracked());
+                let (scroll, period) = (
+                    preview_scroll.get_untracked(),
+                    preview_period.get_untracked(),
+                );
                 switch_state(scroll, selected.as_ref(), period)
             });
             view! { <CatalogueView shown selected screen kept/> }.into_any()
         }
     }
-    }
+}
+
+/// While the catalogue is read in pages, the panel's statistics are the server's count of
+/// all of it: the table holds only the pages read so far.
+#[component]
+fn WholeCount(
+    preview: RwSignal<Option<PreviewState>>,
+    screen: RwSignal<Option<Figures>>,
+) -> impl IntoView {
+    let room = expect_context::<Room>();
+    let (config, loading) = (room.config.clone(), room.loading);
+    let asked = Memo::new(move |_| {
+        let paged = loading.get() == Some(Loading::Paged);
+        let uuid = preview.with(|state| state.as_ref().map(|state| state.catalogue.uuid.clone()));
+        uuid.filter(|_| paged)
+    });
+    Effect::new(move |_| {
+        let Some(uuid) = asked.get() else {
+            clear_whole(screen);
+            return;
+        };
+        let counted = RwSignal::new(None);
+        screen.set(Some(Figures::Whole(counted)));
+        let config = config.clone();
+        spawn_local(async move {
+            let found = crate::api::catalogue_stats(&config, &uuid)
+                .await
+                .map_err(|error| error.to_string());
+            counted.try_set(Some(found));
+        });
+    });
+    on_cleanup(move || clear_whole(screen));
+}
+
+/// Leaves the table's rows in place: the live table may have set them already.
+fn clear_whole(screen: RwSignal<Option<Figures>>) {
+    screen.try_update(|shown| {
+        if matches!(shown, Some(Figures::Whole(_))) {
+            *shown = None;
+        }
+    });
 }
 
 #[component]
@@ -130,7 +175,7 @@ fn LoadingNote(loading: RwSignal<Option<Loading>>) -> impl IntoView {
 fn CatalogueView(
     shown: Memo<Route>,
     selected: RwSignal<Option<Row>>,
-    screen: RwSignal<Option<OnScreen>>,
+    screen: RwSignal<Option<Figures>>,
     kept: TableState,
 ) -> impl IntoView {
     let room = expect_context::<Room>();
@@ -299,11 +344,11 @@ fn CatalogueView(
             visible
         })
     });
-    screen.set(Some(OnScreen {
+    screen.set(Some(Figures::Rows(OnScreen {
         members,
         visible,
         boxed,
-    }));
+    })));
     on_cleanup(move || screen.set(None));
     let order = Memo::new(move |_| {
         members.with(|members| {

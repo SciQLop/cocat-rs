@@ -7,7 +7,6 @@ use crate::format::{duration_text, value_text};
 use crate::route::Route;
 use crate::rows::Row;
 use crate::state::Room;
-use crate::views::catalogue::OnScreen;
 use crate::views::event_editor::{Editor, TrashActions};
 use crate::views::history::LastChanges;
 use crate::views::projects::Projects;
@@ -49,7 +48,7 @@ pub fn EventPanel(
     selected: RwSignal<Option<Row>>,
     shown: Memo<Shown>,
     route: Memo<Route>,
-    screen: RwSignal<Option<OnScreen>>,
+    screen: RwSignal<Option<crate::views::stats::Figures>>,
 ) -> impl IntoView {
     let content = move || match shown.get() {
         Shown::Nothing => view! { <Statistics screen/> }.into_any(),

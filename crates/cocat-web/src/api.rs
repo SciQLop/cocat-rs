@@ -333,6 +333,15 @@ pub async fn catalogue_events(
     json(Request::get(&at(&config.api_url, &path)?).query(query.into_iter().flatten())).await
 }
 
+/// What all of a catalogue's events add up to, counted on the server.
+pub async fn catalogue_stats(
+    config: &RoomConfig,
+    catalogue: &str,
+) -> Result<cocat_core::stats::WholeStats, ApiError> {
+    let path = ["rooms", &config.room_id, "catalogues", catalogue, "stats"];
+    json(Request::get(&at(&config.api_url, &path)?)).await
+}
+
 /// A GET of `<api>/<segments…>`.
 pub async fn read<T: DeserializeOwned>(api: &str, segments: &[&str]) -> Result<T, ApiError> {
     json(Request::get(&at(api, segments)?)).await

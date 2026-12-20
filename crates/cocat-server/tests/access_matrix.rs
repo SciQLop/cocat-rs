@@ -431,6 +431,14 @@ const ROWS: &[Row] = &[
     .tolerant(),
     row(
         "GET",
+        "/api/rooms/{room}/catalogues/{catalogue}/stats",
+        Guard::RoomViewer,
+        Style::Api,
+    )
+    .room_any()
+    .tolerant(),
+    row(
+        "GET",
         "/api/rooms/{room}/history",
         Guard::RoomViewer,
         Style::Api,

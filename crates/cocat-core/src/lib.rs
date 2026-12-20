@@ -12,6 +12,7 @@ pub mod room_id;
 pub mod round;
 pub mod rules;
 pub mod shape_json;
+pub mod stats;
 pub mod store;
 pub mod text_search;
 pub mod tfcat;

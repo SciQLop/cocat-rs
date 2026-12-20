@@ -4,9 +4,9 @@
 //! read once and its pages are then cut from memory.
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
-use cocat_core::model::CatalogueSummary;
+use cocat_core::model::{CatalogueSummary, EventRecord};
 use cocat_core::room_id::is_public_id;
 use cocat_core::time::Timestamp;
 use serde::Deserialize;
@@ -30,12 +30,17 @@ struct Read {
     rooms: HashMap<String, (u64, Arc<Paged>)>,
 }
 
-/// One snapshot as read: its catalogues and its events in start order.
+/// One snapshot as read: its catalogues, its events in start order, and their statistics as
+/// JSON once asked for.
+// simplify: the statistics live as long as the snapshot stays read; a snapshot pushed out of
+// `PAGES_BYTES` is counted again on the next ask (~1 s for 300k events). Write them beside the
+// index file if that shows.
 #[derive(Debug)]
 struct Paged {
     stamp: String,
     listed: Listed,
     lines: Vec<Line>,
+    stats: OnceLock<Box<str>>,
 }
 
 #[derive(Debug)]
@@ -129,6 +134,30 @@ pub(crate) async fn events(
     ))
 }
 
+/// `catalogue`'s statistics as the JSON the statistics route answers, counted once per version
+/// of the snapshot; `None` as for [`events`].
+pub(crate) async fn stats(state: &AppState, room_id: &str, catalogue: &str) -> Option<Box<str>> {
+    let paged = paged(state, room_id).await?;
+    if paged.listed.whole.as_deref() != Some(catalogue) {
+        return None;
+    }
+    if let Some(json) = paged.stats.get() {
+        return Some(json.clone());
+    }
+    tokio::task::spawn_blocking(move || paged.stats.get_or_init(|| count(&paged.lines)).clone())
+        .await
+        .ok()
+}
+
+fn count(lines: &[Line]) -> Box<str> {
+    let events: Vec<EventRecord> = lines
+        .iter()
+        .filter_map(|line| serde_json::from_str(&line.json).ok())
+        .collect();
+    let stats = cocat_core::stats::whole(&events.iter().collect::<Vec<_>>());
+    serde_json::to_string(&stats).unwrap_or_default().into()
+}
+
 async fn paged(state: &AppState, room_id: &str) -> Option<Arc<Paged>> {
     if !is_public_id(room_id) || state.rooms.is_open(room_id) {
         return None;
@@ -171,5 +200,6 @@ fn read(path: &std::path::Path) -> Option<Paged> {
         stamp,
         listed,
         lines: events,
+        stats: OnceLock::new(),
     })
 }

@@ -9,8 +9,8 @@ use crate::format::{duration_text, grouped};
 use crate::period::Period;
 use crate::search::Side;
 use crate::stats::{
-    self, CatalogueStats, Counted, LOG_TICKS, Spread, Values, log_position, number_text,
-    percent_text,
+    self, CatalogueStats, Counted, LOG_TICKS, Spread, Values, WholeStats, log_position,
+    number_text, percent_text,
 };
 use crate::views::catalogue::OnScreen;
 use crate::views::controls::Hint;
@@ -19,9 +19,23 @@ use crate::views::search::Boxed;
 /// Where the open sections are remembered, for this visitor only.
 const OPEN_KEY: &str = "cocat.stats.open";
 
+/// What the panel counts: the rows the table shows, or, for a catalogue read in pages, all
+/// its events as the server counted them.
+#[derive(Clone, Copy)]
+pub enum Figures {
+    Rows(OnScreen),
+    /// `None` while the server counts; the error when it could not.
+    Whole(RwSignal<Option<Result<WholeStats, String>>>),
+}
+
 #[component]
-pub fn Statistics(screen: RwSignal<Option<OnScreen>>) -> impl IntoView {
-    move || screen.get().map(|on_screen| view! { <Summary on_screen/> })
+pub fn Statistics(screen: RwSignal<Option<Figures>>) -> impl IntoView {
+    move || {
+        screen.get().map(|figures| match figures {
+            Figures::Rows(on_screen) => view! { <Summary on_screen/> }.into_any(),
+            Figures::Whole(counted) => view! { <WholeSummary counted/> }.into_any(),
+        })
+    }
 }
 
 #[component]
@@ -36,15 +50,63 @@ fn Summary(on_screen: OnScreen) -> impl IntoView {
         })
     };
     view! {
+        <PanelHead/>
+        {body}
+        <Show when=move || counted.with(|stats| stats.count > 0)>
+            <More source=Source::Rows(on_screen)/>
+            <StatsHint/>
+        </Show>
+    }
+}
+
+/// The server's count of a catalogue the page reads in pages: the table shows only some of
+/// its events, the statistics are of all of them.
+#[component]
+fn WholeSummary(counted: RwSignal<Option<Result<WholeStats, String>>>) -> impl IntoView {
+    let body = move || match counted.get() {
+        None => view! { <p class="quiet">"Counting every event of the catalogue…"</p> }.into_any(),
+        Some(Err(error)) => {
+            view! { <p class="quiet">{format!("The statistics could not be counted: {error}")}</p> }
+                .into_any()
+        }
+        Some(Ok(whole)) if whole.summary.count == 0 => {
+            view! { <p class="quiet">"The catalogue holds no events."</p> }.into_any()
+        }
+        Some(Ok(whole)) => {
+            let note = format!(
+                "Of all {} events of the catalogue",
+                grouped(whole.summary.count)
+            );
+            let summary = summary_view(&whole.summary);
+            view! {
+                <p class="stat-note">{note}</p>
+                {summary}
+                <More source=Source::Whole(StoredValue::new(whole))/>
+                <StatsHint/>
+            }
+            .into_any()
+        }
+    };
+    view! {
+        <PanelHead/>
+        {body}
+    }
+}
+
+#[component]
+fn PanelHead() -> impl IntoView {
+    view! {
         <div class="panel-head">
             <span class="eyebrow">"Statistics"</span>
         </div>
-        {body}
-        <Show when=move || counted.with(|stats| stats.count > 0)>
-            <More on_screen/>
-            <Hint anchor="statistics" topic="statistics"
-                text="Coverage counts overlapping time once; gaps are the waits between events."/>
-        </Show>
+    }
+}
+
+#[component]
+fn StatsHint() -> impl IntoView {
+    view! {
+        <Hint anchor="statistics" topic="statistics"
+            text="Coverage counts overlapping time once; gaps are the waits between events."/>
     }
 }
 
@@ -232,28 +294,71 @@ impl Section {
         }
     }
 
-    fn body(self, on_screen: OnScreen) -> AnyView {
+    fn body(self, source: Source) -> AnyView {
+        match source {
+            Source::Rows(on_screen) => on_screen
+                .with(|rows, _| part_view(self.of_rows(rows), rows.len(), Some(on_screen.boxed))),
+            Source::Whole(whole) => {
+                whole.with_value(|whole| part_view(self.of_whole(whole), whole.summary.count, None))
+            }
+        }
+    }
+
+    fn of_rows(self, rows: &[&crate::rows::Row]) -> Part {
         match self {
-            Section::Gaps => on_screen.with(|rows, _| gaps_view(stats::gaps(rows))).into_any(),
-            Section::Status => on_screen
-                .with(|rows, _| statuses_view(stats::statuses(rows), rows.len()))
-                .into_any(),
-            Section::Attributes => on_screen
-                .with(|rows, _| attributes_view(stats::attributes(rows), on_screen.boxed))
-                .into_any(),
-            Section::Tags => on_screen
-                .with(|rows, _| tags_view(stats::all_tags(rows), rows.len()))
-                .into_any(),
-            Section::Authors => on_screen
-                .with(|rows, _| view! { <Shares counted=stats::authors(rows) total=rows.len() missing="without an author"/> })
-                .into_any(),
+            Section::Gaps => Part::Gaps(stats::gaps(rows)),
+            Section::Status => Part::Status(stats::statuses(rows)),
+            Section::Attributes => Part::Attributes(stats::attributes(rows)),
+            Section::Tags => Part::Tags(stats::all_tags(rows)),
+            Section::Authors => Part::Authors(stats::authors(rows)),
+        }
+    }
+
+    fn of_whole(self, whole: &WholeStats) -> Part {
+        match self {
+            Section::Gaps => Part::Gaps(whole.gaps.clone()),
+            Section::Status => Part::Status(whole.statuses.clone()),
+            Section::Attributes => Part::Attributes(whole.attributes.clone()),
+            Section::Tags => Part::Tags(whole.tags.clone()),
+            Section::Authors => Part::Authors(whole.authors.clone()),
+        }
+    }
+}
+
+/// Where the extra sections read: the rows on screen, counted as a section opens, or the
+/// server's count of the whole catalogue.
+#[derive(Clone, Copy)]
+enum Source {
+    Rows(OnScreen),
+    Whole(StoredValue<WholeStats>),
+}
+
+/// One section's figures, whichever source counted them.
+enum Part {
+    Gaps(stats::Gaps),
+    Status(stats::Statuses),
+    Attributes(Vec<stats::AttributeStats>),
+    Tags(stats::TagStats),
+    Authors(Counted),
+}
+
+/// `boxed` is the search box a click on a value filters by; none where the events cannot be
+/// filtered yet.
+fn part_view(part: Part, total: usize, boxed: Option<Boxed>) -> AnyView {
+    match part {
+        Part::Gaps(gaps) => gaps_view(gaps).into_any(),
+        Part::Status(statuses) => statuses_view(statuses, total).into_any(),
+        Part::Attributes(attributes) => attributes_view(attributes, boxed).into_any(),
+        Part::Tags(tags) => tags_view(tags, total).into_any(),
+        Part::Authors(authors) => {
+            view! { <Shares counted=authors total missing="without an author"/> }.into_any()
         }
     }
 }
 
 /// The extra sections, closed until asked for. A closed section computes nothing.
 #[component]
-fn More(on_screen: OnScreen) -> impl IntoView {
+fn More(source: Source) -> impl IntoView {
     let open = RwSignal::new(remembered());
     Effect::new(move |_| open.with(|open| remember(open)));
     let sections = Section::ALL
@@ -279,7 +384,7 @@ fn More(on_screen: OnScreen) -> impl IntoView {
             view! {
                 <details class="stat-more" data-section=id prop:open=is_open on:toggle=toggled>
                     <summary>{section.title()}</summary>
-                    {move || is_open().then(|| section.body(on_screen))}
+                    {move || is_open().then(|| section.body(source))}
                 </details>
             }
         })
@@ -365,7 +470,7 @@ fn statuses_view(statuses: stats::Statuses, total: usize) -> impl IntoView {
     }
 }
 
-fn attributes_view(attributes: Vec<stats::AttributeStats>, boxed: Boxed) -> impl IntoView {
+fn attributes_view(attributes: Vec<stats::AttributeStats>, boxed: Option<Boxed>) -> impl IntoView {
     if attributes.is_empty() {
         return view! { <p class="stat-note">"No event has attributes."</p> }.into_any();
     }
@@ -403,17 +508,21 @@ fn attributes_view(attributes: Vec<stats::AttributeStats>, boxed: Boxed) -> impl
             }
         })
         .collect_view();
+    let note = match boxed {
+        Some(_) => "Click a value or a bar to filter the events by it.",
+        None => "Load all events to filter them by a value.",
+    };
     view! {
         <dl class="attributes stat-attributes">{rows}</dl>
-        <p class="stat-note">"Click a value or a bar to filter the events by it."</p>
+        <p class="stat-note">{note}</p>
     }
     .into_any()
 }
 
 /// Adds `term` to the filter: on the search side, the search would change instead, so the
 /// statistics only filter there.
-fn add_filter(boxed: Boxed, term: Option<String>) {
-    if let Some(term) = term
+fn add_filter(boxed: Option<Boxed>, term: Option<String>) {
+    if let (Some(boxed), Some(term)) = (boxed, term)
         && boxed.side.get_untracked() == Side::Filter
     {
         boxed
@@ -423,7 +532,12 @@ fn add_filter(boxed: Boxed, term: Option<String>) {
 }
 
 /// The most frequent values of a text attribute, each a bar that filters by it.
-fn value_bars(key: &str, top: Vec<stats::Share>, present: usize, boxed: Boxed) -> impl IntoView {
+fn value_bars(
+    key: &str,
+    top: Vec<stats::Share>,
+    present: usize,
+    boxed: Option<Boxed>,
+) -> impl IntoView {
     let rows = top
         .into_iter()
         .map(|share| {
@@ -432,7 +546,7 @@ fn value_bars(key: &str, top: Vec<stats::Share>, present: usize, boxed: Boxed) -
             let label = format!("Only events whose {key} is {}", share.name);
             view! {
                 <button type="button" class="stat-name link-button" title=label.clone() aria-label=label
-                    on:click=move |_| add_filter(boxed, term.clone())>{share.name.clone()}</button>
+                    disabled=boxed.is_none() on:click=move |_| add_filter(boxed, term.clone())>{share.name.clone()}</button>
                 <span class="stat-track"><span style=format!("width: {percent:.1}%")></span></span>
                 <span class="stat-num">{share.count}</span>
             }
@@ -442,7 +556,13 @@ fn value_bars(key: &str, top: Vec<stats::Share>, present: usize, boxed: Boxed) -
 }
 
 /// A numeric attribute's histogram, each bar a button that filters by its range.
-fn number_chart(key: &str, min: f64, max: f64, bins: Vec<u32>, boxed: Boxed) -> impl IntoView {
+fn number_chart(
+    key: &str,
+    min: f64,
+    max: f64,
+    bins: Vec<u32>,
+    boxed: Option<Boxed>,
+) -> impl IntoView {
     let fullest = bins.iter().copied().max().unwrap_or(0).max(1);
     let count = bins.len();
     let bars = bins
@@ -460,7 +580,7 @@ fn number_chart(key: &str, min: f64, max: f64, bins: Vec<u32>, boxed: Boxed) -> 
             );
             view! {
                 <button type="button" class="histogram-bar" title=label.clone() aria-label=label
-                    disabled=events == 0 on:click=move |_| add_filter(boxed, term.clone())>
+                    disabled=events == 0 || boxed.is_none() on:click=move |_| add_filter(boxed, term.clone())>
                     <span style=format!("height: {height:.1}%")></span>
                 </button>
             }
