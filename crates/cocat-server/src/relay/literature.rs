@@ -182,6 +182,77 @@ const SID_FILES: [&str; 46] = [
     "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_2014b.txt",
 ];
 
+/// The yearly files before 1969, in layouts NCEI does not document.
+const SID_EARLY_FILES: [&str; 11] = [
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1958.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1959.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1960.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1961.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1962.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1963.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1964.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1965.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1966.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1967.txt",
+    "https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/sid-report_1968.txt",
+];
+const YERMOLAEV_FOLDER: &str = "Literature/Heliosphere/Solar wind types from OMNI (Yermolaev, IKI)";
+const YERMOLAEV: &str = "Yermolaev, Nikolaeva, Lodkina and Yermolaev (2009), Catalog of large-scale solar wind phenomena during 1976-2000, Cosmic Research 47, 81-94, https://doi.org/10.1134/S0010952509020014; catalogue kept up to date by the authors at the Space Research Institute (IKI) of the Russian Academy of Sciences, http://www.iki.rssi.ru/omni/ (no licence stated). In case of doubt, ask the authors.";
+const YERMOLAEV_URL: &str = "http://www.iki.rssi.ru/omni/";
+/// simplify: the authors add a year's file each year; a new one is read once added here. A
+/// `Files::Linked` would find it alone, but a year can lack a type, and an empty file fails.
+const YERMOLAEV_FILES: [&str; 49] = [
+    "http://www.iki.rssi.ru/pub/omni/catalog/1976/1976int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1977/1977int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1978/1978int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1979/1979int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1980/1980int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1981/1981int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1982/1982int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1983/1983int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1984/1984int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1985/1985int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1986/1986int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1987/1987int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1988/1988int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1989/1989int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1990/1990int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1991/1991int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1992/1992int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1993/1993int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1994/1994int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1995/1995int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1996/1996int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1997/1997int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1998/1998int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/1999/1999int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2000/2000int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2001/2001int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2002/2002int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2003/2003int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2004/2004int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2005/2005int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2006/2006int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2007/2007int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2008/2008int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2009/2009int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2010/2010int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2011/2011int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2012/2012int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2013/2013int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2014/2014int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2015/2015int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2016/2016int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2017/2017int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2018/2018int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2019/2019int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2020/2020int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2021/2021int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2022/2022int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2023/2023int.txt",
+    "http://www.iki.rssi.ru/pub/omni/catalog/2024/2024int.txt",
+];
+
 const SWPC_EVENTS_FOLDER: &str = "Literature/Sun/SWPC edited solar event reports";
 const SWPC_EVENTS_CREDIT: &str = "NOAA Space Weather Prediction Center, Edited Solar Events Lists (daily solar event reports), as archived by NOAA NCEI, https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/ (US government work, public domain).";
 const SWPC_EVENTS_URL: &str =
@@ -303,7 +374,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 332] = [
+static LISTS: [List; 348] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -4090,7 +4161,7 @@ static LISTS: [List; 332] = [
         key: "noaa-sid-swf",
         folder: SID_FOLDER,
         name: "Short wave fadeouts, station reports 1969-2008 (NOAA SID)",
-        about: "Short wave fadeouts (SWF): sudden fades of distant HF transmissions (1-30 MHz) on field-strength recordings. 26,292 reports, 1969-2008. Attributes: `dropout`, how the signal fell (S sudden, SL slow, G gradual), and `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        about: "Short wave fadeouts (SWF): sudden fades of distant HF transmissions (1-30 MHz) on field-strength recordings. 26,292 reports, 1969-2008. Attributes: `dropout`, how the signal fell (S sudden, SL slow, G gradual), and `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files, in another layout, are in the 1958-1968 list beside this one.",
         credit: SID_CREDIT,
         url: SID_URL,
         files: Files::Together(&SID_FILES),
@@ -4101,7 +4172,7 @@ static LISTS: [List; 332] = [
         key: "noaa-sid-scna",
         folder: SID_FOLDER,
         name: "Sudden cosmic noise absorption, station reports 1969-1985 (NOAA SID)",
-        about: "Sudden cosmic noise absorption (SCNA): sudden drops of the galactic radio noise at about 18 to 25 MHz, followed by a gradual recovery. 1,605 reports, 1969-1985. Attributes: `absorption_percent`, the percentage decrease, and `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        about: "Sudden cosmic noise absorption (SCNA): sudden drops of the galactic radio noise at about 18 to 25 MHz, followed by a gradual recovery. 1,605 reports, 1969-1985. Attributes: `absorption_percent`, the percentage decrease, and `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files, in another layout, are in the 1958-1968 list beside this one.",
         credit: SID_CREDIT,
         url: SID_URL,
         files: Files::Together(&SID_FILES),
@@ -4112,7 +4183,7 @@ static LISTS: [List; 332] = [
         key: "noaa-sid-sea",
         folder: SID_FOLDER,
         name: "Sudden enhancements of atmospherics, station reports 1969-2010 (NOAA SID)",
-        about: "Sudden enhancements or decreases of atmospherics (SEA, SDA): sudden rises or falls of the low-frequency atmospherics near 27 kHz. 34,622 reports, 1969-2010. Attribute: `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        about: "Sudden enhancements or decreases of atmospherics (SEA, SDA): sudden rises or falls of the low-frequency atmospherics near 27 kHz. 34,622 reports, 1969-2010. Attribute: `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files, in another layout, are in the 1958-1968 list beside this one.",
         credit: SID_CREDIT,
         url: SID_URL,
         files: Files::Together(&SID_FILES),
@@ -4123,7 +4194,7 @@ static LISTS: [List; 332] = [
         key: "noaa-sid-spa",
         folder: SID_FOLDER,
         name: "Sudden phase anomalies, station reports 1969-2011 (NOAA SID)",
-        about: "Sudden phase anomalies (SPA): phase shifts of VLF or LF transmissions reflected by the lower ionosphere. 98,824 reports, 1969-2011. Attribute: `phase_shift_deg`, the phase change in degrees, positive or negative. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        about: "Sudden phase anomalies (SPA): phase shifts of VLF or LF transmissions reflected by the lower ionosphere. 98,824 reports, 1969-2011. Attribute: `phase_shift_deg`, the phase change in degrees, positive or negative. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files, in another layout, are in the 1958-1968 list beside this one.",
         credit: SID_CREDIT,
         url: SID_URL,
         files: Files::Together(&SID_FILES),
@@ -4134,7 +4205,7 @@ static LISTS: [List; 332] = [
         key: "noaa-sid-ses",
         folder: SID_FOLDER,
         name: "Sudden enhancements of signal strength, station reports 1969-2014 (NOAA SID)",
-        about: "Sudden enhancements of signal strength (SES): rises in the field strength of extremely stable VLF transmissions (5 to 50 kHz), on narrow-band receivers. 134,372 reports, 1969-2014. Attribute: `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        about: "Sudden enhancements of signal strength (SES): rises in the field strength of extremely stable VLF transmissions (5 to 50 kHz), on narrow-band receivers. 134,372 reports, 1969-2014. Attribute: `importance`. Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files, in another layout, are in the 1958-1968 list beside this one.",
         credit: SID_CREDIT,
         url: SID_URL,
         files: Files::Together(&SID_FILES),
@@ -4145,12 +4216,190 @@ static LISTS: [List; 332] = [
         key: "noaa-sid-sfd",
         folder: SID_FOLDER,
         name: "Sudden frequency deviations, station reports 1969-2013 (NOAA SID)",
-        about: "Sudden frequency deviations (SFD): sudden rises, then decays, of the received frequency of HF waves reflected from the E and F1 layers. 1,812 reports, 1969-2013. Attribute: `frequency_shift_hz`, the Doppler shift in hertz (the files write tenths of a hertz). Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files list several stations on a line, in another layout, and are not read.",
+        about: "Sudden frequency deviations (SFD): sudden rises, then decays, of the received frequency of HF waves reflected from the E and F1 layers. 1,812 reports, 1969-2013. Attribute: `frequency_shift_hz`, the Doppler shift in hertz (the files write tenths of a hertz). Each event is one station's report of the ionosphere's response to a solar flare, so a flare appears once for each station that reported it. The event runs from the start to the end of the disturbance, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. Other attributes: `station`, the reporting station's code (NCEI's station list: https://www.ngdc.noaa.gov/stp/space-weather/ionospheric-data/sids/reports/documentation/stations_sudden-ionospheric-distrubances_reports.pdf); `transmitter`, the call letters and frequency of the monitored transmitter; `definiteness`, the observer's confidence in the event from 0 to 5. Importance runs from 1- (weakest) to 3+ (strongest). Some lines, mostly before 1990, do not fit the published columns: such a report keeps its line as `report`, with the cells that still read. A line repeated word for word is kept once; reports sharing a day, start, station and transmitter are numbered. Read from NCEI's yearly files, 1969 to 2014, when the archive ends; the 1958-1968 files, in another layout, are in the 1958-1968 list beside this one.",
         credit: SID_CREDIT,
         url: SID_URL,
         files: Files::Together(&SID_FILES),
         read: sid_reports,
         part: "sfd",
+    },
+    List {
+        key: "noaa-early-sid-1958-1968",
+        folder: SID_FOLDER,
+        name: "Sudden ionospheric disturbances, reports 1958-1968 (NOAA SID)",
+        about: "Sudden ionospheric disturbances reported from 1958 to 1968, the years before NCEI's yearly files follow their published format: 14,303 reports. Each event is one line of the files: the event runs from its start to its end, to the minute, with `peak_time` its maximum; an end or maximum earlier than the start is on the next day, and a report without an end is a point. A time can be qualified (`begin_qualifier`, `end_qualifier`, `peak_qualifier`): after, before or uncertain. NCEI documents only the 1969 layout, and these files use others: up to 1964 a line often sums up several stations' observations of one event, their codes listed after the values; from 1965 the transmitters and stations follow, with their values, in parentheses. So only the times are read everywhere, and from 1965 the `kind` when exactly one of the 1969 format's columns for a kind is filled: swf (short wave fadeout), scna (sudden cosmic noise absorption), sea (sudden enhancement of atmospherics), spa (sudden phase anomaly) or ses (sudden enhancement of signal strength). Every report keeps its line, unread, as `report`, with the lines starting with `K` that repeat its times to carry more of its text. Lines without a start time continue a report that the files' sorting moved away from it; they are left out. Reports sharing a day and start are numbered. Read from NCEI's yearly files, 1958 to 1968; the 1969-2014 reports are in the per-kind lists beside this one.",
+        credit: SID_CREDIT,
+        url: SID_URL,
+        files: Files::Remote(&SID_EARLY_FILES),
+        read: sid_early_reports,
+        part: "",
+    },
+    List {
+        key: "wind-bow-shock-crossings-martinovic",
+        folder: "Literature/Earth",
+        name: "Wind bow shock crossings, 1995-2004 (Martinovic)",
+        about: "The 644 crossings of Earth's bow shock by Wind from 1 August 1995 to 27 April 2004, found by eye on the radio, magnetic field and plasma data of each of Wind's 70 passes through the shock region; each pass has an inbound and an outbound leg, with 1 to 65 crossings. Each event is one crossing, a moment to 0.1 s. Attributes: `pass` (1-70); `leg`, inbound or outbound; `crossing`, entry (from the solar wind into the magnetosheath) or exit; and Wind's position x_gsm_re, y_gsm_re and z_gsm_re (GSM, Earth radii). `tail` marks the 21 crossings of 11 legs that lie 10 to 44 Earth radii inside the model bow shock, down the tail: the authors say they may be magnetopause or lobe boundaries rather than bow shock crossings, keep them, and leave them out of the paper's fits. Release 1.2.1 corrected six legs (644 crossings, from 635). Read on each run from the per-crossing positions file of release 1.2.1 in the authors' repository.",
+        credit: "Martinovic (2026), Wind Bow Shock Database, v1.2.1, https://github.com/MihailoMartinovic/Wind_Bow_Shock_database (licence MIT); earlier release on Zenodo, https://doi.org/10.5281/zenodo.20470624. Wind data from NASA CDAWeb; OMNI2 from NASA SPDF; Wind ephemeris from SSCWeb.",
+        url: "https://github.com/MihailoMartinovic/Wind_Bow_Shock_database",
+        files: Files::Remote(&[
+            "https://raw.githubusercontent.com/MihailoMartinovic/Wind_Bow_Shock_database/v1.2.1/database_files/crossing_distances_v2.csv",
+        ]),
+        read: wind_bow_shock,
+        part: "",
+    },
+    List {
+        key: "steve-ground-imagers-zhang",
+        folder: "Literature/Earth",
+        name: "STEVE events seen by ground imagers, 2008-2018 (Zhang et al. 2024)",
+        about: "34 events of STEVE (Strong Thermal Emission Velocity Enhancement), the narrow subauroral arc, seen by ground-based imagers in visible light from 2008 to 2018, as Zhang et al. (2024) list them to compare with the few STEVEs a far-ultraviolet imager catches (3 in DMSP/SSUSI images over the same years, in the list beside this one). Each event is a moment, to the minute. The table gives no imager, station or source per event. Its order is kept: 2017-08-20 follows 2017-09-27. Converted once from Table 3 of the paper.",
+        credit: "Zhang, Gallardo-Lacourt, Paxton, Erickson, Hairston and Coley (2024), STEVE Events With FUV Emissions, JGR Space Physics 129, e2023JA032017, https://doi.org/10.1029/2023JA032017, Table 3; copyright AGU (no open licence): the event times and values are given here with this citation. In case of doubt, ask the authors.",
+        url: "https://doi.org/10.1029/2023JA032017",
+        files: Files::Kept(include_str!("data/zhang_2024_steve_ground.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "steve-dmsp-ssusi-fuv-zhang",
+        folder: "Literature/Earth",
+        name: "STEVE events seen in far ultraviolet by DMSP/SSUSI, 2008-2016 (Zhang et al. 2024)",
+        about: "The 3 STEVE events (Strong Thermal Emission Velocity Enhancement) that a careful search of DMSP SSUSI images from 2008 to 2018 found in far ultraviolet (O 135.6 nm and N2 LBH), with coincident SSJ particle and SSIES ion drift data: high ion drift speed, low ion density and no energetic particle precipitation. Each event is a moment, to the minute, the time of the DMSP F17 pass. Attributes, from OMNI: the IMF imf_bx_nt, imf_by_nt and imf_bz_nt (nT), the solar wind velocity vx_km_s (km/s) and dynamic pressure pressure_npa (nPa), and the AE and SymH indices (nT). Converted once from Table 4 of the paper.",
+        credit: "Zhang, Gallardo-Lacourt, Paxton, Erickson, Hairston and Coley (2024), STEVE Events With FUV Emissions, JGR Space Physics 129, e2023JA032017, https://doi.org/10.1029/2023JA032017, Table 4; copyright AGU (no open licence): the event times and values are given here with this citation. In case of doubt, ask the authors.",
+        url: "https://doi.org/10.1029/2023JA032017",
+        files: Files::Kept(include_str!("data/zhang_2024_steve_ssusi.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "polar-uvi-auroral-breakups-liou",
+        folder: "Literature/Earth",
+        name: "Auroral breakups in Polar UVI images, 1996-2000 and 2007 (Liou 2010)",
+        about: "2,539 auroral breakups (substorm onsets) seen in the Polar Ultraviolet Imager's global images: 2,003 in the northern hemisphere from March 1996 to February 2000, and 536 in the southern hemisphere in 2007. Each event runs over the two times the list gives for the breakup, time1 to time2: mostly one image (27 to 37 s), sometimes a few images, up to an hour. Attributes: the breakup's magnetic latitude mlat_deg and geographic latitude and longitude glat_deg and glon_deg (deg, negative latitudes in the south), and its magnetic local time mlt_h (h; the list gives it in degrees, divided here by 15). Typing slips of the supplement are read as meant: decimal commas, `64/0` (64.0), `311 1` (311.1), and a time pair without its hyphen. For 8 breakups time2 is before time1, more than an hour after it or unreadable (`06-652`): the event is then a moment at time1, with time2 as written in `time2_as_written`. Converted once from Data Set S1 of the paper.",
+        credit: "Liou (2010), Polar Ultraviolet Imager observation of auroral breakup, JGR Space Physics 115, A12219, https://doi.org/10.1029/2010JA015578, Data Set S1; copyright AGU (no open licence): the event times and values are given here with this citation. In case of doubt, ask the author.",
+        url: "https://doi.org/10.1029/2010JA015578",
+        files: Files::Kept(include_str!("data/liou_2010_polar_uvi_onsets.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "sml-substorm-onsets-ohtani",
+        folder: "Literature/Earth",
+        name: "Substorm onsets from the SuperMAG SML index, 1995-2018 (Ohtani and Gjerloev 2020)",
+        about: "14,777 substorm onsets found in the SuperMAG SML auroral electrojet index from 1995 to 2018, with the technique of the appendix of Ohtani and Gjerloev (2020), who use them to revisit midlatitude positive bays and the substorm current wedge. Each event is an onset, a moment to the minute. SuperMAG also serves this list behind a login; this is the copy published with the paper. Converted once from Table S1 of the Supporting Information.",
+        credit: "Ohtani and Gjerloev (2020), Is the Substorm Current Wedge an Ensemble of Wedgelets?: Revisit to Midlatitude Positive Bays, JGR Space Physics 125, e2020JA027902, https://doi.org/10.1029/2020JA027902, Supporting Information Table S1; copyright AGU (no open licence): the event times are given here with this citation. Data source: SuperMAG (Gjerloev 2012, https://doi.org/10.1029/2012JA017683; SML index, Newell and Gjerloev 2011, https://doi.org/10.1029/2011JA016779); acknowledge the SuperMAG collaborators, https://supermag.jhuapl.edu/info/?page=acknowledgement. In case of doubt, ask the authors.",
+        url: "https://doi.org/10.1029/2020JA027902",
+        files: Files::Kept(include_str!("data/ohtani_2020_sml_substorm_onsets.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "solar-wind-swslow-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Slow solar wind, 1976-2024 (Yermolaev et al.)",
+        about: "Slow solar wind streams. 7,838 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "SWslow",
+    },
+    List {
+        key: "solar-wind-swfast-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Fast solar wind, 1976-2024 (Yermolaev et al.)",
+        about: "Fast solar wind streams, from coronal holes. 3,430 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "SWfast",
+    },
+    List {
+        key: "solar-wind-hcs-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Heliospheric current sheet, 1976-2024 (Yermolaev et al.)",
+        about: "Crossings of the heliospheric current sheet, with the plasma sheet around it. 3,294 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "HCS",
+    },
+    List {
+        key: "solar-wind-cir-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Corotating interaction regions, 1976-2024 (Yermolaev et al.)",
+        about: "Corotating interaction regions: the compressed region where a fast stream runs into the slow wind ahead of it. 1,517 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "CIR",
+    },
+    List {
+        key: "solar-wind-rare-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Rarefaction regions, 1976-2024 (Yermolaev et al.)",
+        about: "Rarefaction regions: the expanding region where a fast stream runs away from the slow wind behind it. 94 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "Rare",
+    },
+    List {
+        key: "solar-wind-sheath-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Sheaths before ejecta, 1976-2024 (Yermolaev et al.)",
+        about: "Sheaths: the compressed region ahead of an interplanetary CME (ejecta or magnetic cloud). 1,090 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "SHE",
+    },
+    List {
+        key: "solar-wind-ejecta-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Ejecta, 1976-2024 (Yermolaev et al.)",
+        about: "Ejecta: interplanetary CMEs that are not magnetic clouds. 1,885 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "EJE",
+    },
+    List {
+        key: "solar-wind-mc-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Magnetic clouds, 1976-2024 (Yermolaev et al.)",
+        about: "Magnetic clouds: interplanetary CMEs with a large, smoothly rotating field and a low proton temperature. 249 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "MC",
+    },
+    List {
+        key: "solar-wind-shock-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Interplanetary shocks, 1976-2024 (Yermolaev et al.)",
+        about: "Interplanetary shocks: forward shocks, usually ahead of a sheath or a CIR. 2,340 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "IS",
+    },
+    List {
+        key: "solar-wind-reverse-shock-yermolaev",
+        folder: YERMOLAEV_FOLDER,
+        name: "Reverse shocks, 1976-2024 (Yermolaev et al.)",
+        about: "Reverse shocks, usually behind a CIR. 1,106 intervals, 1976-2024. Found by the authors in the hourly OMNI data from the solar wind parameters and their thresholds, each interval checked by eye; the catalogue splits the whole time into intervals of its types, from which this list holds one. Each event runs from its first hour to the end of its last. `uncertain` marks an interval the authors flagged with `?`. Hours without data are another type, not read. The paper covers 1976-2000; the authors have extended the catalogue a year at a time since. Read on each run from the authors' yearly files.",
+        credit: YERMOLAEV,
+        url: YERMOLAEV_URL,
+        files: Files::Together(&YERMOLAEV_FILES),
+        read: yermolaev_types,
+        part: "ISa",
     },
     List {
         key: "mms-dayside-edrs-webster",
@@ -6881,6 +7130,222 @@ fn sid_station(text: &str) -> Option<Value> {
 /// A column the format leaves blank: anything in it is a shifted line.
 fn sid_blank(_text: &str) -> Option<Value> {
     None
+}
+
+/// The kinds whose columns the 1965-1968 reports share with the 1969 format; the Doppler
+/// column (47-49) is not one, as these years write other things there.
+const SID_EARLY_KINDS: [(&str, std::ops::Range<usize>); 5] = [
+    ("swf", 28..32),
+    ("scna", 32..37),
+    ("sea", 37..39),
+    ("spa", 39..43),
+    ("ses", 43..46),
+];
+
+/// NOAA's SID reports of 1958-1968, whose layout NCEI does not document: only the day and
+/// the times (with their qualifiers) sit where the 1969 format has them, and from 1965 the
+/// kind's columns. Each line keeps its text as `report`. A `K` line repeats a report's
+/// times to carry more of its text and joins that report; a line without a start time
+/// continues a report the sorted file has moved away from, and is left out.
+fn sid_early_reports(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    let mut items: Vec<Item> = Vec::new();
+    let mut by_times: HashMap<String, usize> = HashMap::new();
+    let mut taken: HashMap<String, usize> = HashMap::new();
+    for line in text.lines().map(str::trim_end) {
+        let Some(times) = line.get(5..27).filter(|_| line.starts_with("40 ")) else {
+            continue;
+        };
+        let times = format!("{}{}", &times[..6], &times[8..]);
+        let continued = line.get(12..13) == Some("K");
+        if let Some(&at) = by_times.get(&times).filter(|_| continued) {
+            let report = items[at].attributes["report"].as_str().unwrap_or_default();
+            let joined = format!("{report}\n{line}");
+            items[at].attributes["report"] = Value::from(joined);
+            continue;
+        }
+        let Some(mut item) = sid_early_report(line) else {
+            continue;
+        };
+        let count = taken.entry(item.id.clone()).or_default();
+        *count += 1;
+        if *count > 1 {
+            item.id = format!("{}-{count}", item.id);
+        }
+        by_times.entry(times).or_insert(items.len());
+        items.push(item);
+    }
+    Ok(items)
+}
+
+fn sid_early_report(line: &str) -> Option<Item> {
+    let padded = format!("{line:<80}");
+    let cell = |at: std::ops::Range<usize>| &padded[at];
+    let day = sid_day(cell(5..11))?;
+    let start = sid_time(day, cell(13..17))?;
+    let stop = sid_time(day, cell(18..22)).map_or(start, |stop| sid_after(stop, start));
+    let mut attributes = Map::new();
+    if let Some(peak) =
+        sid_time(day, cell(23..27)).and_then(|peak| time_value(sid_after(peak, start)))
+    {
+        attributes.insert("peak_time".to_owned(), peak);
+    }
+    for (name, at) in [
+        ("begin_qualifier", 17),
+        ("end_qualifier", 22),
+        ("peak_qualifier", 27),
+    ] {
+        if let Ok(Some(qualifier)) = sid_qualifier(cell(at..at + 1)) {
+            attributes.insert(name.to_owned(), Value::from(qualifier));
+        }
+    }
+    if let Some(kind) = sid_early_kind(day, &padded) {
+        attributes.insert("kind".to_owned(), Value::from(kind));
+    }
+    attributes.insert("report".to_owned(), Value::from(line));
+    Some(Item {
+        id: format!("{}-{}", sid_day_text(day), cell(13..17)),
+        start,
+        stop,
+        attributes,
+    })
+}
+
+/// The kind of a 1965-1968 report, when exactly one kind's columns are filled.
+fn sid_early_kind(day: time::Date, line: &str) -> Option<&'static str> {
+    let mut filled = SID_EARLY_KINDS
+        .iter()
+        .filter(|(_, at)| !line[at.clone()].trim().is_empty());
+    match (day.year() >= 1965, filled.next(), filled.next()) {
+        (true, Some((kind, _)), None) => Some(kind),
+        _ => None,
+    }
+}
+
+/// Yermolaev's solar wind types of the kind `part`, every yearly file read together: one
+/// line per interval, `type year doy month day hour hour-of-year` for its first and last
+/// hours, then its length in hours. A type ending in `?` is uncertain.
+fn yermolaev_types(text: &str, part: &str) -> Result<Vec<Item>, String> {
+    text.lines()
+        .map(|line| line.split_whitespace().collect::<Vec<_>>())
+        .filter(|cells| cells.first().map(|kind| kind.trim_end_matches('?')) == Some(part))
+        .map(|cells| yermolaev_interval(&cells))
+        .collect()
+}
+
+fn yermolaev_interval(cells: &[&str]) -> Result<Item, String> {
+    let [
+        kind,
+        year,
+        doy,
+        _,
+        _,
+        hour,
+        _,
+        end_year,
+        end_doy,
+        _,
+        _,
+        end_hour,
+        _,
+        _,
+    ] = cells
+    else {
+        return Err(format!("not 14 cells: {cells:?}"));
+    };
+    let hour_at = |year: &str, doy: &str, hour: &str| -> Result<Timestamp, String> {
+        utc_doy(
+            number(year, "year")?,
+            number(doy, "day")?,
+            number(hour, "hour")?,
+            0,
+            0.0,
+        )
+        .ok_or_else(|| format!("bad hour in {cells:?}"))
+    };
+    let start = hour_at(year, doy, hour)?;
+    let last = hour_at(end_year, end_doy, end_hour)?;
+    let stop = Timestamp::from_unix_micros(last.unix_micros() + 3_600_000_000)
+        .ok_or_else(|| format!("bad end in {cells:?}"))?;
+    let mut attributes = Map::new();
+    if kind.ends_with('?') {
+        attributes.insert("uncertain".to_owned(), Value::from(true));
+    }
+    Ok(Item {
+        id: format!("{year}-{doy:0>3}-{hour:0>2}"),
+        start,
+        stop,
+        attributes,
+    })
+}
+
+/// The legs whose crossings lie far inside the model bow shock, down the tail, and may be
+/// magnetopause or lobe boundaries (the database's open entries), as (pass, leg).
+const WIND_TAIL_LEGS: [(&str, &str); 11] = [
+    ("30", "out"),
+    ("32", "out"),
+    ("33", "out"),
+    ("34", "out"),
+    ("44", "out"),
+    ("54", "out"),
+    ("55", "out"),
+    ("58", "out"),
+    ("61", "in"),
+    ("68", "out"),
+    ("69", "out"),
+];
+
+/// Martinovic's Wind bow shock crossings, from the per-crossing positions file: the
+/// crossing time, its pass and leg, its direction and the GSM position.
+fn wind_bow_shock(text: &str, _part: &str) -> Result<Vec<Item>, String> {
+    let mut reader = csv::Reader::from_reader(text.as_bytes());
+    let headers = reader.headers().map_err(|error| error.to_string())?.clone();
+    reader
+        .records()
+        .map(|record| {
+            let record = record.map_err(|error| error.to_string())?;
+            let cell = |name: &str| {
+                headers
+                    .iter()
+                    .position(|header| header == name)
+                    .and_then(|at| record.get(at))
+                    .ok_or_else(|| format!("no {name} in {record:?}"))
+            };
+            let time = cell("time")?;
+            let at = Timestamp::parse(time).ok_or_else(|| format!("bad time {time:?}"))?;
+            let (pass, leg) = (cell("pass_id")?, cell("sc_direction")?);
+            let mut attributes = Map::new();
+            attributes.insert("pass".to_owned(), Value::from(number::<u8>(pass, "pass")?));
+            attributes.insert(
+                "leg".to_owned(),
+                Value::from(wind_side(leg, "inbound", "outbound")?),
+            );
+            let crossing = wind_side(cell("crossing_direction")?, "entry", "exit")?;
+            attributes.insert("crossing".to_owned(), Value::from(crossing));
+            for (column, name) in [("x", "x_gsm_re"), ("y", "y_gsm_re"), ("z", "z_gsm_re")] {
+                let position: f64 = number(cell(column)?, column)?;
+                attributes.insert(
+                    name.to_owned(),
+                    Value::from((position * 100.0).round() / 100.0),
+                );
+            }
+            if WIND_TAIL_LEGS.contains(&(pass, leg)) {
+                attributes.insert("tail".to_owned(), Value::from(true));
+            }
+            Ok(point(time.to_owned(), at, attributes))
+        })
+        .collect()
+}
+
+fn wind_side(
+    cell: &str,
+    inward: &'static str,
+    outward: &'static str,
+) -> Result<&'static str, String> {
+    match cell {
+        "in" => Ok(inward),
+        "out" => Ok(outward),
+        _ => Err(format!("neither in nor out: {cell:?}")),
+    }
 }
 
 fn event(list: &List, item: Item) -> EventRecord {
@@ -9816,6 +10281,31 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
     }
 
     #[test]
+    fn the_polar_uvi_breakups_keep_an_unreadable_second_time_as_written() {
+        let breakups = kept_events("polar-uvi-auroral-breakups-liou");
+        assert_eq!(breakups.len(), 2539);
+        let first = starting_at(&breakups, "1996-03-30T04:11:30Z");
+        assert_eq!(first.stop, at("1996-03-30T04:11:57Z"));
+        assert_eq!(first.attributes["mlt_h"], json!(23.95), "359.3 degrees");
+        let slashed = starting_at(&breakups, "1996-04-23T10:08:24Z");
+        assert_eq!(slashed.attributes["mlat_deg"], json!(64.0), "printed 64/0");
+        let backwards = starting_at(&breakups, "1996-05-02T21:51:20Z");
+        assert_eq!(backwards.stop, backwards.start);
+        assert_eq!(backwards.attributes["time2_as_written"], json!("21:41:47"));
+        let south = breakups
+            .iter()
+            .filter(|breakup| breakup.attributes["mlat_deg"].as_f64() < Some(0.0))
+            .count();
+        assert_eq!(south, 536);
+        assert_eq!(kept_events("sml-substorm-onsets-ohtani").len(), 14777);
+        assert_eq!(kept_events("steve-ground-imagers-zhang").len(), 34);
+        let fuv = kept_events("steve-dmsp-ssusi-fuv-zhang");
+        let third = starting_at(&fuv, "2016-05-08T06:10:00Z");
+        assert_eq!(third.attributes["ae_nt"], json!(1300.0));
+        assert_eq!(third.attributes["dmsp"], json!("F17"));
+    }
+
+    #[test]
     fn the_large_gic_events_are_table_1() {
         let events = kept_table(include_str!("data/zhao_2026_large_gic_events.csv"), "").unwrap();
         assert_eq!(events.len(), 81);
@@ -10394,6 +10884,112 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
             .map(|list| list.part)
             .collect();
         assert_eq!(parts, ["swf", "scna", "sea", "spa", "ses", "sfd"]);
+    }
+
+    /// Real lines of the 1958, 1966 and 1968 SID files.
+    const SID_EARLY_LINES: &str =
+        "40   580301  0120 0154      SL 31+OK AN                                         \r
+40   580302  1138 1214U1144    2   3    PU HO                                   \r
+40   660114  1904 2010 1930                      5BO(CYZ80-150,NSS88-95, 1849   \r
+40   660114  1904 2010 1930            35        1BO(NPM26-35)           2128   \r
+40   660114 K1904 2010 1930                       NAA18-20,NPG18-18),           \r
+40   680101                                       G18-158)                      \r
+40   680101  0331 0432 0337 SL2                  5MA GH CA TO HK         0331E  \r
+40   680101  2340 0010 2345              99      5MA                            \r
+";
+
+    #[test]
+    fn an_early_sid_report_keeps_its_times_and_its_line() {
+        let items = sid_early_reports(SID_EARLY_LINES, "").unwrap();
+        assert_eq!(items.len(), 6, "the K line joins, the timeless line is out");
+        let first = &items[0];
+        assert_eq!(first.start, at("1958-03-01T01:20:00Z"));
+        assert_eq!(first.stop, at("1958-03-01T01:54:00Z"));
+        assert!(
+            !first.attributes.contains_key("kind"),
+            "no kind before 1965"
+        );
+        assert_eq!(
+            first.attributes["report"],
+            json!("40   580301  0120 0154      SL 31+OK AN")
+        );
+        assert_eq!(items[1].attributes["end_qualifier"], json!("uncertain"));
+        assert_eq!(
+            items[1].attributes["peak_time"],
+            json!("1958-03-02T11:44:00Z")
+        );
+        let midnight = &items[5];
+        assert_eq!(midnight.stop, at("1968-01-02T00:10:00Z"));
+        assert_eq!(midnight.attributes["kind"], json!("spa"));
+        assert_eq!(items[4].attributes["kind"], json!("swf"));
+    }
+
+    #[test]
+    fn an_early_sid_k_line_joins_the_first_report_of_its_times() {
+        let items = sid_early_reports(SID_EARLY_LINES, "").unwrap();
+        let (first, second) = (&items[2], &items[3]);
+        assert_eq!(first.id, "19660114-1904");
+        assert_eq!(second.id, "19660114-1904-2");
+        assert_eq!(
+            first.attributes["report"],
+            json!(
+                "40   660114  1904 2010 1930                      5BO(CYZ80-150,NSS88-95, 1849\n\
+                 40   660114 K1904 2010 1930                       NAA18-20,NPG18-18),"
+            )
+        );
+        assert!(
+            !first.attributes.contains_key("kind"),
+            "col 46 is not a kind"
+        );
+        assert_eq!(second.attributes["kind"], json!("spa"));
+    }
+
+    /// Real lines of Yermolaev's 2000 file, and an uncertain one.
+    const YERMOLAEV_LINES: &str = "SWfast  2000   1  1  1  0    1  2000   8  1  8  7  176   176\r
+IS      2000  10  1 10  6  223  2000  10  1 10  6  223     1\r
+CIR     2000  10  1 10 15  232  2000  12  1 12  0  265    34\r
+CIR?    2000  27  1 27  5  630  2000  27  1 27 23  648    19\r
+\u{1c}
+SWslow  2000 364 12 29  2 8715  2000 366 12 31 23 8784    70\r
+";
+
+    #[test]
+    fn a_yermolaev_interval_runs_to_the_end_of_its_last_hour() {
+        let cirs = yermolaev_types(YERMOLAEV_LINES, "CIR").unwrap();
+        assert_eq!(cirs.len(), 2);
+        assert_eq!(cirs[0].start, at("2000-01-10T15:00:00Z"));
+        assert_eq!(cirs[0].stop, at("2000-01-12T01:00:00Z"));
+        assert_eq!(cirs[0].id, "2000-010-15");
+        assert!(!cirs[0].attributes.contains_key("uncertain"));
+        assert_eq!(cirs[1].attributes["uncertain"], json!(true));
+        let shocks = yermolaev_types(YERMOLAEV_LINES, "IS").unwrap();
+        assert_eq!(shocks[0].stop, at("2000-01-10T07:00:00Z"), "one hour");
+        let slow = yermolaev_types(YERMOLAEV_LINES, "SWslow").unwrap();
+        assert_eq!(slow[0].stop, at("2001-01-01T00:00:00Z"));
+        assert!(yermolaev_types("MC 2000 1 1\n", "MC").is_err());
+    }
+
+    /// The header and real rows of the Wind crossing file, cut after the position.
+    const WIND_ROWS: &str = "pass_id,sc_direction,time,crossing_direction,x,y,z,rho
+6,in,1996-01-12 15:05:51.000,in,3.3260553533217094,18.56889408706548,1.8137525114343696,18.65
+30,out,1999-01-19 10:00:57.000,out,-13.896292021193355,-13.745855044373217,14.626146033048311,20.07
+";
+
+    #[test]
+    fn a_wind_crossing_is_a_moment_with_its_leg_and_position() {
+        let crossings = wind_bow_shock(WIND_ROWS, "").unwrap();
+        let first = &crossings[0];
+        assert_eq!(first.start, at("1996-01-12T15:05:51Z"));
+        assert_eq!(first.stop, first.start);
+        assert_eq!(first.attributes["pass"], json!(6));
+        assert_eq!(first.attributes["leg"], json!("inbound"));
+        assert_eq!(first.attributes["crossing"], json!("entry"));
+        assert_eq!(first.attributes["x_gsm_re"], json!(3.33));
+        assert!(!first.attributes.contains_key("tail"));
+        let tail = &crossings[1];
+        assert_eq!(tail.attributes["leg"], json!("outbound"));
+        assert_eq!(tail.attributes["crossing"], json!("exit"));
+        assert_eq!(tail.attributes["tail"], json!(true));
     }
 
     fn sid_list(part: &str) -> List {

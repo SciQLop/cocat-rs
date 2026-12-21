@@ -29,7 +29,7 @@ use Count::{AtLeast, Exact};
 /// which would only hide a provider that is down.
 const LIST_TIMEOUT: Duration = Duration::from_secs(180);
 
-const EXPECTED: [(&str, Count); 137] = [
+const EXPECTED: [(&str, Count); 149] = [
     ("juno-magnetopause", Exact(243)),
     ("juno-bow-shock", Exact(75)),
     ("cassini-magnetopause", Exact(2123)),
@@ -170,6 +170,18 @@ const EXPECTED: [(&str, Count); 137] = [
     ("noaa-sid-spa", Exact(98824)),
     ("noaa-sid-ses", Exact(134372)),
     ("noaa-sid-sfd", Exact(1812)),
+    ("noaa-early-sid-1958-1968", Exact(14303)),
+    ("wind-bow-shock-crossings-martinovic", Exact(644)),
+    ("solar-wind-swslow-yermolaev", Exact(7838)),
+    ("solar-wind-swfast-yermolaev", Exact(3430)),
+    ("solar-wind-hcs-yermolaev", Exact(3294)),
+    ("solar-wind-cir-yermolaev", Exact(1517)),
+    ("solar-wind-rare-yermolaev", Exact(94)),
+    ("solar-wind-sheath-yermolaev", Exact(1090)),
+    ("solar-wind-ejecta-yermolaev", Exact(1885)),
+    ("solar-wind-mc-yermolaev", Exact(249)),
+    ("solar-wind-shock-yermolaev", Exact(2340)),
+    ("solar-wind-reverse-shock-yermolaev", Exact(1106)),
 ];
 
 /// How many events a run publishes: rows a file repeats share their uuid and are one event.
