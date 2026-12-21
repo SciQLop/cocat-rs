@@ -374,7 +374,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 348] = [
+static LISTS: [List; 349] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -4288,6 +4288,17 @@ static LISTS: [List; 348] = [
         credit: "Ohtani and Gjerloev (2020), Is the Substorm Current Wedge an Ensemble of Wedgelets?: Revisit to Midlatitude Positive Bays, JGR Space Physics 125, e2020JA027902, https://doi.org/10.1029/2020JA027902, Supporting Information Table S1; copyright AGU (no open licence): the event times are given here with this citation. Data source: SuperMAG (Gjerloev 2012, https://doi.org/10.1029/2012JA017683; SML index, Newell and Gjerloev 2011, https://doi.org/10.1029/2011JA016779); acknowledge the SuperMAG collaborators, https://supermag.jhuapl.edu/info/?page=acknowledgement. In case of doubt, ask the authors.",
         url: "https://doi.org/10.1029/2020JA027902",
         files: Files::Kept(include_str!("data/ohtani_2020_sml_substorm_onsets.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "spacecraft-radial-alignments-telloni",
+        folder: "Literature/Heliosphere",
+        name: "Radial alignments of inner heliospheric spacecraft, 1976-2029 (Telloni 2023)",
+        about: "256 radial alignments of inner heliospheric spacecraft, 1976 to 2029, as listed by Telloni (2023) in his review of studies of how solar wind turbulence evolves with distance from the Sun. The table's caption: “List of radial alignments between past and current inner heliospheric missions. Line-ups with a radial separation of less than about 0.05 au are not reported, as rather considered satellite conjunctions. Pay attention to radial alignments with SO starting February 2025, since the spacecraft will periodically lift off the ecliptic plane, potentially thereby precluding the line-up (Elliott et al., 2003 showed, however, that as long as the latitude separation of aligned probes is less than 15°, they usually observe the same flow structures). “Earth” stands for L1-orbiting space observatories.” Each event is the day of the alignment, from midnight to midnight. Attributes: `spacecraft_1` and `spacecraft_2`, as the table names them (Helios 1 and 2, MESSENGER, VEX for Venus Express, STEREO-A and -B, PSP for Parker Solar Probe, SO for Solar Orbiter, BC for BepiColombo, Earth); `studied_in`, the studies of turbulence that used the alignment, when the table cites any. The paper went online on 29 December 2022, so the 88 alignments from 2023 on were predicted from the planned orbits: `predicted` marks them. Converted once from Table 1 of the paper.",
+        credit: "Telloni (2023), Spacecraft radial alignments for investigations of the evolution of solar wind turbulence: A review, Journal of Atmospheric and Solar-Terrestrial Physics 242, 105999, https://doi.org/10.1016/j.jastp.2022.105999, Table 1; copyright Elsevier (no open licence): the alignment dates are given here with this citation. In case of doubt, ask the author.",
+        url: "https://doi.org/10.1016/j.jastp.2022.105999",
+        files: Files::Kept(include_str!("data/telloni_2023_radial_alignments.csv")),
         read: kept_table,
         part: "",
     },
@@ -10303,6 +10314,25 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let third = starting_at(&fuv, "2016-05-08T06:10:00Z");
         assert_eq!(third.attributes["ae_nt"], json!(1300.0));
         assert_eq!(third.attributes["dmsp"], json!("F17"));
+    }
+
+    #[test]
+    fn a_radial_alignment_is_its_day_and_says_whether_it_was_predicted() {
+        let alignments = kept_events("spacecraft-radial-alignments-telloni");
+        assert_eq!(alignments.len(), 256);
+        let helios = starting_at(&alignments, "1976-03-08T00:00:00Z");
+        assert_eq!(helios.stop, at("1976-03-09T00:00:00Z"));
+        assert_eq!(helios.attributes["spacecraft_1"], json!("Helios 1"));
+        assert_eq!(
+            helios.attributes["studied_in"],
+            json!("Schwartz and Marsch (1983)")
+        );
+        assert!(!helios.attributes.contains_key("predicted"));
+        let planned = alignments
+            .iter()
+            .filter(|alignment| alignment.attributes.contains_key("predicted"))
+            .count();
+        assert_eq!(planned, 88);
     }
 
     #[test]
