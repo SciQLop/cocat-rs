@@ -1,7 +1,7 @@
 mod ui_support;
 
 use axum::http::StatusCode;
-use cocat_server::{accounts, db};
+use cocat_server::db;
 use ui_support::{Fixture, PASSWORD, body_text, form, location, set_cookie};
 
 const MEMBER: &str = "member@example.org";
@@ -14,20 +14,13 @@ async fn placeholder(fixture: &Fixture, email: &str) -> String {
         Some(user) => user.id,
         None => fixture.verified(email).await,
     };
-    let user = db::user_by_id(&fixture.state.pool, id)
+    let mut user = db::user_by_id(&fixture.state.pool, id)
         .await
         .unwrap()
         .expect("the account exists");
-    accounts::change(
-        &fixture.state,
-        user,
-        accounts::Change {
-            email: Some(PLACEHOLDER.to_owned()),
-            ..accounts::Change::default()
-        },
-    )
-    .await
-    .unwrap();
+    user.email = PLACEHOLDER.to_owned();
+    user.is_verified = false;
+    db::save_user(&fixture.state.pool, &user).await.unwrap();
     fixture.token(id).await
 }
 

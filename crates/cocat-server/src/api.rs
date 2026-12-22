@@ -158,6 +158,9 @@ impl From<AccountError> for ApiError {
             AccountError::EmailInUse => {
                 Self::BadRequest("UPDATE_USER_EMAIL_ALREADY_EXISTS".to_owned())
             }
+            AccountError::ReservedEmail => {
+                Self::BadRequest("UPDATE_USER_RESERVED_EMAIL".to_owned())
+            }
             AccountError::Clock => {
                 tracing::error!("the clock is before the unix epoch");
                 Self::Internal

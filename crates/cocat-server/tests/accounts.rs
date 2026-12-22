@@ -1282,3 +1282,31 @@ async fn a_profile_edit_refuses_a_weak_password() {
         StatusCode::NO_CONTENT
     );
 }
+
+/// Mail to a reserved address goes nowhere, so an account that took one could never sign in
+/// again where the address must be verified.
+#[tokio::test]
+async fn nobody_moves_an_account_to_a_reserved_address() {
+    let fixture = Fixture::start().await;
+    let user = fixture.verified("known@example.org").await;
+    fixture.superuser("admin@example.org").await;
+    let token = fixture.session("known@example.org").await;
+    let admin = fixture.session("admin@example.org").await;
+    let reserved = json!({
+        "email": "me@orcid.placeholder.cocat.org",
+        "current_password": PASSWORD,
+    });
+
+    for (path, token) in [
+        ("/users/me".to_owned(), &token),
+        (format!("/users/{user}"), &admin),
+    ] {
+        let response = fixture
+            .json_request(Method::PATCH, &path, Some(token), reserved.clone())
+            .await;
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{path}");
+        assert_eq!(body(response).await["detail"], "UPDATE_USER_RESERVED_EMAIL");
+    }
+    let me = body(fixture.get("/users/me", Some(&token)).await).await;
+    assert_eq!(me["email"], "known@example.org");
+}

@@ -37,6 +37,8 @@ pub enum AccountError {
     BadResetToken,
     #[error("the address belongs to another account")]
     EmailInUse,
+    #[error("that address is reserved")]
+    ReservedEmail,
     #[error(transparent)]
     WeakPassword(#[from] password::WeakPassword),
     #[error("cannot sign a link")]
@@ -192,6 +194,9 @@ pub async fn change(state: &AppState, user: User, change: Change) -> Result<User
         .email
         .as_deref()
         .is_some_and(|email| email != updated.email);
+    if moved && change.email.as_deref().is_some_and(mail::is_placeholder) {
+        return Err(AccountError::ReservedEmail);
+    }
     updated.is_active = change.is_active.unwrap_or(updated.is_active);
     updated.is_superuser = change.is_superuser.unwrap_or(updated.is_superuser);
     updated.is_verified = change.is_verified.unwrap_or(updated.is_verified);
