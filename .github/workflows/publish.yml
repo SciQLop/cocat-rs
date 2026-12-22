@@ -44,8 +44,9 @@ jobs:
             target: aarch64
     steps:
       - uses: actions/checkout@v7
-      # The ARM image has no Rust; the other runners have it, or build in maturin's container.
-      - if: matrix.os == 'windows-11-arm'
+      # The Windows ARM image has no Rust, nor has the organisation's own Mac, which also takes
+      # macos-latest jobs. The other runners have it, or build in maturin's container.
+      - if: matrix.os == 'windows-11-arm' || matrix.os == 'macos-latest'
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
