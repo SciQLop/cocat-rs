@@ -20,6 +20,8 @@ pub enum Status {
     Connecting,
     Live,
     Reconnecting,
+    /// The project has no room for this page's changes; the page does not reconnect.
+    StorageFull,
 }
 
 impl Status {
@@ -28,6 +30,7 @@ impl Status {
             Status::Connecting => "Connecting…",
             Status::Live => "Live",
             Status::Reconnecting => "Reconnecting…",
+            Status::StorageFull => "Storage full: your last changes are not saved",
         }
     }
 }
@@ -40,13 +43,15 @@ pub enum AfterClose {
     /// The account's role or membership changed: the server renders the page again with the
     /// new role, or says the project is gone.
     Reload,
+    /// The project reached its storage limit: another connection would send the same change.
+    Stop,
 }
 
 pub fn after_close(code: u16) -> AfterClose {
-    if code == cocat_core::ACCESS_CHANGED_CLOSE {
-        AfterClose::Reload
-    } else {
-        AfterClose::Reconnect
+    match code {
+        cocat_core::ACCESS_CHANGED_CLOSE => AfterClose::Reload,
+        cocat_core::STORAGE_FULL_CLOSE => AfterClose::Stop,
+        _ => AfterClose::Reconnect,
     }
 }
 
@@ -210,6 +215,10 @@ mod tests {
         assert_eq!(
             after_close(cocat_core::ACCESS_CHANGED_CLOSE),
             AfterClose::Reload
+        );
+        assert_eq!(
+            after_close(cocat_core::STORAGE_FULL_CLOSE),
+            AfterClose::Stop
         );
         assert_eq!(after_close(1008), AfterClose::Reconnect);
         assert_eq!(after_close(1006), AfterClose::Reconnect);

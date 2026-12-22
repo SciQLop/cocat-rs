@@ -192,7 +192,7 @@ class Client:
         try:
             project.wait_synced(OPEN_TIMEOUT)
         except RuntimeError as error:
-            if project.status == "too_large":
+            if project.status in ("too_large", "storage_full"):
                 warnings.warn(str(error), stacklevel=2)
                 return project
             if project.status not in ("unauthorized", "no_access"):

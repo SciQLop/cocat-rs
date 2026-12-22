@@ -273,7 +273,8 @@ cocat.save()
 | `ValueError` from `search` | the search has a typo | the message says where, and suggests a fix |
 
 `project.status` tells you the state of the connection: `offline`, `connecting`, `synced`,
-`unauthorized` (sign in again), `no_access` (you were removed from the project) or
-`too_large` (a change was too big to send: see above).
+`unauthorized` (sign in again), `no_access` (you were removed from the project),
+`too_large` (a change was too big to send: see above) or `storage_full` (the project reached its
+storage limit on the server).
 
 See also the [Python cheat sheet](../reference/python.md).

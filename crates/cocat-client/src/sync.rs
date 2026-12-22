@@ -121,6 +121,15 @@ pub(crate) async fn run(
                 inner.ack.wake();
                 return;
             }
+            Ending::StorageFull => {
+                tracing::error!(
+                    room = %inner.room_id,
+                    "the project reached its storage limit; the room stops syncing"
+                );
+                inner.status.set(Status::StorageFull);
+                inner.ack.wake();
+                return;
+            }
             // Only after a synced session: one closed before it synced could be a server
             // that keeps closing, and that is what the backoff is for.
             Ending::AccessChanged { synced: true } => {
@@ -180,6 +189,8 @@ fn http_base(url: &Url) -> Option<Url> {
 enum Ending {
     /// The server will not accept this cookie; retrying would only hammer it.
     Refused,
+    /// A local change would take the project past its storage limit.
+    StorageFull,
     /// The session is good but the account is not in this project.
     NoAccess,
     /// The server closed the socket because the account's role or membership changed.
@@ -331,11 +342,13 @@ async fn session(inner: &Arc<Inner>, url: &Url, cookie: &str) -> Ending {
 }
 
 /// How a close frame ends the session: `1008` is a session the server ended, the access
-/// code a role or membership that changed, anything else a connection to retry.
+/// code a role or membership that changed, the storage code a change the project has no room
+/// for, anything else a connection to retry.
 fn closed(code: Option<CloseCode>, synced: bool) -> Ending {
     match code.map(u16::from) {
         Some(code) if code == u16::from(CloseCode::Policy) => Ending::Refused,
         Some(cocat_core::ACCESS_CHANGED_CLOSE) => Ending::AccessChanged { synced },
+        Some(cocat_core::STORAGE_FULL_CLOSE) => Ending::StorageFull,
         _ => Ending::Lost { synced },
     }
 }

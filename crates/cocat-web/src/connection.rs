@@ -218,6 +218,7 @@ fn handlers(link: &Weak<Link>) -> Handlers {
                     let _ = window().location().reload();
                 }
                 AfterClose::Reconnect => link.closed(),
+                AfterClose::Stop => link.storage_full(),
             }
         }),
     }
@@ -325,12 +326,21 @@ impl Link {
         }
     }
 
-    fn closed(self: &Rc<Self>) {
-        self.drops.set(self.drops.get() + 1);
+    fn storage_full(&self) {
+        self.stopped.set(true);
+        self.disconnected(Status::StorageFull);
+    }
+
+    fn disconnected(&self, status: Status) {
         self.socket.replace(None);
-        self.room.status.set(Status::Reconnecting);
+        self.room.status.set(status);
         self.presence.borrow_mut().disconnected();
         self.room.peers.set(Vec::new());
+    }
+
+    fn closed(self: &Rc<Self>) {
+        self.drops.set(self.drops.get() + 1);
+        self.disconnected(Status::Reconnecting);
         if !self.synced.replace(false) {
             check_session(&self.room);
         }

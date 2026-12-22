@@ -5,7 +5,9 @@ import numpy as np
 
 Status = Literal["preliminary", "confirmed", "reviewed", "final", "rejected", "deleted"]
 # unauthorized: sign in again. no_access: this account is no longer in the project.
-Connection = Literal["offline", "connecting", "synced", "unauthorized", "no_access"]
+Connection = Literal[
+    "offline", "connecting", "synced", "unauthorized", "no_access", "too_large", "storage_full"
+]
 Vertex = tuple[datetime, float]
 # (quantity, unit), e.g. ("frequency", "kHz") or ("energy", "eV").
 ShapeAxis = tuple[str, str]

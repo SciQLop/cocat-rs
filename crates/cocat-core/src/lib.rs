@@ -42,3 +42,7 @@ pub const STATE_BYTES_HEADER: &str = "cocat-state-bytes";
 /// client reconnects at once and the handshake tells it what it may do now. `1008` stays the
 /// code for a session that ended.
 pub const ACCESS_CHANGED_CLOSE: u16 = 4403;
+
+/// The websocket close code for "this change would take the project past its storage limit".
+/// Reconnecting would only send the same change again.
+pub const STORAGE_FULL_CLOSE: u16 = 4507;

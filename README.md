@@ -706,7 +706,8 @@ project = cocat_rs.Project.open("/tmp/cocat", "my-project")
 project.connect(url, credentials=("you@example.org", "secret"))
 project.wait_synced(10)
 
-print(project.status)                   # offline, connecting, synced, unauthorized, no_access
+print(project.status)                   # offline, connecting, synced, unauthorized, no_access,
+                                        # too_large, storage_full
 print(project.role, project.read_only)  # "editor", False
 
 event = project.event("<a uuid>")
@@ -734,10 +735,11 @@ the drop clears whatever that folder holds for the project.
 
 When an owner changes your role while you are connected, the project reconnects at once and
 picks up the new role: `role` and `read_only` follow, and a project that became read-only drops
-the changes the server never took, as above. Two statuses mean the project stopped for good:
+the changes the server never took, as above. Some statuses mean the project stopped for good:
 `unauthorized` means your session is gone, so sign in again; `no_access` means you are no
 longer in this project (you were removed, or it was deleted), and signing in again will not
-help.
+help. `too_large` and `storage_full` stop it too: a change was too big to send, or the
+project reached its storage limit on the server. The changes stay in the local copy.
 
 **Merging a local project.** A project opened with `Project.open` and never connected works
 like any other, offline. `target.merge(source)` brings everything `source` holds into

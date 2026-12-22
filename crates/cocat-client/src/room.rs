@@ -52,6 +52,9 @@ pub enum Status {
     /// A local change is larger than the server takes in one message; the room will not
     /// retry, since it would only send the same change again.
     TooLarge,
+    /// A local change would take the project past its storage limit on the server; the room
+    /// will not retry, for the same reason.
+    StorageFull,
 }
 
 #[derive(Debug, Error)]
@@ -82,6 +85,12 @@ pub enum RoomError {
         megabytes(*.limit)
     )]
     TooLarge { bytes: usize, limit: usize },
+    #[error(
+        "the project reached its storage limit on the server, so it no longer syncs. The \
+         changes stay in the local copy; ask the server's administrator for more room, then \
+         open the project again"
+    )]
+    StorageFull,
     #[error("the room did not reach {0:?} in time")]
     TimedOut(Status),
     #[error("the room is not connected")]
@@ -334,6 +343,7 @@ impl StatusCell {
         match status {
             Status::Unauthorized => Some(RoomError::Unauthorized),
             Status::NoAccess => Some(RoomError::NoAccess),
+            Status::StorageFull => Some(RoomError::StorageFull),
             Status::TooLarge => {
                 let (bytes, limit) = *lock(&self.oversize);
                 Some(RoomError::TooLarge { bytes, limit })

@@ -565,3 +565,24 @@ async fn a_change_past_the_servers_limit_stops_the_room_and_says_so() {
     let said = error.to_string();
     assert!(said.contains("MB"), "{said}");
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_change_past_the_projects_storage_limit_stops_the_room_and_says_so() {
+    let server = Server::start().await;
+    let token = seeded(&server, ROOM, "owner@x.org").await;
+    cocat_server::db::set_room_quota(&server.state().pool, ROOM, Some(1))
+        .await
+        .unwrap();
+    let dir = cache();
+    let room = Room::open(dir.path(), ROOM).unwrap();
+    room.connect(&server.url(), &token).unwrap();
+    room.wait_synced(WAIT).unwrap();
+
+    room.write(|txn| model::create_event(txn, &event_carrying(E1, 2 << 20)).unwrap())
+        .unwrap();
+
+    let error = room.save(WAIT).unwrap_err();
+    assert!(matches!(error, RoomError::StorageFull), "got {error:?}");
+    assert_eq!(room.status(), Status::StorageFull);
+    assert!(error.to_string().contains("storage limit"), "{error}");
+}
