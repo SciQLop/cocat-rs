@@ -117,7 +117,7 @@ impl CloseReason {
             Self::AccessChanged => cocat_core::ACCESS_CHANGED_CLOSE,
             Self::TooLarge => 1009,
             Self::TooSlow | Self::OverBudget => 1013,
-            Self::Full => 4507,
+            Self::Full => cocat_core::STORAGE_FULL_CLOSE,
             Self::Failed => 1011,
         }
     }
@@ -1231,9 +1231,9 @@ fn room_loop(
                     }
                 };
                 drain(&commands, &mut backlog);
-                // Written before the broadcast so a client that sees an update can read it
-                // back from the file; the fsync follows on the timer.
-                let stored = !backlog.is_empty() || write(&mut store, &mut stamps, &room_id);
+                // Written before the broadcast, in a burst too, so a client that sees an update
+                // can read it back from the file; the fsync follows on the timer.
+                let stored = write(&mut store, &mut stamps, &room_id);
                 if !stored {
                     // Nothing that is not on the disk goes out. The clients hold their edits
                     // and send them again when they reconnect, so closing them loses nothing
@@ -2131,6 +2131,49 @@ mod tests {
                 !relayed,
                 "an update the disk refused reached another client"
             );
+        }
+    }
+
+    #[tokio::test]
+    async fn an_update_in_a_burst_is_stored_before_it_is_relayed() {
+        let dir = tempfile::tempdir().unwrap();
+        let manager = RoomManager::new(dir.path().to_path_buf(), None);
+        let room = manager.get_or_open("lab").unwrap();
+        let owner = Uuid::new_v4();
+        let (out, _writer) = outbox();
+        room.attach(1, owner, "test@example.org".to_owned(), Role::Editor, out)
+            .unwrap();
+        let (out, mut observer) = outbox();
+        room.attach(2, owner, "test@example.org".to_owned(), Role::Viewer, out)
+            .unwrap();
+
+        // The room waits here, so everything below is queued when it goes on.
+        let (go_on, waiting) = std::sync::mpsc::channel::<()>();
+        room.commands
+            .send(RoomCommand::Read {
+                read: Box::new(move |_| {
+                    let _ = waiting.recv();
+                }),
+            })
+            .ok()
+            .unwrap();
+        room.fail_writes();
+        for key in ["a", "b"] {
+            let update = Message::Sync(SyncMessage::Update(update_with(key, "1")));
+            room.frame(1, Bytes::from(update.encode_v1()));
+        }
+        go_on.send(()).unwrap();
+
+        timeout(WAIT, &mut observer.close)
+            .await
+            .expect("the room closes its clients")
+            .expect("a reason");
+        while let Ok(frame) = observer.frames.try_recv() {
+            let relayed = matches!(
+                Message::decode_v1(&frame),
+                Ok(Message::Sync(SyncMessage::Update(_)))
+            );
+            assert!(!relayed, "an update reached another client before the disk");
         }
     }
 
