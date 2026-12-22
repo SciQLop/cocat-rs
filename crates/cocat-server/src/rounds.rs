@@ -552,6 +552,24 @@ pub async fn set_state(
     Ok(moved)
 }
 
+/// Takes back a decision whose catalogue could not be marked: the round is as it was in
+/// `state`, and its log says why.
+pub async fn undo_decision(pool: &SqlitePool, id: Uuid, state: RoundState) -> Result<(), DbError> {
+    let mut tx = pool.begin().await?;
+    sqlx::query(
+        "UPDATE round SET state = ?, final_catalogue = NULL WHERE id = ? AND state = 'decided'",
+    )
+    .bind(state)
+    .bind(id.to_string())
+    .execute(&mut *tx)
+    .await?;
+    let what = format!("state: {}", state_name(state));
+    let note = "The decision could not be written to the final catalogue";
+    log_line(&mut tx, id, None, &what, Some(note)).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
 async fn log_line(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     id: Uuid,

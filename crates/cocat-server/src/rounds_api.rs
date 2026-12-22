@@ -659,9 +659,10 @@ async fn move_round(
         return Err(forbidden("You may not make this move in this round."));
     }
     let catalogue = outcome(&state, &room_id, &change).await?;
-    if let Some(catalogue) = catalogue {
-        stamp_round(&state, &row, catalogue, user.id).await?;
-    }
+    let stamp = match catalogue {
+        Some(catalogue) => Some(stamp(&state, &row, catalogue, user.id).await?),
+        None => None,
+    };
     let moved = rounds::set_state(
         &state.pool,
         row.id,
@@ -677,8 +678,44 @@ async fn move_round(
             "The round changed state meanwhile; reload it".to_owned(),
         ));
     }
+    if let Some(stamp) = stamp {
+        write_stamp(&state, &row, user.id, stamp).await?;
+    }
     ws::check_room_roles(&state, &room_id).await;
     Ok(Json(reload(&state, row.id, user.id).await?))
+}
+
+/// Marks the final catalogue once the round is decided, never before: a decision that came
+/// too late must leave no mark. When it cannot be written, the decision is taken back. In a
+/// task of its own, so a caller who hangs up does not stop it half way.
+async fn write_stamp(
+    state: &AppState,
+    round: &RoundRow,
+    decider: Uuid,
+    stamp: Vec<u8>,
+) -> Result<(), ApiError> {
+    let (state, id, room_id, before) =
+        (state.clone(), round.id, round.room_id.clone(), round.state);
+    let writing = async move {
+        let written = match state.rooms.allowance(&state.pool, &room_id).await {
+            Ok(allowance) => {
+                let author = Author::Client(decider);
+                state
+                    .rooms
+                    .write_as(&room_id, allowance, author, stamp)
+                    .await
+            }
+            Err(error) => Err(error),
+        };
+        if written.is_err() {
+            rounds::undo_decision(&state.pool, id, before).await?;
+        }
+        written.map(drop).map_err(ApiError::from)
+    };
+    tokio::spawn(writing).await.map_err(|error| {
+        tracing::warn!(%error, "a decided round's catalogue was not marked");
+        ApiError::Internal
+    })?
 }
 
 fn round_stamp(round: &RoundRow, decider: &str, proposers: Vec<String>, at: String) -> Value {
@@ -723,12 +760,12 @@ async fn stamp_update(
 }
 
 /// Records the round on the final catalogue, as the decider's own write.
-async fn stamp_round(
+async fn stamp(
     state: &AppState,
     round: &RoundRow,
     catalogue: &str,
     decider: Uuid,
-) -> Result<(), ApiError> {
+) -> Result<Vec<u8>, ApiError> {
     let members = rounds::members(&state.pool, round.id).await?;
     let emails = Emails::load(state, members.iter().map(|(id, _)| *id).chain([decider])).await?;
     let at = Timestamp::now().rfc3339().map_err(|_| ApiError::Internal)?;
@@ -738,13 +775,7 @@ async fn stamp_round(
         emails.with_role(&members, RoundRole::Proposer),
         at,
     );
-    let update = stamp_update(state, &round.room_id, catalogue, &stamp).await?;
-    let allowance = state.rooms.allowance(&state.pool, &round.room_id).await?;
-    state
-        .rooms
-        .write_as(&round.room_id, allowance, Author::Client(decider), update)
-        .await?;
-    Ok(())
+    stamp_update(state, &round.room_id, catalogue, &stamp).await
 }
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]

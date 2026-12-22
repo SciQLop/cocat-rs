@@ -6,7 +6,7 @@ use cocat_core::model::{self, EventRecord, NewCatalogue};
 use cocat_core::role::Role;
 use cocat_core::store::FileRoomStore;
 use cocat_core::time::Timestamp;
-use cocat_server::room::{Author, RoomManager};
+use cocat_server::room::{Author, RoomManager, StorageLimits};
 use cocat_server::{AppState, auth, db, links::Links, ratelimit::LoginLimit, ws};
 use serde_json::{Value, json};
 use std::fs;
@@ -120,11 +120,15 @@ impl Fixture {
     }
 
     fn seed_catalogue(&self, room: &str) {
+        self.seed_catalogue_named(room, CATALOGUE);
+    }
+
+    fn seed_catalogue_named(&self, room: &str, uuid: &str) {
         let doc = Doc::new();
         {
             let mut txn = doc.transact_mut();
             let catalogue = NewCatalogue {
-                uuid: CATALOGUE.to_owned(),
+                uuid: uuid.to_owned(),
                 name: "final".to_owned(),
                 ..NewCatalogue::default()
             };
@@ -1383,4 +1387,58 @@ async fn the_document_list_names_candidates_as_candidates() {
         .find(|document| document["id"] == doc)
         .unwrap();
     assert_eq!(found["kind"], "candidates");
+}
+
+/// Two deciders at once: only the catalogue of the decision that stands says it was decided.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_decision_that_came_too_late_leaves_no_stamp() {
+    let fixture = Fixture::start().await;
+    let (_, owner) = fixture.user_token("owner@example.org").await;
+    for _ in 0..10 {
+        let room = fixture.project(&owner, "catalogues").await;
+        let other = "cccccccc-0000-4000-8000-000000000003";
+        for uuid in [CATALOGUE, other] {
+            fixture.seed_catalogue_named(&room, uuid);
+        }
+        let (_, body) = fixture.round(&owner, &room, new_round()).await;
+        let round = body["id"].as_str().unwrap();
+        let decide = |uuid| json!({"state": "decided", "final_catalogue": uuid});
+
+        let (first, second) = tokio::join!(
+            fixture.move_to(&owner, &room, round, decide(CATALOGUE)),
+            fixture.move_to(&owner, &room, round, decide(other)),
+        );
+
+        for (uuid, (status, _)) in [(CATALOGUE, first), (other, second)] {
+            let path = format!("/api/rooms/{room}/catalogues/{uuid}");
+            let (_, catalogue) = fixture.send(Method::GET, &path, &owner, None).await;
+            let stamped = catalogue["attributes"].get("round").is_some();
+            assert_eq!(stamped, status == StatusCode::OK, "{status} {catalogue}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_decision_the_full_project_cannot_hold_is_taken_back() {
+    let fixture = Fixture::start().await;
+    let (_, owner) = fixture.user_token("owner@example.org").await;
+    let room = fixture.project(&owner, "catalogues").await;
+    fixture.seed_catalogue(&room);
+    let (_, created) = fixture.round(&owner, &room, new_round()).await;
+    let round = created["id"].as_str().unwrap();
+    let mut full = fixture;
+    full.state.rooms = full.state.rooms.with_storage(StorageLimits {
+        room: 1,
+        ..StorageLimits::default()
+    });
+
+    let decide = json!({"state": "decided", "final_catalogue": CATALOGUE});
+    let (status, body) = full.move_to(&owner, &room, round, decide).await;
+
+    assert!(!status.is_success(), "{body}");
+    let path = format!("/api/rooms/{room}/rounds/{round}");
+    let (_, after) = full.send(Method::GET, &path, &owner, None).await;
+    assert_eq!(after["state"], created["state"], "{after}");
+    assert_eq!(after["revision"], created["revision"]);
+    assert_eq!(after["final_catalogue"], Value::Null);
 }
