@@ -257,6 +257,24 @@ def test_a_verdict_from_the_previous_review_shows_but_does_not_count():
     assert cc.round_review.progress(rows) == (0, 1, 0)
 
 
+def test_a_decision_that_fails_leaves_the_previous_one(server, tmp_path):
+    owner = owner_client(server)
+    round_id = owner.create_round(server.project_id, "Redecided")["id"]
+    team = owner.open(server.project_id, cache=tmp_path / "team")
+    hour = {"start": "2020-01-01T00:00:00Z", "stop": "2020-01-01T01:00:00Z"}
+    kept = {**hour, "uuid": "11111111-0000-4000-8000-000000000001", "attributes": {"mode": "burst"}}
+    catalogue = team._final_catalogue(cc.round_review.final_catalogue_uuid(round_id), "Redecided")
+    team._replace_events(catalogue, [kept])
+
+    with pytest.raises(ValueError):
+        team.decide(round_id, [kept, {"start": hour["stop"], "stop": hour["start"]}])
+
+    [event] = catalogue.events
+    assert event.uuid == kept["uuid"]
+    assert event.attributes == {"mode": "burst"}
+    team.close()
+
+
 def test_deciding_twice_from_python_keeps_one_catalogue(server, tmp_path):
     owner = owner_client(server)
     made, events = review_of(owner, server, tmp_path)

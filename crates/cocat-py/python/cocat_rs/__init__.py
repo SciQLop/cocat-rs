@@ -345,8 +345,9 @@ class Project:
         decided round only rewrites the catalogue. This project must be the round's."""
         uuid = round_review.final_catalogue_uuid(round_id)
         name = self.round(round_id)["name"]
-        catalogue = self._final_catalogue(uuid, name)
-        self._replace_events(catalogue, events)
+        # One edit: an event that is refused leaves the previous decision as it was.
+        with self.transaction():
+            self._replace_events(self._final_catalogue(uuid, name), events)
         self.save(15)
         if self.round(round_id)["state"] == "decided":
             return self.round(round_id)
