@@ -64,6 +64,16 @@ pub fn catalogue<T: ReadTxn>(txn: &T, uuid: &str) -> Option<CatalogueSummary> {
     Some(summary(txn, uuid, &object(txn, CATALOGUES, uuid)?))
 }
 
+/// The catalogue without its `event_count`, left at 0: counting reads every event it lists.
+pub fn catalogue_fields<T: ReadTxn>(txn: &T, uuid: &str) -> Option<CatalogueSummary> {
+    Some(fields(txn, uuid, &object(txn, CATALOGUES, uuid)?))
+}
+
+/// How many live events the catalogue lists.
+pub fn catalogue_event_count<T: ReadTxn>(txn: &T, uuid: &str) -> Option<usize> {
+    Some(live_members(txn, &object(txn, CATALOGUES, uuid)?))
+}
+
 /// One event by uuid, deleted or not, or `None` when the room does not hold a readable one.
 pub fn event<T: ReadTxn>(txn: &T, uuid: &str) -> Option<EventRecord> {
     record(txn, uuid, &object(txn, EVENTS, uuid)?)
@@ -127,7 +137,7 @@ pub fn trash<T: ReadTxn>(txn: &T) -> Vec<EventRecord> {
 pub fn event_catalogues<T: ReadTxn>(txn: &T, uuid: &str) -> Vec<String> {
     let mut catalogues: Vec<String> = entries(txn, CATALOGUES)
         .into_iter()
-        .filter(|(_, map)| !is_deleted(txn, map) && members(txn, map).iter().any(|e| e == uuid))
+        .filter(|(_, map)| !is_deleted(txn, map) && lists(txn, map, uuid))
         .map(|(key, _)| key)
         .collect();
     catalogues.sort_unstable();
@@ -189,6 +199,13 @@ fn in_time_order(records: &mut [EventRecord]) {
 }
 
 fn summary<T: ReadTxn>(txn: &T, uuid: &str, map: &MapRef) -> CatalogueSummary {
+    CatalogueSummary {
+        event_count: live_members(txn, map),
+        ..fields(txn, uuid, map)
+    }
+}
+
+fn fields<T: ReadTxn>(txn: &T, uuid: &str, map: &MapRef) -> CatalogueSummary {
     let mut summary = CatalogueSummary {
         uuid: uuid.to_owned(),
         name: String::new(),
@@ -204,10 +221,6 @@ fn summary<T: ReadTxn>(txn: &T, uuid: &str, map: &MapRef) -> CatalogueSummary {
         event_count: 0,
     };
     for (key, value) in map.iter(txn) {
-        if key == "events" {
-            summary.event_count = live_members(txn, &value);
-            continue;
-        }
         let Out::Any(any) = value else { continue };
         match key {
             "name" => summary.name = text(&any).unwrap_or_default(),
@@ -270,12 +283,18 @@ pub(super) fn status(any: &yrs::Any) -> Status {
 }
 
 /// How many of the listed events exist and are not in the trash.
-fn live_members<T: ReadTxn>(txn: &T, listed: &Out) -> usize {
-    let Out::YMap(listed) = listed else { return 0 };
+fn live_members<T: ReadTxn>(txn: &T, catalogue: &MapRef) -> usize {
+    let Some(Out::YMap(listed)) = catalogue.get(txn, "events") else {
+        return 0;
+    };
     listed
         .keys(txn)
         .filter(|event| object(txn, EVENTS, event).is_some_and(|map| !is_deleted(txn, &map)))
         .count()
+}
+
+fn lists<T: ReadTxn>(txn: &T, catalogue: &MapRef, event: &str) -> bool {
+    matches!(catalogue.get(txn, "events"), Some(Out::YMap(listed)) if listed.contains_key(txn, event))
 }
 
 pub(super) fn members<T: ReadTxn>(txn: &T, catalogue: &MapRef) -> Vec<String> {

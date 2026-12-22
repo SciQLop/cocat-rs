@@ -100,25 +100,39 @@ pub fn merge(items: &[Item], gap: i64) -> Vec<Item> {
 
 /// The overlap of every pair of an item of `a` and an item of `b`.
 pub fn intersect(a: &[Item], b: &[Item]) -> Vec<Item> {
-    let b = sorted(b.to_vec());
-    let longest = b
-        .iter()
-        .map(|item| item.stop.saturating_sub(item.start))
-        .max()
-        .unwrap_or(0);
+    let (a, b) = (sorted(a.to_vec()), sorted(b.to_vec()));
+    // Both read in time order, each item meets those of the other side still running when it
+    // starts: https://en.wikipedia.org/wiki/Sweep_line_algorithm
+    let (mut next_a, mut next_b) = (a.iter().peekable(), b.iter().peekable());
+    let (mut open_a, mut open_b) = (Vec::new(), Vec::new());
     let mut overlaps = Vec::new();
-    for x in a {
-        // simplify: scans every b starting up to `longest` before x, so one very long
-        // interval in b makes this O(|a|·|b|); an interval tree fixes that if it shows.
-        let first = b.partition_point(|y| y.start < x.start.saturating_sub(longest));
-        let last = b.partition_point(|y| y.start <= x.stop);
-        for y in b[first..last].iter().filter(|y| overlap(x, y)) {
-            let sources = [x.sources(), y.sources()].concat();
-            let (start, stop) = (x.start.max(y.start), x.stop.min(y.stop));
-            overlaps.push(Item::derived(start, stop, sources));
-        }
+    loop {
+        let a_first = match (next_a.peek(), next_b.peek()) {
+            (Some(x), Some(y)) => x.start <= y.start,
+            (Some(_), None) => true,
+            (None, Some(_)) => false,
+            (None, None) => break,
+        };
+        let (from, own, other) = match a_first {
+            true => (&mut next_a, &mut open_a, &mut open_b),
+            false => (&mut next_b, &mut open_b, &mut open_a),
+        };
+        let Some(item) = from.next() else { break };
+        other.retain(|running: &&Item| running.stop >= item.start);
+        overlaps.extend(
+            other
+                .iter()
+                .filter(|running| overlap(item, running))
+                .map(|running| both(item, running)),
+        );
+        own.push(item);
     }
     sorted(overlaps)
+}
+
+fn both(x: &Item, y: &Item) -> Item {
+    let sources = [x.sources(), y.sources()].concat();
+    Item::derived(x.start.max(y.start), x.stop.min(y.stop), sources)
 }
 
 /// What of `a` lies outside `b`. An item `b` leaves whole stays as it is; the pieces of a

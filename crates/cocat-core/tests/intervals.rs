@@ -1,6 +1,8 @@
 //! Interval operators on half-open intervals `[start, stop)`; a zero-length item is a point
 //! `t`, inside an interval when `start <= t < stop` (design section 3).
 
+use std::slice::from_ref;
+
 use cocat_core::rules::RuleError;
 use cocat_core::rules::intervals::{
     Item, closest, intersect, merge, seconds, shift, subtract, tile, union, window,
@@ -346,4 +348,56 @@ fn union_keeps_the_gap_closest_gave() {
         vec![with_gap(event("a", 0, 1), Some(3))],
     ]);
     assert_eq!(got, vec![with_gap(event("a", 0, 1), Some(3))]);
+}
+
+/// The overlaps as the definition gives them: every pair looked at.
+fn overlaps(a: &[Item], b: &[Item]) -> Vec<Item> {
+    let mut pairs: Vec<Item> = a
+        .iter()
+        .flat_map(|x| b.iter().map(move |y| intersect(from_ref(x), from_ref(y))))
+        .flatten()
+        .collect();
+    pairs.sort();
+    pairs
+}
+
+#[test]
+fn intersect_of_many_items_finds_what_each_pair_gives() {
+    // A small congruential generator: points, touching and nested intervals all come up.
+    let mut seed = 7_i64;
+    let mut next = |below: i64| {
+        seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+        (seed / 65_536) % below
+    };
+    for _ in 0..200 {
+        let mut items = |name: &str| -> Vec<Item> {
+            (0..12)
+                .map(|n| {
+                    let start = next(20);
+                    event(&format!("{name}{n}"), start, start + next(8))
+                })
+                .collect()
+        };
+        let (a, b) = (items("a"), items("b"));
+        assert_eq!(intersect(&a, &b), overlaps(&a, &b), "{a:?} {b:?}");
+    }
+}
+
+/// A campaign of a year beside thousands of short events must not make each of them look at
+/// all the others.
+#[test]
+fn intersect_with_one_very_long_interval_stays_fast() {
+    let short = |name: &str, shift: i64| -> Vec<Item> {
+        (0..40_000)
+            .map(|n| event(&format!("{name}{n}"), n * 10 + shift, n * 10 + shift + 4))
+            .collect()
+    };
+    let mut b = short("b", 5);
+    b.push(event("campaign", 0, 400_000));
+
+    let started = std::time::Instant::now();
+    let both = intersect(&short("a", 0), &b);
+
+    assert_eq!(both.len(), 40_000);
+    assert!(started.elapsed().as_secs() < 5, "{:?}", started.elapsed());
 }
