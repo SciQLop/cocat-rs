@@ -168,8 +168,8 @@ mod tests {
     #[test]
     fn every_rule_of_the_survey_reads() {
         let rules = Rules::read(SURVEY);
-        assert_eq!(rules.themes.len(), 31);
-        assert_eq!(rules.observers.len(), 22);
+        assert_eq!(rules.themes.len(), 55);
+        assert_eq!(rules.observers.len(), 33);
         assert_eq!(rules.overrides.len(), 12);
         let quoted =
             "Stream interaction regions at L1 matching PSP's, 2018-2019 (Allen et al. 2021)";
@@ -206,6 +206,28 @@ mod tests {
         assert_eq!(
             named(&tags, "phenomenon").as_deref(),
             Some("Foreshock transients")
+        );
+    }
+
+    #[test]
+    fn a_word_that_holds_another_does_not_mislead() {
+        let storms = tags(
+            Some("Literature/Earth"),
+            "Geomagnetic storms, September 2012 to July 2019 (Remya et al. 2023)",
+            &[],
+        );
+        assert_eq!(
+            named(&storms, "phenomenon").as_deref(),
+            Some("Geomagnetic activity")
+        );
+        let bursts = tags(
+            Some("Literature/Sun"),
+            "Solar radio bursts seen by the e-CALLISTO network, 2020-2026",
+            &[],
+        );
+        assert_eq!(
+            named(&bursts, "observer").as_deref(),
+            Some("Sun (remote sensing)")
         );
     }
 

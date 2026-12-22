@@ -11,68 +11,106 @@
 -- The rules are data: ordered regular expressions (RE2), the first match wins. When a
 -- catalogue is misplaced, add a rule or an override, then check that no other one moved.
 -- Traps seen: "magnetosheath" holds "sheath" (ICMEs) and "foreshock" holds "shock", so the
--- jet, transient and region rules come first; per-event spacecraft names like THEMIS-C need
--- an observer_names rule.
+-- jet, transient and region rules come first; "September" holds "sep" (energetic particles);
+-- "e-CALLISTO" is a radio network, not a moon; a folder that names two boundaries matches the
+-- first rule of either. A per-event spacecraft needs an observer_names rule; without one the
+-- event keeps its catalogue's observer, since that field also holds solar positions
+-- ('S10W90') and regions.
 
 CREATE OR REPLACE TABLE theme_rules AS
 SELECT rank::INTEGER AS rank, pattern::VARCHAR AS pattern, theme::VARCHAR AS theme FROM (VALUES
     (1, 'mms_burst|burst segment|sitl', 'Operations: MMS burst selections'),
     (2, 'magnetosheath jets', 'Magnetosheath jets'),
-    (3, 'upstream structures \(tums\)', 'Foreshock transients'),
-    (4, 'foreshock bubbles', 'Foreshock transients'),
-    (5, 'lpp run of the olshevsky|turbulent magnetosheath|magnetosheath turbulence intervals|subsolar magnetosheath intervals', 'Plasma regions (where the spacecraft is)'),
-    (6, 'emic wave', 'Plasma waves'),
-    (7, 'switchback', 'Solar wind features'),
-    (8, 'ion composition boundary', 'Magnetopauses'),
-    (9, 'reconnecting current sheet|flux transfer', 'Current sheets, reconnection, flux ropes'),
-    (10, 'quietest|disturbed days|ck-days', 'Quiet and disturbed days'),
-    (11, 'sudden commencement', 'Geomagnetic activity'),
-    (12, 'forbush', 'Forbush decreases'),
-    (13, 'eit wave|streamer wave', 'Coronal waves'),
-    (14, 'energetic electron|he-rich', 'Solar energetic particles'),
-    (15, 'slow solar wind', 'Solar wind features'),
-    (16, 'orbit_numbers|carrington_rot|flyby|opportunit|conjonction|apoapsis|hst|coordinated obs|lineupcat|windows_of|titan_around|datamining', 'Operations: orbits, flybys, coordination'),
-    (17, 'plasmaregimes|model_regions|grmb', 'Plasma regions (where the spacecraft is)'),
-    (18, 'arrcat', 'CME arrivals (predicted)'),
-    (19, 'bow.?shock|bs_?crossings|_bs|bowshock|bow_cluster|mavenshock|mexshock|mgsshock|shock crossings, maven|bow shock', 'Bow shocks'),
-    (20, 'magnetopause|mp_?crossings|mpx|_mp_', 'Magnetopauses'),
-    (21, 'icme|magnetic.?cloud|sheath|interplanetary magnetic clouds', 'ICMEs, magnetic clouds, sheaths'),
-    (22, 'cme|coronal mass|higeocat|linkcat|lasco', 'CMEs (coronagraph, imagers)'),
-    (23, 'shock', 'Interplanetary shocks'),
-    (24, '\bsir|_sir|sircat|cir|stream.?interface|high.?speed|speed streams|ace_v_600|interaction regions', 'SIRs, CIRs, fast streams'),
-    (25, 'flare|stix|eui|spice', 'Flares and solar events'),
-    (26, 'type ii|radio|akr', 'Radio bursts'),
-    (27, 'sep|proton|energetic particle', 'Solar energetic particles'),
-    (28, 'mirror mode', 'Mirror mode structures'),
-    (29, 'storm|dst|substorm|radiation belt|rb-events|aurora', 'Geomagnetic activity'),
-    (30, 'flux.?rope|fte|exhaust|reconnection|edr|current sheet|hcs|jets|mirror|tail_hall', 'Current sheets, reconnection, flux ropes'),
-    (31, 'bz |ey direction|sector boundar|miscellaneous|low speed', 'Solar wind features')
+    (3, 'radial alignments', 'Operations: orbits, flybys, coordination'),
+    (4, 'noaa sid\)', 'Sudden ionospheric disturbances'),
+    (5, 'plasma bubble|polar cap patches|\bsteve\b', 'Ionospheric structures (bubbles, patches, STEVE)'),
+    (6, '\bdust\b', 'Dust impacts'),
+    (7, 'quasi-parallel foreshock events|dayside (ion foreshock|magnetosheath|magnetosphere|solar wind) intervals|magnetosheath crossings|jupiter magnetosheath|cluster subsolar magnetosheath intervals', 'Plasma regions (where the spacecraft is)'),
+    (8, 'slams within|foreshock slams', 'Foreshock transients'),
+    (9, 'electron holes|chorus|cyclotron harmonic|waves from newborn', 'Plasma waves'),
+    (10, 'kelvin-helmholtz', 'Kelvin-Helmholtz waves'),
+    (11, 'flow signatures|diffusion region', 'Current sheets, reconnection, flux ropes'),
+    (12, 'magnetopause crossings, (cluster|double star|themis)|boundary layer intervals', 'Magnetopauses'),
+    (13, 'bursty bulk|\bbbfs?\b|fast flows|dipolarization|flux dropouts', 'Magnetotail flows and dipolarizations'),
+    (14, '\bcusp\b', 'Cusp crossings'),
+    (15, 'plasmasphere|plasmaspheric', 'Plasmasphere and its plumes'),
+    (16, 'density increases in the plasma around comet|heavy pickup ions', 'Comet and pickup-ion plasma'),
+    (17, 'narrowband|kilometric|decametric|jupiter radio|\bakr\b', 'Planetary radio emissions'),
+    (18, 'flares without', 'Flares and solar events'),
+    (19, 'type (ii|iv)|solar radio|microwave burst', 'Radio bursts'),
+    (20, 'filament|prominence', 'Filament and prominence eruptions'),
+    (21, 'coronal jets', 'Flares and solar events'),
+    (22, 'ground level enhancement', 'Solar energetic particles'),
+    (23, 'ejecta, |cme-related flows|their icmes, with|icme arrivals', 'ICMEs, magnetic clouds, sheaths'),
+    (24, 'fast solar wind', 'SIRs, CIRs, fast streams'),
+    (25, 'tilt angle|rarefaction regions|unclear solar wind', 'Solar wind features'),
+    (26, 'upstream structures \(tums\)', 'Foreshock transients'),
+    (27, 'foreshock bubbles', 'Foreshock transients'),
+    (28, 'lpp run of the olshevsky|turbulent magnetosheath|magnetosheath turbulence intervals|subsolar magnetosheath intervals', 'Plasma regions (where the spacecraft is)'),
+    (29, 'emic wave', 'Plasma waves'),
+    (30, 'switchback', 'Solar wind features'),
+    (31, 'ion composition boundary', 'Magnetopauses'),
+    (32, 'reconnecting current sheet|flux transfer', 'Current sheets, reconnection, flux ropes'),
+    (33, 'quietest|disturbed days|ck-days', 'Quiet and disturbed days'),
+    (34, 'sudden commencement', 'Geomagnetic activity'),
+    (35, 'forbush', 'Forbush decreases'),
+    (36, 'eit wave|streamer wave', 'Coronal waves'),
+    (37, 'energetic electron|he-rich', 'Solar energetic particles'),
+    (38, 'slow solar wind', 'Solar wind features'),
+    (39, 'orbit_numbers|carrington_rot|flyby|opportunit|conjonction|apoapsis|hst|coordinated obs|lineupcat|windows_of|titan_around|datamining', 'Operations: orbits, flybys, coordination'),
+    (40, 'plasmaregimes|model_regions|grmb', 'Plasma regions (where the spacecraft is)'),
+    (41, 'arrcat', 'CME arrivals (predicted)'),
+    (42, 'bow.?shock|bs_?crossings|_bs|bowshock|bow_cluster|mavenshock|mexshock|mgsshock|shock crossings, maven|bow shock', 'Bow shocks'),
+    (43, 'magnetopause|mp_?crossings|mpx|_mp_', 'Magnetopauses'),
+    (44, 'icme|magnetic.?cloud|sheath|interplanetary magnetic clouds', 'ICMEs, magnetic clouds, sheaths'),
+    (45, 'cme|coronal mass|higeocat|linkcat|lasco', 'CMEs (coronagraph, imagers)'),
+    (46, 'shock', 'Interplanetary shocks'),
+    (47, '\bsir|_sir|sircat|cir|stream.?interface|high.?speed|speed streams|ace_v_600|interaction regions', 'SIRs, CIRs, fast streams'),
+    (48, 'flare|stix|eui|spice', 'Flares and solar events'),
+    (49, 'radio', 'Radio bursts'),
+    (50, '\bsep(_|s?\b)|proton|energetic particle', 'Solar energetic particles'),
+    (51, 'mirror mode', 'Mirror mode structures'),
+    (52, 'substorm|sawtooth|auroral (bead|breakup|omega|onset)|aurora events', 'Substorms and auroral activity'),
+    (53, 'storm|dst|substorm|radiation belt|rb-events|aurora|hildcaa|sawtooth|magnetospheric convection|geomagnetically induced|pc5', 'Geomagnetic activity'),
+    (54, 'flux.?rope|fte|exhaust|reconnection|edr|current sheet|hcs|jets|mirror|tail_hall', 'Current sheets, reconnection, flux ropes'),
+    (55, 'bz |ey direction|sector boundar|miscellaneous|low speed', 'Solar wind features')
 ) AS rows(rank, pattern, theme);
 
 CREATE OR REPLACE TABLE observer_rules AS
 SELECT rank::INTEGER AS rank, pattern::VARCHAR AS pattern, observer::VARCHAR AS observer FROM (VALUES
-    (1, 'istp catalog|interplanetary shocks, themis', 'L1 (near-Earth solar wind)'),
-    (2, 'near.?earth|llamaice|forbush|sector boundar|goes|sep events above', 'L1 (near-Earth solar wind)'),
-    (3, 'icmes at juno', 'Juno (cruise, 1-5.4 au)'),
-    (4, 'voyager', 'Voyager 1 and 2'),
-    (5, 'transit times from the sun', 'Sun (remote sensing)'),
-    (6, 'eit wave|streamer wave', 'Sun (remote sensing)'),
-    (7, 'stereo.?a\b|sta_|_sta\b|shockssta', 'STEREO-A'),
-    (8, 'stereo.?b\b|stb_|shocksstb', 'STEREO-B'),
-    (9, 'parker|psp', 'Parker Solar Probe'),
-    (10, 'solar orbiter|solo|\bso_', 'Solar Orbiter'),
-    (11, 'ulysses', 'Ulysses'),
-    (12, '\bhelios\b', 'Helios'),
-    (13, 'bepi', 'BepiColombo'),
-    (14, 'juice', 'JUICE'),
-    (15, 'messenger|mercury', 'Mercury'),
-    (16, 'venus|vex', 'Venus'),
-    (17, 'mars|maven|mex|mgs', 'Mars'),
-    (18, 'jupiter|juno|europa|ganymede|callisto|\bio\b', 'Jupiter'),
-    (19, 'saturn|cassini|titan|enceladus', 'Saturn'),
-    (20, 'earth|cluster|themis|mms|geotail|imp 8|artemis|substorm|storm|dst|aurora|radiation belt|rb-events|magnetopause crossings|donki/magnetopause', 'Earth (magnetosphere)'),
-    (21, 'lasco|cactus|\bcme|coronal mass|higeocat|linkcat|flare|stix|eui|spice|hinode|iris|carrington_rot|type ii', 'Sun (remote sensing)'),
-    (22, 'wind|\bace\b|omni|dscovr|istp|l1|onera|solar_wind|richardson|nguyen|gosling|borovsky|cartwright|magnetic_clouds|sampex|1au|serpentine|donki|interplanetary|ipshocks|solar_proton', 'L1 (near-Earth solar wind)')
+    (1, 'radial alignments|multi-spacecraft', 'Many'),
+    (2, 'noaa sid\)|sudden (ionospheric|phase|frequency|cosmic|enhancements)|short wave fadeouts|plasma bubble|polar cap patches|\bsteve\b', 'Earth (ionosphere)'),
+    (3, 'comet 67p', 'Comet 67P'),
+    (4, 'near the moon', 'Moon'),
+    (5, 'galileo', 'Galileo (cruise, then Jupiter)'),
+    (6, 'juno''s star camera', 'Juno (cruise, 1-5.4 au)'),
+    (7, 'wind bow shock|double star|goes-15, 2015', 'Earth (magnetosphere)'),
+    (8, 'shocks at l1|cme-related flows|their icmes, with|icme arrivals|at earth since|solar proton events|ground level|imap', 'L1 (near-Earth solar wind)'),
+    (9, 'flare effects', 'Earth (magnetosphere)'),
+    (10, 'near.?earth cme', 'L1 (near-Earth solar wind)'),
+    (11, '\bflares?\b|\bcmes?\b|coronal mass|solar (radio|microwave|storms)|type (ii|iv)|radio bursts in|filament|prominence|coronal jets|tilt angle', 'Sun (remote sensing)'),
+    (12, 'istp catalog|interplanetary shocks, themis', 'L1 (near-Earth solar wind)'),
+    (13, 'near.?earth|llamaice|forbush|sector boundar|goes solar energetic|sep events above', 'L1 (near-Earth solar wind)'),
+    (14, 'icmes at juno', 'Juno (cruise, 1-5.4 au)'),
+    (15, 'voyager', 'Voyager 1 and 2'),
+    (16, 'transit times from the sun', 'Sun (remote sensing)'),
+    (17, 'eit wave|streamer wave', 'Sun (remote sensing)'),
+    (18, 'stereo.?a\b|sta_|_sta\b|shockssta', 'STEREO-A'),
+    (19, 'stereo.?b\b|stb_|shocksstb', 'STEREO-B'),
+    (20, 'parker|psp', 'Parker Solar Probe'),
+    (21, 'solar orbiter|solo|\bso_', 'Solar Orbiter'),
+    (22, 'ulysses', 'Ulysses'),
+    (23, '\bhelios\b', 'Helios'),
+    (24, 'bepi', 'BepiColombo'),
+    (25, 'juice', 'JUICE'),
+    (26, 'messenger|mercury', 'Mercury'),
+    (27, 'venus|vex', 'Venus'),
+    (28, 'mars|maven|mex|mgs', 'Mars'),
+    (29, 'jupiter|juno|europa|ganymede|callisto|\bio\b', 'Jupiter'),
+    (30, 'saturn|cassini|titan|enceladus', 'Saturn'),
+    (31, 'earth|cluster|themis|mms|geotail|imp 8|artemis|substorm|storm|dst|aurora|radiation belt|rb-events|magnetopause crossings|donki/magnetopause', 'Earth (magnetosphere)'),
+    (32, 'lasco|cactus|\bcme|coronal mass|higeocat|linkcat|flare|stix|eui|spice|hinode|iris|carrington_rot|type ii', 'Sun (remote sensing)'),
+    (33, 'wind|\bace\b|omni|dscovr|istp|l1|onera|solar_wind|richardson|nguyen|gosling|borovsky|cartwright|magnetic_clouds|sampex|1au|serpentine|donki|interplanetary|ipshocks|solar_proton', 'L1 (near-Earth solar wind)')
 ) AS rows(rank, pattern, observer);
 
 CREATE OR REPLACE TABLE observer_names AS
@@ -123,10 +161,18 @@ SELECT theme::VARCHAR AS theme, hours::DOUBLE AS hours FROM (VALUES
     ('Magnetosheath jets', 0.01),
     ('Plasma waves', 0.25),
     ('Geomagnetic activity', 3.0),
+    ('Substorms and auroral activity', 0.25),
     ('Quiet and disturbed days', 0.0),
     ('Forbush decreases', 6.0),
     ('Coronal waves', 0.5),
-    ('Foreshock transients', 0.05)
+    ('Foreshock transients', 0.05),
+    ('Magnetotail flows and dipolarizations', 0.05),
+    ('Cusp crossings', 0.05),
+    ('Dust impacts', 0.0),
+    ('Kelvin-Helmholtz waves', 0.25),
+    ('Planetary radio emissions', 0.25),
+    ('Sudden ionospheric disturbances', 0.25),
+    ('Ionospheric structures (bubbles, patches, STEVE)', 0.25)
 ) AS rows(theme, hours);
 
 
@@ -167,12 +213,6 @@ CREATE OR REPLACE MACRO seconds(span) AS
 -- A source's short name: 'AMDA' for 'AMDA/EARTH', 'DONKI' for 'DONKI (NASA CCMC)'.
 CREATE OR REPLACE MACRO short_source(source) AS
     regexp_replace(regexp_split_to_array(source, ' \(|/')[1], '^\s+|\s+$', '', 'g');
-
--- Python's str.title(): a letter after a non-letter is upper case, every other letter lower.
-CREATE OR REPLACE MACRO title_case(text) AS array_to_string(list_transform(
-    range(1, length(text) + 1),
-    lambda i: CASE WHEN i = 1 OR NOT regexp_matches(substr(text, i - 1, 1), '\pL')
-                   THEN upper(substr(text, i, 1)) ELSE lower(substr(text, i, 1)) END), '');
 
 CREATE OR REPLACE MACRO theme_rule(text) AS
     (SELECT theme FROM theme_rules WHERE regexp_matches(text, pattern) ORDER BY rank LIMIT 1);
@@ -228,9 +268,9 @@ moved AS (
 SELECT event, catalogue, start, stop, theme,
     -- Crossings of a planet's boundaries happen at the planet, whichever spacecraft saw
     -- them; a solar list's location is a place on the Sun, not an observer.
-    CASE WHEN theme IN ('Bow shocks', 'Magnetopauses') OR catalogue_observer = 'Sun (remote sensing)'
+    CASE WHEN theme IN ('Bow shocks', 'Magnetopauses', 'Kelvin-Helmholtz waves') OR catalogue_observer = 'Sun (remote sensing)'
               OR raw = '' THEN catalogue_observer
-         ELSE coalesce(observer_name(raw), title_case(raw)) END AS observer,
+         ELSE coalesce(observer_name(raw), catalogue_observer) END AS observer,
     catalogue_observer,
     label,
     seconds(stop - start) / 3600 AS duration_h,
@@ -242,23 +282,23 @@ FROM moved;
 -- repaired, and the share of its span its events cover ('covers').
 CREATE OR REPLACE TABLE catalogue_tags AS
 WITH spans AS (
-    SELECT label, start_h, max(stop_h) OVER (PARTITION BY label ORDER BY start_h) AS reach
+    SELECT catalogue, start_h, max(stop_h) OVER (PARTITION BY catalogue ORDER BY start_h) AS reach
     FROM clean_events),
 starts AS (
-    SELECT label, start_h, reach,
-        start_h > coalesce(lag(reach) OVER (PARTITION BY label ORDER BY start_h, reach), 'infinity'::DOUBLE) AS new
+    SELECT catalogue, start_h, reach,
+        start_h > coalesce(lag(reach) OVER (PARTITION BY catalogue ORDER BY start_h, reach), 'infinity'::DOUBLE) AS new
     FROM spans),
 blocks AS (
-    SELECT label, start_h, reach,
-        sum(new::INT) OVER (PARTITION BY label ORDER BY start_h, reach ROWS UNBOUNDED PRECEDING) AS block
+    SELECT catalogue, start_h, reach,
+        sum(new::INT) OVER (PARTITION BY catalogue ORDER BY start_h, reach ROWS UNBOUNDED PRECEDING) AS block
     FROM starts),
 density AS (
-    SELECT label, CASE WHEN max(span_h) > 0 THEN sum(block_h) / max(span_h) ELSE 0.0 END AS covers
+    SELECT catalogue, CASE WHEN max(span_h) > 0 THEN sum(block_h) / max(span_h) ELSE 0.0 END AS covers
     FROM (
-        SELECT label, block, max(reach) - min(start_h) AS block_h,
-            max(max(reach)) OVER (PARTITION BY label) - min(min(start_h)) OVER (PARTITION BY label) AS span_h
-        FROM blocks GROUP BY label, block)
-    GROUP BY label),
+        SELECT catalogue, block, max(reach) - min(start_h) AS block_h,
+            max(max(reach)) OVER (PARTITION BY catalogue) - min(min(start_h)) OVER (PARTITION BY catalogue) AS span_h
+        FROM blocks GROUP BY catalogue, block)
+    GROUP BY catalogue),
 counts AS (
     SELECT catalogue, count(*) AS n, min(start) AS first, max(start) AS last, bool_or(repaired) AS wrapped
     FROM clean_events GROUP BY catalogue)
@@ -266,7 +306,7 @@ SELECT r.catalogue, r.name, r.folder, r.source, r.theme, r.observer, r.short_sou
     coalesce(n.n, 0) AS n, n.first, n.last, coalesce(n.wrapped, false) AS wrapped, d.covers,
     c.description, c.relay_published
 FROM catalogue_rules r JOIN catalogues c USING (catalogue)
-LEFT JOIN counts n USING (catalogue) LEFT JOIN density d USING (label);
+LEFT JOIN counts n USING (catalogue) LEFT JOIN density d USING (catalogue);
 
 -- How many catalogues and events each phenomenon and observer holds, and the years they span.
 CREATE OR REPLACE VIEW coverage AS
@@ -282,6 +322,39 @@ CREATE OR REPLACE VIEW single_list_pairs AS
 SELECT theme, observer, count(*) AS events, any_value(label) AS only, min(start) AS first, max(start) AS last
 FROM clean_events WHERE is_science(theme)
 GROUP BY theme, observer HAVING count(DISTINCT catalogue) = 1;
+
+-- Lists that are another one again: 90 % or more of a list's events at an observer (10 or
+-- more) start, or have their middle, in the same minute as one of a larger list of the same
+-- phenomenon. AMDA's version of a paper's table is one. Not both ends: a copy often has its
+-- own end times, or widens each moment to a window. It confirms nothing the larger list does
+-- not already say.
+CREATE OR REPLACE VIEW list_copies AS
+WITH keyed AS (
+    SELECT DISTINCT catalogue, theme, observer, 'start' AS mark, date_trunc('minute', start) AS t FROM clean_events
+    UNION ALL
+    SELECT DISTINCT catalogue, theme, observer, 'middle', date_trunc('minute', start + (stop - start) / 2) FROM clean_events),
+sizes AS (SELECT catalogue, observer, mark, count(*) AS size FROM keyed GROUP BY ALL),
+shared AS (
+    SELECT a.theme, a.observer, a.mark, a.catalogue, b.catalogue AS copy_of, count(*) AS shared
+    FROM keyed a JOIN keyed b USING (theme, observer, mark, t) WHERE a.catalogue <> b.catalogue GROUP BY ALL)
+SELECT h.theme, h.observer, h.catalogue, h.copy_of, max(h.shared) AS shared, max(h.shared / x.size) AS share
+FROM shared h JOIN sizes x USING (catalogue, observer, mark)
+JOIN sizes y ON y.catalogue = h.copy_of AND y.observer = h.observer AND y.mark = h.mark
+WHERE x.size >= 10 AND h.shared >= 0.9 * x.size AND (y.size, h.catalogue) > (x.size, h.copy_of)
+GROUP BY h.theme, h.observer, h.catalogue, h.copy_of;
+
+-- Phenomenon and observer pairs that rest on one source: one list, or one list and copies of
+-- it. 'lists' counts them all; 'only' is the original.
+CREATE OR REPLACE VIEW single_source_pairs AS
+WITH held AS (
+    SELECT theme, observer, catalogue, any_value(label) AS label, count(*) AS events, min(start) AS first, max(start) AS last
+    FROM clean_events WHERE is_science(theme) GROUP BY theme, observer, catalogue),
+marked AS (
+    SELECT h.*, c.catalogue IS NULL AS original
+    FROM held h LEFT JOIN (SELECT DISTINCT theme, observer, catalogue FROM list_copies) c USING (theme, observer, catalogue))
+SELECT theme, observer, count(*) AS lists, any_value(label) FILTER (original) AS only,
+    any_value(events) FILTER (original) AS events, min(first) AS first, max(last) AS last
+FROM marked GROUP BY theme, observer HAVING count(*) FILTER (original) = 1;
 
 -- Events per year, of one phenomenon or observer or all.
 CREATE OR REPLACE MACRO events_per_year(phenomenon := NULL, seen_at := NULL) AS TABLE
