@@ -3,7 +3,9 @@
 //! A host that refuses or never answers the connection is down, not busy, and is not asked
 //! again. A file kept with its version is downloaded again only when the source has changed it.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use reqwest::StatusCode;
@@ -13,6 +15,8 @@ use sha2::{Digest, Sha256};
 
 /// How many times a request is sent before a passing failure fails the run.
 const ATTEMPTS: u32 = 6;
+/// How many files in a row a host fails to give before a run asks it for no more.
+const FAILURES: u32 = 3;
 /// The longest pause between two tries, whatever the provider's `Retry-After` asks: six
 /// tries then end within half an hour.
 const MAX_WAIT: Duration = Duration::from_secs(300);
@@ -22,11 +26,63 @@ const MAX_BODY: usize = 512 * 1024 * 1024;
 
 /// What one try gave: the answer (or a lasting refusal), or a passing failure.
 enum Try {
-    Done(Result<Answer, String>),
+    Done(Result<Answer, Failure>),
     Again {
         error: String,
         wait: Option<Duration>,
     },
+}
+
+/// Why a file was not had, and whether its host answered all the same: a refusal is an answer.
+#[derive(Debug)]
+struct Failure {
+    error: String,
+    answered: bool,
+}
+
+impl From<Failure> for String {
+    fn from(failure: Failure) -> Self {
+        failure.error
+    }
+}
+
+/// How many files in a row each host has failed to give during a run. A host that fails has
+/// had every try once: its next files are asked for once each, and after `FAILURES` in a row
+/// no more, so a host that is down does not hold a run for hours.
+#[derive(Default)]
+pub struct Hosts(Mutex<HashMap<String, u32>>);
+
+impl Hosts {
+    fn tries(&self, url: &str) -> u32 {
+        let failed = self
+            .0
+            .lock()
+            .map_or(0, |failed| failed.get(&host(url)).copied().unwrap_or(0));
+        match failed {
+            0 => ATTEMPTS,
+            _ if failed < FAILURES => 1,
+            _ => 0,
+        }
+    }
+
+    fn note(&self, url: &str, answered: bool) {
+        let Ok(mut failed) = self.0.lock() else {
+            return;
+        };
+        match answered {
+            true => {
+                failed.remove(&host(url));
+            }
+            false => *failed.entry(host(url)).or_default() += 1,
+        }
+    }
+}
+
+fn host(url: &str) -> String {
+    reqwest::Url::parse(url)
+        .ok()
+        .and_then(|url| url.host_str().map(str::to_owned))
+        .unwrap_or_default()
 }
 
 /// What the source sent: the file with its version, or word that the version asked about is
@@ -74,25 +130,41 @@ impl Version {
 /// connection the host refuses or never answers, and a redirect the client does not follow,
 /// fail at once.
 pub async fn fetch(http: &reqwest::Client, url: &str, pause: Duration) -> Result<Vec<u8>, String> {
-    file(ask(|| http.get(url), pause, MAX_BODY).await?)
+    file(ask(|| http.get(url), pause, MAX_BODY, ATTEMPTS).await?)
 }
 
 /// The body at `url`, asked for as [`fetch`] does, and kept in `cache` with its version: the
 /// next call asks the source whether it changed, and reads an unchanged file from the cache.
 /// The cache is a convenience: one that cannot be read or written means a whole download.
+/// `hosts` holds how the run's hosts have answered so far.
 pub async fn fetch_kept(
     http: &reqwest::Client,
     url: &str,
     pause: Duration,
     cache: &Path,
+    hosts: &Hosts,
 ) -> Result<Vec<u8>, String> {
+    let tries = hosts.tries(url);
+    if tries == 0 {
+        return Err(format!(
+            "not asked: {} failed {FAILURES} times in a row",
+            host(url)
+        ));
+    }
     let kept = Kept::of(cache, url);
     let known = kept.read().await;
     let request = || match &known {
         Some((version, _)) => version.ask_if_changed(http.get(url)),
         None => http.get(url),
     };
-    match (ask(request, pause, MAX_BODY).await?, known) {
+    let answer = ask(request, pause, MAX_BODY, tries).await;
+    hosts.note(
+        url,
+        answer
+            .as_ref()
+            .map_or_else(|failed| failed.answered, |_| true),
+    );
+    match (answer?, known) {
         (Answer::Unchanged, Some((_, body))) => Ok(body),
         (Answer::File { body, version }, _) => {
             kept.write(&version, &body).await;
@@ -112,7 +184,7 @@ pub async fn post_form(
     form: &[(&str, &str)],
     pause: Duration,
 ) -> Result<Vec<u8>, String> {
-    file(ask(|| http.post(url).form(form), pause, MAX_BODY).await?)
+    file(ask(|| http.post(url).form(form), pause, MAX_BODY, ATTEMPTS).await?)
 }
 
 fn file(answer: Answer) -> Result<Vec<u8>, String> {
@@ -172,14 +244,15 @@ async fn ask(
     build: impl Fn() -> reqwest::RequestBuilder,
     pause: Duration,
     limit: usize,
-) -> Result<Answer, String> {
+    tries: u32,
+) -> Result<Answer, Failure> {
     let mut pause = pause;
     let mut last = String::new();
-    for tried in 1..=ATTEMPTS {
+    for tried in 1..=tries {
         match attempt(build(), limit).await {
             Try::Done(answer) => return answer,
             Try::Again { error, wait: asked } => {
-                if tried < ATTEMPTS {
+                if tried < tries {
                     tokio::time::sleep(wait(asked, pause)).await;
                 }
                 pause *= 2;
@@ -187,7 +260,10 @@ async fn ask(
             }
         }
     }
-    Err(last)
+    Err(Failure {
+        error: last,
+        answered: false,
+    })
 }
 
 /// The pause before the next try: what the provider asked, else ours, never over `MAX_WAIT`.
@@ -200,7 +276,10 @@ async fn attempt(request: reqwest::RequestBuilder, limit: usize) -> Try {
         Ok(response) => response,
         // A refused redirect is the client's own rule, so asking again gets the same answer.
         Err(error) if error.is_connect() || error.is_redirect() => {
-            return Try::Done(Err(super::fetch_error(error)));
+            return Try::Done(Err(Failure {
+                answered: !error.is_connect(),
+                error: super::fetch_error(error),
+            }));
         }
         Err(error) => return again(super::fetch_error(error), None),
     };
@@ -213,7 +292,7 @@ async fn attempt(request: reqwest::RequestBuilder, limit: usize) -> Try {
         return again(status.to_string(), wait);
     }
     match response.error_for_status() {
-        Err(refused) => Try::Done(Err(super::fetch_error(refused))),
+        Err(refused) => refusal(super::fetch_error(refused)),
         Ok(response) => {
             let version = Version::of(&response);
             read_within(response, limit, version).await
@@ -222,7 +301,7 @@ async fn attempt(request: reqwest::RequestBuilder, limit: usize) -> Try {
 }
 
 async fn read_within(mut response: reqwest::Response, limit: usize, version: Version) -> Try {
-    let too_large = || Try::Done(Err(format!("the answer is larger than {limit} bytes")));
+    let too_large = || refusal(format!("the answer is larger than {limit} bytes"));
     if response
         .content_length()
         .is_some_and(|length| length > limit as u64)
@@ -238,6 +317,13 @@ async fn read_within(mut response: reqwest::Response, limit: usize, version: Ver
             Err(error) => return again(super::fetch_error(error), None),
         }
     }
+}
+
+fn refusal(error: String) -> Try {
+    Try::Done(Err(Failure {
+        error,
+        answered: true,
+    }))
 }
 
 fn again(error: String, wait: Option<Duration>) -> Try {
@@ -387,11 +473,11 @@ mod tests {
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
 
         let http = reqwest::Client::new();
-        let error = ask(|| http.get(&url), Duration::from_millis(1), 1024)
+        let error = ask(|| http.get(&url), Duration::from_millis(1), 1024, ATTEMPTS)
             .await
             .unwrap_err();
 
-        assert!(error.contains("larger than"), "{error}");
+        assert!(error.error.contains("larger than"), "{error:?}");
     }
 
     #[tokio::test]
@@ -458,7 +544,8 @@ mod tests {
         let (url, sent) = versioned(version.clone()).await;
         let cache = tempfile::TempDir::new().unwrap();
         let http = reqwest::Client::new();
-        let get = || fetch_kept(&http, &url, Duration::from_millis(1), cache.path());
+        let hosts = Hosts::default();
+        let get = || fetch_kept(&http, &url, Duration::from_millis(1), cache.path(), &hosts);
 
         assert_eq!(get().await.unwrap(), b"v1");
         assert_eq!(get().await.unwrap(), b"v1", "the kept copy, on a 304");
@@ -467,6 +554,44 @@ mod tests {
         *version.lock().unwrap() = "v2";
         assert_eq!(get().await.unwrap(), b"v2");
         assert_eq!(sent.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test]
+    async fn a_host_that_keeps_failing_is_soon_left_alone() {
+        let (url, asked) = busy_for(u32::MAX).await;
+        let (cache, hosts) = (tempfile::TempDir::new().unwrap(), Hosts::default());
+        let http = reqwest::Client::new();
+        let mut asks = Vec::new();
+
+        for file in 0..5 {
+            let url = format!("{url}?file={file}");
+            let pause = Duration::from_millis(1);
+            fetch_kept(&http, &url, pause, cache.path(), &hosts)
+                .await
+                .unwrap_err();
+            asks.push(asked.swap(0, Ordering::SeqCst));
+        }
+
+        assert_eq!(asks, [ATTEMPTS, 1, 1, 0, 0]);
+    }
+
+    #[tokio::test]
+    async fn a_host_that_answers_again_gets_every_try_again() {
+        let (url, asked) = busy_for(ATTEMPTS).await;
+        let (cache, hosts) = (tempfile::TempDir::new().unwrap(), Hosts::default());
+        let http = reqwest::Client::new();
+        let get = |url: String| {
+            let (http, cache, hosts) = (&http, &cache, &hosts);
+            async move { fetch_kept(http, &url, Duration::from_millis(1), cache.path(), hosts).await }
+        };
+
+        get(url.clone()).await.unwrap_err();
+        assert_eq!(hosts.tries(&url), 1);
+        get(format!("{url}missing")).await.unwrap_err();
+        assert_eq!(hosts.tries(&url), ATTEMPTS, "a 404 is an answer");
+        get(url.clone()).await.unwrap();
+
+        assert_eq!(asked.load(Ordering::SeqCst), ATTEMPTS + 1);
     }
 
     #[tokio::test]

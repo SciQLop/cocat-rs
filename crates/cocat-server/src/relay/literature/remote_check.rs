@@ -222,6 +222,7 @@ async fn remote_lists_read_through_the_relay_client() {
     let web = Web {
         http: &http,
         cache: None,
+        hosts: Default::default(),
     };
     let expected: HashMap<&str, Count> = EXPECTED.into_iter().collect();
     let mut downloaded = HashMap::new();

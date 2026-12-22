@@ -88,7 +88,6 @@ pub fn listed_events<T: ReadTxn>(txn: &T, uuid: &str) -> Vec<String> {
     listed
 }
 
-/// How many events the room holds outside the trash.
 /// The attribute keys a search of the room can name: those its registry types and those its
 /// live events carry, sorted. A relayed list may write events without registering their keys.
 pub fn attribute_keys<T: ReadTxn>(txn: &T) -> Vec<String> {
@@ -105,6 +104,7 @@ pub fn attribute_keys<T: ReadTxn>(txn: &T) -> Vec<String> {
     keys.into_iter().collect()
 }
 
+/// How many events the room holds outside the trash.
 pub fn live_event_count<T: ReadTxn>(txn: &T) -> usize {
     entries(txn, EVENTS)
         .iter()

@@ -7398,11 +7398,14 @@ fn events(list: &List, texts: &[String]) -> Result<Vec<EventRecord>, String> {
 struct Web<'a> {
     http: &'a reqwest::Client,
     cache: Option<&'a Path>,
+    hosts: super::patient::Hosts,
 }
 
 async fn fetch(web: &Web<'_>, url: &str) -> Result<Vec<u8>, String> {
     match web.cache {
-        Some(cache) => super::patient::fetch_kept(web.http, url, BUSY_PAUSE, cache).await,
+        Some(cache) => {
+            super::patient::fetch_kept(web.http, url, BUSY_PAUSE, cache, &web.hosts).await
+        }
         None => super::patient::fetch(web.http, url, BUSY_PAUSE).await,
     }
 }
@@ -7570,9 +7573,6 @@ async fn read(web: &Web<'_>, list: &List, downloaded: &mut Downloaded) -> Fetche
 /// a list never written to its catalogue (new) before those refreshed before.
 // simplify: a remote list whose definition changed but whose key did not is read in its
 // usual place; per-list fingerprints would put it first.
-// simplify: a host found down is tried again for each of its files, CONNECT_TIMEOUT each
-// (CDAWeb, ~19 files: ~5 min), and one that answers but fails gets every try for each; a
-// run-wide list of dead hosts would skip them.
 fn in_run_order<'a>(
     lists: impl Iterator<Item = &'a List>,
     refreshed: &HashMap<String, Timestamp>,
@@ -7648,7 +7648,11 @@ impl Provider for Literature {
         _settings: &Value,
         refreshed: &HashMap<String, Timestamp>,
     ) -> Result<Vec<Fetched>, String> {
-        let web = Web { http, cache: None };
+        let web = Web {
+            http,
+            cache: None,
+            hosts: Default::default(),
+        };
         let mut downloaded = HashMap::new();
         let mut fetched_lists = Vec::new();
         for list in in_run_order(lists(), refreshed) {
@@ -7665,6 +7669,7 @@ impl Provider for Literature {
         let web = Web {
             http: ask.http,
             cache: Some(ask.cache),
+            hosts: Default::default(),
         };
         let mut downloaded = HashMap::new();
         for list in in_run_order(lists(), ask.refreshed) {
@@ -8118,6 +8123,7 @@ mod tests {
         let web = Web {
             http: &http,
             cache: None,
+            hosts: Default::default(),
         };
 
         let first = texts(&web, &files, &mut downloaded).await.unwrap();
@@ -8154,6 +8160,7 @@ mod tests {
         let web = Web {
             http: &http,
             cache: None,
+            hosts: Default::default(),
         };
 
         for _ in 0..2 {
@@ -8187,6 +8194,7 @@ mod tests {
         let web = Web {
             http: &http,
             cache: None,
+            hosts: Default::default(),
         };
 
         let a = Files::Zipped {
