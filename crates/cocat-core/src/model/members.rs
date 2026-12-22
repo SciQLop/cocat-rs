@@ -109,6 +109,32 @@ pub fn catalogue_events_at<T: ReadTxn>(
     catalogue_members_at(txn, uuid, now).map(|members| members.map(events))
 }
 
+/// Where a member event sits, without the rest of it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Span {
+    pub start: Timestamp,
+    pub stop: Timestamp,
+    pub uuid: String,
+}
+
+/// The [`catalogue_events`] as spans: enough to choose a page, whose events alone are then read.
+pub fn catalogue_spans<T: ReadTxn>(txn: &T, uuid: &str) -> Option<Result<Vec<Span>, RuleError>> {
+    let catalogue = object(txn, CATALOGUES, uuid)?;
+    let items = Evaluator::new(txn, Timestamp::now()).own(uuid, &catalogue);
+    Some(items.map(|items| items.into_iter().filter_map(span).collect()))
+}
+
+fn span(item: Item) -> Option<Span> {
+    let Source::Event(uuid) = item.source else {
+        return None;
+    };
+    Some(Span {
+        start: Timestamp::from_unix_nanos(item.start)?,
+        stop: Timestamp::from_unix_nanos(item.stop)?,
+        uuid,
+    })
+}
+
 /// The rule of a catalogue, unparsed.
 pub(super) fn rule_of<T: ReadTxn>(txn: &T, catalogue: &MapRef) -> Option<Value> {
     get(catalogue, txn, "rule").as_ref().and_then(json)

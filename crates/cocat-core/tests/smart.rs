@@ -2,7 +2,7 @@
 //! (design section 3).
 
 use cocat_core::model::{
-    self, EventRecord, Hop, Member, NewCatalogue, OriginKind, Status, WriteError,
+    self, EventRecord, Hop, Member, NewCatalogue, OriginKind, Span, Status, WriteError,
 };
 use cocat_core::rules::{Problem, RuleError};
 use cocat_core::time::Timestamp;
@@ -85,10 +85,20 @@ fn members(doc: &Doc, uuid: &str) -> Result<Vec<Member>, RuleError> {
     model::catalogue_members(&doc.transact(), uuid).unwrap()
 }
 
+/// The uuids of the members that are events, whose spans say the same.
 fn event_uuids(doc: &Doc, uuid: &str) -> Vec<String> {
-    let events = model::catalogue_events(&doc.transact(), uuid)
-        .unwrap()
-        .unwrap();
+    let txn = doc.transact();
+    let events = model::catalogue_events(&txn, uuid).unwrap().unwrap();
+    let spans = model::catalogue_spans(&txn, uuid).unwrap().unwrap();
+    let expected: Vec<Span> = events
+        .iter()
+        .map(|event| Span {
+            start: event.start,
+            stop: event.stop,
+            uuid: event.uuid.clone(),
+        })
+        .collect();
+    assert_eq!(spans, expected);
     events.into_iter().map(|event| event.uuid).collect()
 }
 

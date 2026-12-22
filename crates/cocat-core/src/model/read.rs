@@ -126,8 +126,8 @@ pub fn live_event_span<T: ReadTxn>(txn: &T) -> Option<(Timestamp, Timestamp)> {
 pub fn trash<T: ReadTxn>(txn: &T) -> Vec<EventRecord> {
     let mut records: Vec<EventRecord> = entries(txn, EVENTS)
         .into_iter()
+        .filter(|(_, map)| is_deleted(txn, map))
         .filter_map(|(uuid, map)| record(txn, &uuid, &map))
-        .filter(|record| record.status == Status::Deleted)
         .collect();
     in_time_order(&mut records);
     records

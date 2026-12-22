@@ -239,6 +239,7 @@ fn event_change(
     after: Option<EventRecord>,
 ) -> Option<EventChange> {
     let fields = match (&before, &after) {
+        (Some(old), Some(new)) if old == new => return None,
         (Some(old), Some(new)) => changed_fields(fields_of(old), fields_of(new)),
         _ => Vec::new(),
     };
@@ -343,7 +344,7 @@ fn changed_fields(
 /// What the catalogue lists plus what its rule yields, trashed members included.
 pub(crate) fn members<T: ReadTxn>(txn: &T, catalogue: &str) -> BTreeSet<String> {
     let mut members = listed(txn, catalogue);
-    if let Some(Ok(events)) = model::catalogue_events(txn, catalogue) {
+    if let Some(Ok(events)) = model::catalogue_spans(txn, catalogue) {
         members.extend(events.into_iter().map(|event| event.uuid));
     }
     members

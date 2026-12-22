@@ -11,7 +11,7 @@ use axum::http::{HeaderValue, header};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use cocat_core::model::{self, CatalogueSummary, EventRecord};
+use cocat_core::model::{self, CatalogueSummary, EventRecord, Span};
 use cocat_core::stats::WholeStats;
 use cocat_core::time::Timestamp;
 use cocat_core::{STATE_BYTES_HEADER, votable};
@@ -202,12 +202,8 @@ async fn events(
         .rooms
         .read(&room_id, move |doc| {
             let txn = doc.transact();
-            let events = model::catalogue_events(&txn, &id)?;
-            Some(events.map(|events| {
-                let mut page = range.page(events);
-                page.origins = origin_names(&txn, &page.events);
-                page
-            }))
+            let members = model::catalogue_spans(&txn, &id)?;
+            Some(members.map(|members| range.page(&txn, members)))
         })
         .await?
         .ok_or_else(|| unknown(&catalogue))?
@@ -285,18 +281,22 @@ impl Range {
         self.start.is_none_or(|from| stop >= from) && self.stop.is_none_or(|to| start <= to)
     }
 
-    fn page(self, mut events: Vec<EventRecord>) -> EventsPage {
+    fn page<T: yrs::ReadTxn>(self, txn: &T, mut members: Vec<Span>) -> EventsPage {
         // The cursor's order: a catalogue's own puts the stop before the uuid.
-        events.sort_by(|a, b| {
+        members.sort_by(|a, b| {
             (a.start.unix_micros(), &a.uuid).cmp(&(b.start.unix_micros(), &b.uuid))
         });
-        let (events, next) = self.pick(events, |event| {
-            (event.start, event.stop, event.uuid.as_str())
+        let (members, next) = self.pick(members, |member| {
+            (member.start, member.stop, member.uuid.as_str())
         });
+        let events: Vec<EventRecord> = members
+            .iter()
+            .filter_map(|member| model::event(txn, &member.uuid))
+            .collect();
         EventsPage {
+            origins: origin_names(txn, &events),
             events,
             next,
-            origins: BTreeMap::new(),
         }
     }
 
