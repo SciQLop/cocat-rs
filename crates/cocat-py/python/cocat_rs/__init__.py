@@ -225,7 +225,6 @@ class Project:
         self._registrations = []
         self._lock = threading.Lock()
         self._thread = None
-        self._running = False
         self._client = None
         self._id = None
 
@@ -440,6 +439,9 @@ class Project:
         credentials: tuple[str, str] | None = None,
     ) -> None:
         self._native.connect(url, cookie, credentials)
+        with self._lock:
+            if self._registrations:
+                self._start_dispatch()
 
     def set_cookie(self, cookie):
         self._native.set_cookie(cookie)
@@ -480,7 +482,8 @@ class Project:
         return self._native.merge_conflicts(source._native)
 
     def close(self):
-        self._running = False
+        with self._lock:
+            self._thread = None  # what its loop checks to stop
         self._native.close()
 
     def listen(self, listener):
@@ -494,13 +497,16 @@ class Project:
                     loop.call_soon_threadsafe(
                         self._call, registration, name, method, (getattr(self._native, name),)
                     )
-            if self._thread is None:
-                self._running = True
-                self._thread = threading.Thread(
-                    target=self._dispatch, name="cocat_rs-listener", daemon=True
-                )
-                self._thread.start()
+            self._start_dispatch()
         return ListenHandle(self, registration)
+
+    def _start_dispatch(self):
+        """Starts the thread that calls the listeners, unless it runs; under the lock."""
+        if self._thread is None:
+            self._thread = threading.Thread(
+                target=self._dispatch, name="cocat_rs-listener", daemon=True
+            )
+            self._thread.start()
 
     def _remove(self, registration):
         with self._lock:
@@ -512,7 +518,7 @@ class Project:
         # Compared between polls: a reconnect can pass through "connecting" within one poll,
         # so a role change is announced by its own call, not by the status.
         last = {name: getattr(self._native, name) for name in _WATCHED}
-        while self._running:
+        while self._thread is threading.current_thread():
             batch = self._native.next_batch(_POLL)
             for name in _WATCHED:
                 current = getattr(self._native, name)
@@ -533,9 +539,12 @@ class Project:
             function = registration.methods.get(method)
             if function is None:
                 continue
-            registration.loop.call_soon_threadsafe(
-                self._call, registration, method, function, arguments
-            )
+            try:
+                registration.loop.call_soon_threadsafe(
+                    self._call, registration, method, function, arguments
+                )
+            except RuntimeError:  # its loop is closed: nothing will ever run there again
+                self._remove(registration)
 
     def _call(self, registration, method, function, arguments):
         try:

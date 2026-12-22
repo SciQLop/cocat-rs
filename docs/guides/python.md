@@ -129,7 +129,8 @@ candidates.add_events([event])
 ```
 
 A time is a `datetime` (a naive one is UTC), a `numpy.datetime64` or a string such as
-`"2019-12-01T10:15:00Z"`.
+`"2019-12-01T10:15:00Z"`. Times are read back to the microsecond: a finer
+`numpy.datetime64[ns]` loses its last three digits.
 
 Creating an event does not put it in a catalogue. `add_events` does that. The same event can
 then go into other catalogues too.

@@ -321,3 +321,31 @@ async def test_a_listener_hears_a_demotion(server, colleague):
         assert colleague.read_only
     finally:
         handle.close()
+
+async def test_a_project_connected_again_still_speaks_to_its_listeners(server, project, other):
+    early, late = Recorder(), Recorder()
+    handles = [project.listen(early)]
+    project.close()
+    project.connect(server.url, server.cookie)
+    handles.append(project.listen(late))
+
+    other.create_catalogue(name="x")
+
+    await until(lambda: early.batches and late.batches)
+    for handle in handles:
+        handle.close()
+    assert [call[0] for call in early.calls].count("catalogue_added") == 1
+
+
+async def test_a_listener_whose_loop_ended_does_not_silence_the_others(project, other):
+    async def listens_and_leaves():
+        project.listen(Recorder())
+
+    await asyncio.to_thread(asyncio.run, listens_and_leaves())
+    recorder = Recorder()
+    handle = project.listen(recorder)
+
+    other.create_catalogue(name="x")
+
+    await until(lambda: recorder.batches)
+    handle.close()

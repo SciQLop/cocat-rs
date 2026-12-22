@@ -14,16 +14,9 @@ _SET_ON_UPDATE = ("status", "confidence", "author", "comment")
 
 def rows(catalogue):
     """The catalogue's events as dicts, in time order, and the attribute columns, sorted."""
-    events = sorted(catalogue.events, key=lambda event: (event.start, event.uuid))
-    keys = sorted({key for event in events for key in event.attributes} - set(FIELDS))
-    return [_row(event) for event in events], [*FIELDS, *keys]
-
-
-def _row(event):
-    fields = {name: getattr(event, name) for name in FIELDS}
-    fields["tags"] = sorted(event.tags)
-    extra = {key: value for key, value in event.attributes.items() if key not in fields}
-    return {**fields, **extra}
+    table = catalogue._rows()
+    keys = sorted({key for row in table for key in row} - set(FIELDS))
+    return table, [*FIELDS, *keys]
 
 
 def to_pandas(catalogue):

@@ -312,6 +312,36 @@ fn attributes_to_python(
     Ok(dict.into_any().unbind())
 }
 
+/// One row of [`Catalogue::_rows`].
+fn event_row(
+    py: Python<'_>,
+    mut event: EventRecord,
+    comment: Option<String>,
+    dates: &[String],
+) -> Result<Py<PyDict>> {
+    event.tags.sort_unstable();
+    event.tags.dedup();
+    let row = PyDict::new(py);
+    row.set_item("uuid", &event.uuid)?;
+    row.set_item("start", to_python_datetime(py, event.start)?)?;
+    row.set_item("stop", to_python_datetime(py, event.stop)?)?;
+    row.set_item("tags", &event.tags)?;
+    row.set_item("status", event.status.name())?;
+    row.set_item("confidence", event.confidence)?;
+    row.set_item("author", &event.author)?;
+    row.set_item("comment", comment)?;
+    let mut attributes = std::mem::take(&mut event.attributes);
+    for field in row.keys() {
+        attributes.remove(field.extract::<&str>()?);
+    }
+    row.update(
+        attributes_to_python(py, dates, &attributes)?
+            .bind(py)
+            .cast()?,
+    )?;
+    Ok(row.unbind())
+}
+
 fn date_keys<T: yrs::ReadTxn>(txn: &T) -> Vec<String> {
     model::attribute_types(txn)
         .into_iter()
@@ -567,14 +597,14 @@ fn unknown(what: &str) -> PyErr {
     })
 }
 
-/// Whether two reads of one catalogue hold the same values. Its member events are not
-/// compared: two clients agree on a catalogue's fields before they agree on its contents.
-fn same_catalogue(a: &model::CatalogueSummary, b: &model::CatalogueSummary) -> bool {
-    let fields = |summary: &model::CatalogueSummary| model::CatalogueSummary {
-        event_count: 0,
-        ..summary.clone()
-    };
-    fields(a) == fields(b)
+/// Whether two reads give the same values. What was removed for good has none: it equals only
+/// itself.
+fn same_values<T: PartialEq>(a: (&str, Option<T>), b: (&str, Option<T>)) -> bool {
+    match (a, b) {
+        ((_, Some(a)), (_, Some(b))) => a == b,
+        ((a, None), (b, None)) => a == b,
+        _ => false,
+    }
 }
 
 #[pyclass(module = "cocat_rs", frozen)]
@@ -633,8 +663,10 @@ impl Catalogue {
         hash_of(&self.uuid)
     }
 
-    fn __eq__(&self, other: &Catalogue) -> Result<bool> {
-        Ok(same_catalogue(&self.summary()?, &other.summary()?))
+    /// The member events are not compared: two clients agree on a catalogue's fields before
+    /// they agree on its contents.
+    fn __eq__(&self, other: &Catalogue) -> bool {
+        same_values((&self.uuid, self.read()), (&other.uuid, other.read()))
     }
 
     fn __repr__(slf: &Bound<'_, Self>) -> Result<String> {
@@ -648,14 +680,16 @@ impl Catalogue {
     /// How many events it holds, without making them; 0 for a search.
     #[getter]
     fn event_count(&self) -> Result<usize> {
-        Ok(self.summary()?.event_count)
+        let doc = self.room.doc();
+        model::catalogue_event_count(&doc.transact(), &self.uuid)
+            .ok_or_else(|| unknown("catalogue"))
     }
 
     #[getter]
     fn name(&self) -> Result<String> {
         let doc = self.room.doc();
         let txn = doc.transact();
-        model::catalogue(&txn, &self.uuid)
+        model::catalogue_fields(&txn, &self.uuid)
             .map(|catalogue| catalogue.name)
             .ok_or_else(|| unknown("catalogue"))
     }
@@ -709,7 +743,8 @@ impl Catalogue {
     fn tags(&self, py: Python<'_>) -> Result<Py<PyAny>> {
         let doc = self.room.doc();
         let txn = doc.transact();
-        let catalogue = model::catalogue(&txn, &self.uuid).ok_or_else(|| unknown("catalogue"))?;
+        let catalogue =
+            model::catalogue_fields(&txn, &self.uuid).ok_or_else(|| unknown("catalogue"))?;
         Ok(PySet::new(py, catalogue.tags)?.into_any().unbind())
     }
 
@@ -728,7 +763,8 @@ impl Catalogue {
     fn attributes(&self, py: Python<'_>) -> Result<Py<PyAny>> {
         let doc = self.room.doc();
         let txn = doc.transact();
-        let catalogue = model::catalogue(&txn, &self.uuid).ok_or_else(|| unknown("catalogue"))?;
+        let catalogue =
+            model::catalogue_fields(&txn, &self.uuid).ok_or_else(|| unknown("catalogue"))?;
         to_python_map(py, &catalogue.attributes)
     }
 
@@ -796,7 +832,7 @@ impl Catalogue {
             let doc = self.room.doc();
             let txn = doc.transact();
             let catalogue =
-                model::catalogue(&txn, &self.uuid).ok_or_else(|| unknown("catalogue"))?;
+                model::catalogue_fields(&txn, &self.uuid).ok_or_else(|| unknown("catalogue"))?;
             let typed = model::search_text(&txn, &self.uuid);
             (catalogue.rule, typed, model::catalogue_names(&txn))
         };
@@ -892,7 +928,7 @@ impl Catalogue {
     #[getter]
     fn copied_from<'py>(&self, py: Python<'py>) -> Result<Bound<'py, PyList>> {
         let doc = self.room.doc();
-        let chain = model::catalogue(&doc.transact(), &self.uuid)
+        let chain = model::catalogue_fields(&doc.transact(), &self.uuid)
             .ok_or_else(|| unknown("catalogue"))?
             .copied_from;
         let hops = chain.iter().map(|hop| {
@@ -914,7 +950,7 @@ impl Catalogue {
 
     #[getter]
     fn events(&self, py: Python<'_>) -> Result<Py<PyAny>> {
-        let records = self.records()?;
+        let records = self.records(py)?;
         let items: Vec<Py<PyAny>> = records
             .iter()
             .map(|record| Py::new(py, Event::of(&self.room, &record.uuid)).map(Py::into_any))
@@ -992,6 +1028,33 @@ impl Catalogue {
         event_arrays_of(py, &members, &public, &dates, attributes)
     }
 
+    /// A dict per event, in time order, for `cocat_rs.frames`: its fields, then its attributes
+    /// but for those named like a field; all from one read of the document.
+    fn _rows(&self, py: Python<'_>) -> Result<Vec<Py<PyDict>>> {
+        let (room, uuid) = (&self.room, &self.uuid);
+        let read = py.detach(|| {
+            let doc = room.doc();
+            let txn = doc.transact();
+            let mut events = match model::catalogue_events(&txn, uuid)? {
+                Ok(events) => events,
+                Err(error) => return Some(Err(error)),
+            };
+            events.sort_by(|a, b| (a.start, &a.uuid).cmp(&(b.start, &b.uuid)));
+            let events: Vec<_> = events
+                .into_iter()
+                .map(|event| (model::comment(&txn, &event.uuid), event))
+                .collect();
+            Some(Ok((events, date_keys(&txn))))
+        });
+        let (events, dates) = read
+            .ok_or_else(|| unknown("catalogue"))?
+            .map_err(value_error)?;
+        events
+            .into_iter()
+            .map(|(comment, event)| event_row(py, event, comment, &dates))
+            .collect()
+    }
+
     #[pyo3(signature = (keys=None))]
     fn event_attributes(
         &self,
@@ -1045,16 +1108,19 @@ impl Catalogue {
         Ok(())
     }
 
-    fn summary(&self) -> Result<model::CatalogueSummary> {
+    fn read(&self) -> Option<model::CatalogueSummary> {
         let doc = self.room.doc();
-        let txn = doc.transact();
-        model::catalogue(&txn, &self.uuid).ok_or_else(|| unknown("catalogue"))
+        model::catalogue_fields(&doc.transact(), &self.uuid)
     }
 
-    fn records(&self) -> Result<Vec<EventRecord>> {
-        let doc = self.room.doc();
-        let txn = doc.transact();
-        model::catalogue_events(&txn, &self.uuid)
+    fn summary(&self) -> Result<model::CatalogueSummary> {
+        self.read().ok_or_else(|| unknown("catalogue"))
+    }
+
+    /// Read without the GIL, as in [`Catalogue::members_and_dates`].
+    fn records(&self, py: Python<'_>) -> Result<Vec<EventRecord>> {
+        let (room, uuid) = (&self.room, &self.uuid);
+        py.detach(|| model::catalogue_events(&room.doc().transact(), uuid))
             .ok_or_else(|| unknown("catalogue"))?
             .map_err(value_error)
     }
@@ -1073,7 +1139,7 @@ impl Catalogue {
                 let doc = room.doc();
                 let txn = doc.transact();
                 let members = model::catalogue_members(&txn, uuid)?;
-                let rule = model::catalogue(&txn, uuid).and_then(|catalogue| catalogue.rule);
+                let rule = model::catalogue_fields(&txn, uuid).and_then(|catalogue| catalogue.rule);
                 Some((members, date_keys(&txn), rule))
             })
             .ok_or_else(|| unknown("catalogue"))?;
@@ -1109,10 +1175,13 @@ impl Event {
         }
     }
 
-    fn record(&self) -> Result<EventRecord> {
+    fn read(&self) -> Option<EventRecord> {
         let doc = self.room.doc();
-        let txn = doc.transact();
-        model::event(&txn, &self.uuid).ok_or_else(|| unknown("event"))
+        model::event(&doc.transact(), &self.uuid)
+    }
+
+    fn record(&self) -> Result<EventRecord> {
+        self.read().ok_or_else(|| unknown("event"))
     }
 
     fn set_field(&self, field: EventField) -> Result<()> {
@@ -1149,8 +1218,8 @@ impl Event {
         hash_of(&self.uuid)
     }
 
-    fn __eq__(&self, other: &Event) -> Result<bool> {
-        Ok(self.record()? == other.record()?)
+    fn __eq__(&self, other: &Event) -> bool {
+        same_values((&self.uuid, self.read()), (&other.uuid, other.read()))
     }
 
     fn __repr__(slf: &Bound<'_, Self>) -> Result<String> {
@@ -1877,31 +1946,25 @@ impl Project {
 
     fn catalogues(&self, py: Python<'_>) -> Result<Vec<Py<Catalogue>>> {
         let doc = self.room.doc();
-        let txn = doc.transact();
-        model::catalogues(&txn)
+        model::catalogue_names(&doc.transact())
             .iter()
-            .map(|catalogue| {
-                Py::new(
-                    py,
-                    Catalogue::of(&self.room, &self.identity, &catalogue.uuid),
-                )
-            })
+            .map(|(uuid, _)| Py::new(py, Catalogue::of(&self.room, &self.identity, uuid)))
             .collect()
     }
 
     fn catalogue(&self, py: Python<'_>, uuid_or_name: &str) -> Result<Py<Catalogue>> {
         let doc = self.room.doc();
         let txn = doc.transact();
-        let found = model::catalogue(&txn, uuid_or_name).or_else(|| {
-            model::catalogues(&txn)
-                .into_iter()
-                .find(|catalogue| catalogue.name == uuid_or_name)
-        });
-        let catalogue = found.ok_or_else(|| unknown("catalogue"))?;
-        Py::new(
-            py,
-            Catalogue::of(&self.room, &self.identity, &catalogue.uuid),
-        )
+        let uuid = model::catalogue_fields(&txn, uuid_or_name)
+            .map(|catalogue| catalogue.uuid)
+            .or_else(|| {
+                model::catalogue_names(&txn)
+                    .into_iter()
+                    .find(|(_, name)| name == uuid_or_name)
+                    .map(|(uuid, _)| uuid)
+            })
+            .ok_or_else(|| unknown("catalogue"))?;
+        Py::new(py, Catalogue::of(&self.room, &self.identity, &uuid))
     }
 
     fn event(&self, py: Python<'_>, uuid: &str) -> Result<Py<Event>> {
@@ -1938,8 +2001,10 @@ impl Project {
     /// The events not in the trash that the search `query` matches, in time order.
     fn search(&self, py: Python<'_>, query: &str) -> Result<Vec<Py<Event>>> {
         let predicate = self.read_search(query)?;
-        let records =
-            model::search(&self.room.doc().transact(), &predicate, now()?).map_err(value_error)?;
+        let (room, at) = (&self.room, now()?);
+        let records = py
+            .detach(|| model::search(&room.doc().transact(), &predicate, at))
+            .map_err(value_error)?;
         records
             .iter()
             .map(|record| Py::new(py, Event::of(&self.room, &record.uuid)))
@@ -2101,7 +2166,8 @@ impl Project {
     /// (values only of attributes taking at most 50 different ones in a catalogue).
     #[pyo3(signature = (public=false))]
     fn vocabulary(&self, py: Python<'_>, public: bool) -> Result<Py<PyAny>> {
-        let mut found = model::vocabulary(&self.room.doc().transact());
+        let room = &self.room;
+        let mut found = py.detach(|| model::vocabulary(&room.doc().transact()));
         if public {
             let listing = py.detach(|| block_on(self.room.listed_public()))?;
             let listing = listing.unwrap_or_default();
@@ -2151,17 +2217,17 @@ impl Project {
 
     /// The events in the trash, in time order.
     fn trash(&self, py: Python<'_>) -> Result<Vec<Py<Event>>> {
-        let doc = self.room.doc();
-        let txn = doc.transact();
-        model::trash(&txn)
+        let room = &self.room;
+        py.detach(|| model::trash(&room.doc().transact()))
             .iter()
             .map(|record| Py::new(py, Event::of(&self.room, &record.uuid)))
             .collect()
     }
 
     /// Every tag a live event or catalogue carries, sorted.
-    fn existing_tags(&self) -> Vec<String> {
-        model::existing_tags(&self.room.doc().transact())
+    fn existing_tags(&self, py: Python<'_>) -> Vec<String> {
+        let room = &self.room;
+        py.detach(|| model::existing_tags(&room.doc().transact()))
     }
 
     /// The attribute registry: key to `{"type", "unit", "description"}`.
@@ -2574,7 +2640,7 @@ fn export_hpevent(catalogues: &Bound<'_, PyAny>) -> Result<String> {
     for uuid in &uuids {
         let listed = model::catalogue_members(&txn, uuid).ok_or_else(|| unknown("catalogue"))?;
         members.extend(listed.map_err(value_error)?);
-        names.extend(model::catalogue(&txn, uuid).map(|catalogue| catalogue.name));
+        names.extend(model::catalogue_fields(&txn, uuid).map(|catalogue| catalogue.name));
     }
     let title = match names.as_slice() {
         [one] => one.clone(),
@@ -2614,7 +2680,7 @@ fn catalogues_with_events<T: yrs::ReadTxn>(
 ) -> Result<Vec<(model::CatalogueSummary, Vec<EventRecord>)>> {
     let mut exported = Vec::new();
     for uuid in uuids {
-        let catalogue = model::catalogue(txn, uuid).ok_or_else(|| unknown("catalogue"))?;
+        let catalogue = model::catalogue_fields(txn, uuid).ok_or_else(|| unknown("catalogue"))?;
         let events = model::catalogue_events(txn, uuid)
             .unwrap_or_else(|| Ok(Vec::new()))
             .map_err(value_error)?;

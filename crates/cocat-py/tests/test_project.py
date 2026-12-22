@@ -530,3 +530,17 @@ def test_an_event_given_both_ends_never_ends_before_it_starts(project):
     event.range = (START + later, STOP + later)
     assert event.stop == STOP + later
     assert project.create_event(start=START, stop=START).stop == START
+
+def test_an_event_removed_for_good_still_compares(project):
+    gone = project.create_event("2020-01-01T00:00:00Z", "2020-01-01T01:00:00Z")
+    same = project.event(gone.uuid)
+    kept = project.create_event("2020-01-01T00:00:00Z", "2020-01-01T01:00:00Z")
+    catalogue = project.create_catalogue(name="gone")
+    other = project.create_catalogue(name="kept")
+    gone.purge()
+    catalogue.purge()
+
+    assert gone != kept and kept != gone
+    assert gone == same
+    assert gone not in [kept]
+    assert catalogue != other and other != catalogue

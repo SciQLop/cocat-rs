@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 
 import pytest
 
+from cocat_rs import frames
+
 pd = pytest.importorskip("pandas")
 pl = pytest.importorskip("polars")
 
@@ -110,3 +112,25 @@ def test_a_frame_edited_and_imported_again_updates_its_events(project):
 def test_a_frame_without_times_says_so(project):
     with pytest.raises(ValueError, match="no stop column"):
         project.import_dataframe(pd.DataFrame({"start": [START]}), name="x")
+
+def test_a_frame_holds_what_the_events_say(project):
+    """Rows come from one read of the document, and must match the events' own fields."""
+    catalogue, first, _ = shocks(project)
+    first.set_attributes(seen_at=START, status="an attribute named like a field")
+    first.author = "ada@example.org"
+    rule = {"filter": {"all": True}, "where": {"cmp": ["#mach", ">", 3]}}
+    smart = project.create_catalogue(name="strong")
+    smart.rule = rule
+
+    for each in (catalogue, smart):
+        events = sorted(each.events, key=lambda event: (event.start, event.uuid))
+        rows, columns = frames.rows(each)
+        assert [row["uuid"] for row in rows] == [event.uuid for event in events]
+        for row, event in zip(rows, events):
+            for name in FIELDS:
+                value = getattr(event, name)
+                assert row[name] == (sorted(value) if name == "tags" else value), name
+            extra = {key: value for key, value in event.attributes.items() if key not in FIELDS}
+            assert {key: row[key] for key in row if key not in FIELDS} == extra
+        assert columns == [*FIELDS, *sorted({key for row in rows for key in row} - set(FIELDS))]
+    assert len(smart.events) == 1

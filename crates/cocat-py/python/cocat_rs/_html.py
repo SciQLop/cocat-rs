@@ -158,8 +158,9 @@ def _size_chip(catalogue):
 
 def project_html(project):
     catalogues = sorted(project.catalogues(), key=lambda c: c.name.casefold())
-    largest = max((c.event_count for c in catalogues), default=0) or 1
-    rows = [_catalogue_row(c, largest) for c in catalogues]
+    counts = [c.event_count for c in catalogues]
+    largest = max(counts, default=0) or 1
+    rows = [_catalogue_row(c, count, largest) for c, count in zip(catalogues, counts)]
     status = f'<span class="c-chip"><span class="c-dot {project.status}"></span>{escape(project.status)}</span>'
     role = [_chip(project.role, f"c-{project.role}")] if project.role else []
     count = f"{len(catalogues)} catalogue{'' if len(catalogues) == 1 else 's'}"
@@ -169,13 +170,13 @@ def project_html(project):
     )
 
 
-def _catalogue_row(catalogue, largest):
+def _catalogue_row(catalogue, count, largest):
     if catalogue.query is not None:
         size = _chip(f"search: {catalogue.query}", "c-smart")
     else:
-        width = round(60 * catalogue.event_count / largest)
+        width = round(60 * count / largest)
         bar = f'<span class="c-bar" style="width:{max(width, 2)}px"></span>' if width else ""
-        size = f"{catalogue.event_count}{bar}"
+        size = f"{count}{bar}"
     return (
         _cell(f"<b>{escape(catalogue.name)}</b>"),
         _cell(size, "c-num"),
