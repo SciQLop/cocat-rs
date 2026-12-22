@@ -9,7 +9,9 @@ use cocat_core::store::FileRoomStore;
 use cocat_core::time::Timestamp;
 use cocat_server::history::stamps::{StampFile, stamp_for};
 use cocat_server::room::{Author, RoomManager};
-use cocat_server::{AppState, auth, db, groups, links::Links, ratelimit::LoginLimit, ws};
+use cocat_server::{
+    AppState, auth, db, groups, links::Links, public_search, ratelimit::LoginLimit, ws,
+};
 use futures_util::StreamExt;
 use serde_json::{Value, json};
 use std::fs;
@@ -1400,4 +1402,19 @@ async fn a_public_catalogue_holding_only_some_events_is_read_from_its_room() {
         .map(|event| event["uuid"].as_str().unwrap())
         .collect();
     assert_eq!(uuids, ["e1"]);
+}
+
+/// The first look at the list after a provider's refresh must not load every catalogue.
+#[tokio::test]
+async fn the_indexer_counts_a_changed_catalogue_before_anybody_looks() {
+    let world = World::start().await;
+    let id = world.public(json!({"name": "Shocks"})).await;
+    world.seed(&id);
+    let pool = &world.state.pool;
+
+    let rooms = db::public_rooms(pool).await.unwrap();
+    public_search::index(&world.state, &rooms).await;
+
+    let counted = db::public_rooms(pool).await.unwrap();
+    assert_eq!(counted[0].public_count, Some(1));
 }

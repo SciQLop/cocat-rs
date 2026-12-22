@@ -537,3 +537,36 @@ async fn a_change_makes_new_files_and_the_last_ones_stay_readable() {
     world.files(&first).await;
     world.files(&second).await;
 }
+
+/// The biggest file is tens of megabytes: it is sent from the disk as it is read, and a
+/// client may ask for a part of it.
+#[tokio::test]
+async fn a_part_of_a_snapshot_file_can_be_asked_for() {
+    let (world, _, _) = mixed_world().await;
+    let manifest = world.manifest().await;
+    let name = manifest["files"]["events.parquet"]["name"]
+        .as_str()
+        .unwrap();
+    let token = auth::start_session(&world.state.pool, world.reader)
+        .await
+        .unwrap();
+    let request = Request::builder()
+        .uri(format!("/api/public/snapshot/{name}"))
+        .header(header::COOKIE, format!("fastapiusersauth={token}"))
+        .header(header::RANGE, "bytes=0-3")
+        .body(Body::empty())
+        .unwrap();
+
+    let response = ws::router(world.state.clone())
+        .oneshot(request)
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::PARTIAL_CONTENT);
+    assert_eq!(
+        response.headers()[header::CONTENT_TYPE],
+        "application/vnd.apache.parquet"
+    );
+    let part = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    assert_eq!(&part[..], b"PAR1");
+}

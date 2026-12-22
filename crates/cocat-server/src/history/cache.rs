@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use bytes::Bytes;
 
@@ -52,6 +52,16 @@ impl VersionCache {
         fresh
     }
 
+    /// The versions held for a log with these stamps, one slot per record.
+    pub fn held(
+        &self,
+        room_id: &str,
+        slots: &[Option<Stamp>],
+        saved: &Saved,
+    ) -> Option<Vec<Version>> {
+        self.hit(room_id, slots.len(), slots, saved)
+    }
+
     pub fn forget(&self, room_id: &str) {
         self.lock().remove(room_id);
     }
@@ -71,6 +81,36 @@ impl VersionCache {
 
     fn lock(&self) -> MutexGuard<'_, HashMap<String, Entry>> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// A room's log and stamps files as they were: their sizes and modification times.
+pub type LogStamp = [Option<(u64, SystemTime)>; 2];
+
+/// Each room's stamps as last checked against its records, so what needs only them does not
+/// read and hash the whole log again.
+///
+/// simplify: like [`VersionCache`], an entry stays until its room is deleted.
+#[derive(Debug, Clone, Default)]
+pub struct SlotCache(Arc<Mutex<HashMap<String, CheckedSlots>>>);
+
+type CheckedSlots = (LogStamp, Arc<[Option<Stamp>]>);
+
+impl SlotCache {
+    pub fn held(&self, room_id: &str, stamp: &LogStamp) -> Option<Arc<[Option<Stamp>]>> {
+        let entries = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let (checked, slots) = entries.get(room_id)?;
+        (checked == stamp).then(|| Arc::clone(slots))
+    }
+
+    pub fn keep(&self, room_id: &str, stamp: LogStamp, slots: Arc<[Option<Stamp>]>) {
+        let mut entries = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        entries.insert(room_id.to_owned(), (stamp, slots));
+    }
+
+    pub fn forget(&self, room_id: &str) {
+        let mut entries = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        entries.remove(room_id);
     }
 }
 
@@ -155,7 +195,7 @@ impl DiffCache {
         self.lock().retain(|(key, _, _)| key.0 != room_id);
     }
 
-    fn hit(&self, key: &DiffKey) -> Option<Arc<Analysis>> {
+    pub fn hit(&self, key: &DiffKey) -> Option<Arc<Analysis>> {
         let mut entries = self.lock();
         let lifetime = self.lifetime;
         entries.retain(|(_, born, _)| born.elapsed() < lifetime);

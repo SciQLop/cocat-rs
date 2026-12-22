@@ -14,12 +14,13 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use axum::extract::State;
+use axum::extract::{Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tokio::task::JoinHandle;
+use tower_http::services::ServeFile;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
@@ -127,6 +128,7 @@ async fn manifest(
     security(("cookie" = [])),
     responses(
         (status = 200, description = "The file; its name never names other bytes"),
+        (status = 206, description = "The part of it that a Range header asks for"),
         (status = 401, description = "No valid session", body = Detail),
         (status = 404, description = "No such file", body = Detail),
     )
@@ -135,26 +137,31 @@ async fn file(
     State(state): State<AppState>,
     CurrentUser(_): CurrentUser,
     ApiPath(name): ApiPath<String>,
+    request: Request,
 ) -> Result<Response, ApiError> {
     let not_found = || ApiError::NotFound(NOT_A_FILE.to_owned());
     if !is_file_name(&name) {
         return Err(not_found());
     }
-    let bytes = tokio::fs::read(folder(&state).join(&name))
+    // Sent as it is read, never held whole: a slow download would keep tens of megabytes.
+    let mut response = ServeFile::new(folder(&state).join(&name))
+        .try_call(request)
         .await
-        .map_err(|_| not_found())?;
+        .map_err(|error| {
+            tracing::warn!(%error, name, "a snapshot file could not be read");
+            ApiError::Internal
+        })?;
+    if response.status() == StatusCode::NOT_FOUND {
+        return Err(not_found());
+    }
     let kind = match name.rsplit_once('.').map(|(_, ext)| ext) {
         Some("parquet") => "application/vnd.apache.parquet",
         _ => "text/plain; charset=utf-8",
     };
-    Ok((
-        [
-            (header::CONTENT_TYPE, HeaderValue::from_static(kind)),
-            (header::CACHE_CONTROL, HeaderValue::from_static(IMMUTABLE)),
-        ],
-        bytes,
-    )
-        .into_response())
+    let headers = response.headers_mut();
+    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(kind));
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(IMMUTABLE));
+    Ok(response.into_response())
 }
 
 /// A hashed file name, `<stem>-<16 hex>.<ext>`: never the manifest, a partial file or a

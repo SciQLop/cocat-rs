@@ -29,6 +29,7 @@ use crate::history::diff::{
     Analysis, CatalogueChange, Counts, EventChange, analyse, before_and_after, members, page,
     replay_until,
 };
+use crate::history::stamps::Stamp;
 use crate::history::versions::{Saved, Version, span, spans};
 use crate::openapi::Detail;
 use crate::relay::store;
@@ -266,24 +267,33 @@ async fn changes(
     }
     let paging = paging(&query)?;
     let saved = saved(&state, &room_id).await?;
-    let cache = state.rooms.diff_cache().clone();
-    let key_room = room_id.clone();
-    let analysis = state
+    let (start, end) = state
         .rooms
-        .read_log(&room_id, 2, move |records, slots| {
-            let (start, end) = compared(span(slots, &saved, version)?, query.since, |since| {
+        .read_slots(&room_id, move |slots| {
+            compared(span(slots, &saved, version)?, query.since, |since| {
                 span(slots, &saved, since)
-            })?;
-            // simplify: a cache hit still reads the whole log; key the cache by record count
-            // and skip the read when a page of a version that cannot grow is asked again.
-            let key = (key_room, start, end, query.catalogue.clone());
-            Some(cache.get_or_compute(key, || {
-                let (before, after) = before_and_after(records, start, end);
-                analyse(&before, &after, query.catalogue.as_deref())
-            }))
+            })
         })
         .await?
         .ok_or_else(no_such_version)?;
+    let cache = state.rooms.diff_cache().clone();
+    let key = (room_id.clone(), start, end, query.catalogue.clone());
+    let analysis = match cache.hit(&key) {
+        Some(held) => held,
+        None => state
+            .rooms
+            .read_log(&room_id, 2, move |records, _| {
+                // The records were there a moment ago: fewer now means the room was deleted.
+                (end <= records.len()).then(|| {
+                    cache.get_or_compute(key, || {
+                        let (before, after) = before_and_after(records, start, end);
+                        analyse(&before, &after, query.catalogue.as_deref())
+                    })
+                })
+            })
+            .await?
+            .ok_or_else(no_such_version)?,
+    };
     Ok(Json(answer(&analysis, paging)).into_response())
 }
 
@@ -652,7 +662,7 @@ pub(crate) async fn save_newest_if_changed(
     let after = saved.last().copied().and_then(row);
     let Some(records) = state
         .rooms
-        .read_log(room_id, 1, move |_, slots| spans(slots, &saved).pop())
+        .read_slots(room_id, move |slots| spans(slots, &saved).pop())
         .await?
         .and_then(rows)
     else {
@@ -791,7 +801,7 @@ async fn writable_version(
     let saved = saved(state, room_id).await?;
     state
         .rooms
-        .read_log(room_id, 1, move |_, slots| span(slots, &saved, version))
+        .read_slots(room_id, move |slots| span(slots, &saved, version))
         .await?
         .and_then(rows)
         .ok_or_else(no_such_version)
@@ -862,6 +872,14 @@ pub(crate) async fn room_versions(
 ) -> Result<Vec<Version>, ApiError> {
     let saved = saved(state, room_id).await?;
     let cache = state.rooms.version_cache().clone();
+    let held = {
+        let (cache, id, saved) = (cache.clone(), room_id.to_owned(), saved.clone());
+        let look = move |slots: &[Option<Stamp>]| cache.held(&id, slots, &saved);
+        state.rooms.read_slots(room_id, look).await?
+    };
+    if let Some(versions) = held {
+        return Ok(versions);
+    }
     let id = room_id.to_owned();
     Ok(state
         .rooms

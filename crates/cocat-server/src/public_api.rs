@@ -316,9 +316,7 @@ impl Summary {
 
 /// The catalogue's events counted: as stored while the room file is the one they were read
 /// from, else read afresh and stored for the next look. A failed read answers what is stored.
-// simplify: the index counts each changed catalogue while it answers, so the first look after
-// a bulk import loads every room the import wrote, once. Count when a room unloads instead if
-// that wait shows.
+// The indexer counts what changed every few minutes; the index counts the rest as it answers.
 async fn counted(state: &AppState, room: &PublicRoom) -> Counted {
     let stored = Counted {
         count: room.public_count,
@@ -380,6 +378,11 @@ async fn counted(state: &AppState, room: &PublicRoom) -> Counted {
         values: Some(values),
         summary: Some(summary),
     }
+}
+
+/// Counts the catalogue again when its file changed since the last count.
+pub(crate) async fn count_if_changed(state: &AppState, room: &PublicRoom) {
+    counted(state, room).await;
 }
 
 /// How many different values a catalogue's text attribute may take for the index to list

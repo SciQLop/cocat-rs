@@ -1767,3 +1767,27 @@ async fn changed_and_removed_events_are_tallied_and_a_purged_one_sorts_by_its_ol
     assert_eq!(tally(&rows[0]), (0, 2, 0));
     assert_eq!(uuids(&answer), ["f", "d", "c", "b", "a"]);
 }
+
+/// A project of a few hundred megabytes is read and hashed whole each time, so looking again
+/// at a history nothing changed must not read it.
+#[tokio::test]
+async fn an_unchanged_history_is_not_read_from_the_disk_again() {
+    let fixture = five_events().await;
+    let list = format!("/api/rooms/{ROOM}/history");
+    let (_, listed) = fixture.get(&list, fixture.alice).await;
+    changes(&fixture, "?limit=2").await;
+    let reads = || fixture.state.rooms.log_reads();
+    let before = reads();
+
+    let (_, again) = fixture.get(&list, fixture.alice).await;
+    changes(&fixture, "?limit=2").await;
+    assert_eq!(reads(), before);
+    assert_eq!(again, listed);
+
+    fixture.write(fixture.bob, 10 * MINUTE, |txn| {
+        model::create_event(txn, &event_at("f", 50)).unwrap();
+    });
+    let (_, grown) = fixture.get(&list, fixture.alice).await;
+    assert!(reads() > before);
+    assert_ne!(grown, listed);
+}

@@ -5,7 +5,7 @@ use std::collections::{HashMap, VecDeque};
 use std::fs;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -25,7 +25,7 @@ use yrs::updates::decoder::Decode;
 use yrs::updates::encoder::Encode;
 use yrs::{ClientID, Doc, ReadTxn, StateVector, Transact, Update};
 
-use crate::history::cache::{DiffCache, VersionCache};
+use crate::history::cache::{DiffCache, LogStamp, SlotCache, VersionCache};
 use crate::history::stamps::{
     ENTRY, Stamp, StampFile, read_stamps, stamp_for, stamps_file, valid_stamps,
 };
@@ -228,6 +228,9 @@ pub struct RoomManager {
     ended_sessions: broadcast::Sender<String>,
     versions: VersionCache,
     diffs: DiffCache,
+    slots: SlotCache,
+    /// How many whole logs were read, for tests to see a read spared.
+    log_reads: Arc<AtomicUsize>,
     public_index: crate::public_search::PublicIndex,
 }
 
@@ -247,6 +250,8 @@ impl RoomManager {
             ended_sessions: broadcast::channel(ENDED_SESSIONS_BACKLOG).0,
             versions: VersionCache::default(),
             diffs: DiffCache::default(),
+            slots: SlotCache::default(),
+            log_reads: Arc::default(),
             public_index: crate::public_search::PublicIndex::default(),
         }
     }
@@ -466,6 +471,7 @@ impl RoomManager {
     pub async fn delete(&self, room_id: &str) {
         self.versions.forget(room_id);
         self.diffs.forget(room_id);
+        self.slots.forget(room_id);
         // The room can unload between the lookup and the command, so the handle reports
         // that and the next turn finds either the room that replaced it or the bare file.
         loop {
@@ -693,16 +699,45 @@ impl RoomManager {
         F: FnOnce(&[Bytes], &[Option<Stamp>]) -> T + Send + 'static,
     {
         self.flush(room_id).await?;
+        self.log_reads.fetch_add(1, Ordering::Relaxed);
+        let kept = self.slots.clone();
         self.cold(room_id, docs, move |update_dir, id| {
+            // Taken before the read: a log that grows meanwhile no longer has this stamp.
+            let stamp = log_stamp(update_dir, id);
             let records = read_updates(update_dir, id)?;
+            if let Some(slots) = kept.held(id, &stamp)
+                && slots.len() == records.len()
+            {
+                return Ok(read(&records, &slots));
+            }
             let stamps = read_stamps(update_dir, id).map_err(|source| StoreError::Io {
                 path: stamps_file(update_dir, id),
                 source,
             })?;
-            let slots = valid_stamps(&records, stamps);
+            let slots: Arc<[_]> = valid_stamps(&records, stamps).into();
+            kept.keep(id, stamp, Arc::clone(&slots));
             Ok(read(&records, &slots))
         })
         .await
+    }
+
+    /// Answers from the stamps alone, one slot per record. The log is read only when it
+    /// changed since the last look.
+    pub async fn read_slots<T, F>(&self, room_id: &str, read: F) -> Result<T, RoomError>
+    where
+        T: Send + 'static,
+        F: FnOnce(&[Option<Stamp>]) -> T + Send + 'static,
+    {
+        self.flush(room_id).await?;
+        let stamp = log_stamp(&self.update_dir, room_id);
+        match self.slots.held(room_id, &stamp) {
+            Some(slots) => Ok(read(&slots)),
+            None => self.read_log(room_id, 0, move |_, slots| read(slots)).await,
+        }
+    }
+
+    pub fn log_reads(&self) -> usize {
+        self.log_reads.load(Ordering::Relaxed)
     }
 
     /// Runs `load` on the blocking pool under a cold-read slot and the memory budget, charged
@@ -762,6 +797,17 @@ impl RoomManager {
             estimate,
         })
     }
+}
+
+fn log_stamp(update_dir: &Path, room_id: &str) -> LogStamp {
+    [
+        room_file(update_dir, room_id),
+        stamps_file(update_dir, room_id),
+    ]
+    .map(|path| {
+        let file = fs::metadata(path).ok()?;
+        Some((file.len(), file.modified().ok()?))
+    })
 }
 
 /// What the open rooms and the cold reads in flight are charged together.
@@ -1951,7 +1997,8 @@ fn take_record(doc: &Doc, seen: &mut StateVector, payload: &[u8]) -> bool {
 
 /// Replays one stored record into a document that is being loaded; whether it changed
 /// anything does not matter there.
-fn replay(updates: &[Bytes]) -> Doc {
+/// The document the records make, those it cannot read skipped.
+pub(crate) fn replay(updates: &[Bytes]) -> Doc {
     let doc = Doc::new();
     for update in updates {
         let _ = apply(&doc, update);

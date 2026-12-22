@@ -15,7 +15,7 @@
 //! A snapshot's first line also lists the room's catalogues: a public catalogue's pages are
 //! read from it rather than from its room (see `public_pages`).
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -396,24 +396,26 @@ pub fn spawn_indexer(state: AppState) -> JoinHandle<()> {
         loop {
             ticker.tick().await;
             match db::public_rooms(&state.pool).await {
-                Ok(rooms) => {
-                    let names: Vec<(String, String)> =
-                        rooms.into_iter().map(|room| (room.id, room.name)).collect();
-                    for (room_id, stamp) in names.iter().map(|(id, _)| (id, file_stamp(&state, id)))
-                    {
-                        if snapshot_stamp(&snapshot_path(&state, room_id)).as_deref()
-                            != Some(stamp.as_str())
-                        {
-                            state.rooms.public_index().rebuild(&state, room_id);
-                        }
-                    }
-                }
+                Ok(rooms) => index(&state, &rooms).await,
                 Err(error) => {
                     tracing::warn!(%error, "the public catalogues could not be listed for indexing")
                 }
             }
         }
     })
+}
+
+/// Rewrites the out-of-date snapshots among `rooms`, then counts the catalogues that changed,
+/// one at a time, so the first look at the list after a refresh does not load them all.
+pub async fn index(state: &AppState, rooms: &[db::PublicRoom]) {
+    for room in rooms {
+        if snapshot_stamp(&snapshot_path(state, &room.id)) != Some(file_stamp(state, &room.id)) {
+            state.rooms.public_index().rebuild(state, &room.id);
+        }
+    }
+    for room in rooms {
+        crate::public_api::count_if_changed(state, room).await;
+    }
 }
 
 pub(crate) fn snapshot_path(state: &AppState, room_id: &str) -> PathBuf {
@@ -640,49 +642,80 @@ fn scan_all(
 /// One snapshot, its stamp read from its own first line: it may have been rewritten since
 /// the search looked.
 fn scan(path: &Path, predicate: &Predicate, lookups: &Lookups) -> std::io::Result<Matches> {
-    let text = std::fs::read_to_string(path)?;
-    let mut lines = text.lines();
+    use std::io::BufRead as _;
+    let mut lines = std::io::BufReader::new(std::fs::File::open(path)?).lines();
     let stamp = lines
         .next()
-        .and_then(|line| serde_json::from_str::<Header>(line).ok())
+        .transpose()?
+        .and_then(|line| serde_json::from_str::<Header>(&line).ok())
         .map(|header| header.stamp)
         .ok_or_else(|| std::io::Error::other("a snapshot without its stamp"))?;
-    let mut first: Vec<Line> = lines
-        .filter_map(|line| Some((line, serde_json::from_str::<EventRecord>(line).ok()?)))
-        .filter(|(_, event)| model::record_matches(predicate, lookups, event))
-        .map(|(line, event)| Line {
-            start: event.start.unix_nanos().unwrap_or_default(),
-            stop: event.stop.unix_nanos().unwrap_or_default(),
-            json: Arc::from(line),
-        })
-        .collect();
-    let total = first.len();
-    first.sort();
-    first.truncate(MAX_LIMIT);
+    let mut first = Smallest::new(MAX_LIMIT);
+    let mut total = 0;
+    for line in lines {
+        let line = line?;
+        let Ok(event) = serde_json::from_str::<EventRecord>(&line) else {
+            continue;
+        };
+        if model::record_matches(predicate, lookups, &event) {
+            total += 1;
+            first.add(Line {
+                start: event.start.unix_nanos().unwrap_or_default(),
+                stop: event.stop.unix_nanos().unwrap_or_default(),
+                json: Arc::from(line),
+            });
+        }
+    }
     Ok(Matches {
         stamp,
         total,
-        first,
+        first: first.sorted(),
     })
+}
+
+/// The `limit` smallest of the items added, holding no more than that at any time: a search
+/// that matches every public event must not hold them all.
+struct Smallest<T> {
+    limit: usize,
+    kept: BinaryHeap<T>,
+}
+
+impl<T: Ord> Smallest<T> {
+    fn new(limit: usize) -> Self {
+        Self {
+            limit,
+            kept: BinaryHeap::new(),
+        }
+    }
+
+    fn add(&mut self, item: T) {
+        if self.kept.len() < self.limit {
+            self.kept.push(item);
+        } else if let Some(mut largest) = self.kept.peek_mut()
+            && item < *largest
+        {
+            *largest = item;
+        }
+    }
+
+    fn sorted(self) -> Vec<T> {
+        self.kept.into_sorted_vec()
+    }
 }
 
 /// The answer's JSON, the events written as their snapshot holds them; `indexing` counts the
 /// catalogues not searched yet.
 fn answer(found: &[(String, Arc<Matches>)], limit: usize, indexing: usize) -> String {
     let total: usize = found.iter().map(|(_, matches)| matches.total).sum();
-    let mut lines: Vec<(&Line, &str)> = found
-        .iter()
-        .flat_map(|(room_id, matches)| {
-            matches
-                .first
-                .iter()
-                .map(move |line| (line, room_id.as_str()))
-        })
-        .collect();
-    lines.sort();
+    let mut lines = Smallest::new(limit);
+    for (room_id, matches) in found {
+        for line in &matches.first {
+            lines.add((line, room_id.as_str()));
+        }
+    }
     let events: Vec<String> = lines
+        .sorted()
         .into_iter()
-        .take(limit)
         .map(|(line, room_id)| {
             let catalogue = serde_json::Value::from(room_id).to_string();
             format!("{{\"catalogue\":{catalogue},\"event\":{}}}", line.json)
@@ -708,5 +741,24 @@ fn in_room(predicate: &Predicate, room_id: &str) -> Predicate {
         Predicate::Or(any) => Predicate::Or(inner(any)),
         Predicate::Not(one) => Predicate::Not(Box::new(in_room(one, room_id))),
         other => other.clone(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Smallest;
+
+    #[test]
+    fn only_the_smallest_are_held_and_they_come_sorted() {
+        let mut smallest = Smallest::new(3);
+        for item in [5, 1, 4, 1, 9, 2, 6] {
+            smallest.add(item);
+            assert!(smallest.kept.len() <= 3);
+        }
+        assert_eq!(smallest.sorted(), [1, 1, 2]);
+
+        let mut none = Smallest::new(0);
+        none.add(1);
+        assert!(none.sorted().is_empty());
     }
 }
