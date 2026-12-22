@@ -7475,10 +7475,10 @@ fn linked_pages(index: &str, html: &str, pattern: &str) -> Result<Vec<String>, S
 }
 
 /// What a run has downloaded so far, by URL: the bytes, or why they could not be had.
-type Downloaded = HashMap<&'static str, Result<Vec<u8>, String>>;
+type Downloaded = HashMap<String, Result<Vec<u8>, String>>;
 
-/// The list's files; a file several lists share (SHARP's, a zip archive) is downloaded once a
-/// run.
+/// The list's files; a file or a linking page several lists share (SHARP's, a zip archive) is
+/// asked for once a run, whether it came or not.
 async fn texts(
     web: &Web<'_>,
     files: &Files,
@@ -7487,11 +7487,8 @@ async fn texts(
     match files {
         Files::Kept(text) => Ok(vec![(*text).to_owned()]),
         Files::Linked { index, pattern } => {
-            let mut texts = Vec::new();
-            for url in linked_pages(index, &download(web, index).await?, pattern)? {
-                texts.push(download(web, &url).await?);
-            }
-            Ok(texts)
+            let page = lossy(&once(web, index, downloaded).await?);
+            remote(web, &linked_pages(index, &page, pattern)?, downloaded).await
         }
         Files::Mirrored { urls, answered } => {
             mirrored(web, urls, *answered).await.map(|text| vec![text])
@@ -7503,23 +7500,19 @@ async fn texts(
             Ok(vec![texts.join(FILE_BREAK)])
         }
         Files::Posted { url, form } => {
-            if !downloaded.contains_key(url) {
+            if !downloaded.contains_key(*url) {
                 let answer = super::patient::post_form(web.http, url, form, BUSY_PAUSE).await;
-                downloaded.insert(url, answer);
+                downloaded.insert((*url).to_owned(), answer);
             }
-            Ok(vec![lossy(&downloaded[url].clone()?)])
+            Ok(vec![lossy(&downloaded[*url].clone()?)])
         }
     }
 }
 
 /// `url`'s bytes, downloaded once per run however many lists read them.
-async fn once(
-    web: &Web<'_>,
-    url: &'static str,
-    downloaded: &mut Downloaded,
-) -> Result<Vec<u8>, String> {
+async fn once(web: &Web<'_>, url: &str, downloaded: &mut Downloaded) -> Result<Vec<u8>, String> {
     if !downloaded.contains_key(url) {
-        downloaded.insert(url, fetch(web, url).await);
+        downloaded.insert(url.to_owned(), fetch(web, url).await);
     }
     downloaded[url].clone()
 }
@@ -7527,12 +7520,12 @@ async fn once(
 /// Each of `urls`, downloaded once per run however many lists read it.
 async fn remote(
     web: &Web<'_>,
-    urls: &[&'static str],
+    urls: &[impl AsRef<str>],
     downloaded: &mut Downloaded,
 ) -> Result<Vec<String>, String> {
     let mut texts = Vec::with_capacity(urls.len());
     for url in urls {
-        texts.push(lossy(&once(web, url, downloaded).await?));
+        texts.push(lossy(&once(web, url.as_ref(), downloaded).await?));
     }
     Ok(texts)
 }
@@ -7578,7 +7571,8 @@ async fn read(web: &Web<'_>, list: &List, downloaded: &mut Downloaded) -> Fetche
 // simplify: a remote list whose definition changed but whose key did not is read in its
 // usual place; per-list fingerprints would put it first.
 // simplify: a host found down is tried again for each of its files, CONNECT_TIMEOUT each
-// (CDAWeb, ~19 files: ~5 min); a run-wide list of dead hosts would skip them.
+// (CDAWeb, ~19 files: ~5 min), and one that answers but fails gets every try for each; a
+// run-wide list of dead hosts would skip them.
 fn in_run_order<'a>(
     lists: impl Iterator<Item = &'a List>,
     refreshed: &HashMap<String, Timestamp>,
@@ -8132,6 +8126,45 @@ mod tests {
         assert_eq!(first, [r#"[("export", "CSV")]"#]);
         assert_eq!(first, second);
         assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn a_linking_page_is_asked_once_however_many_lists_follow_it() {
+        let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let seen = asked.clone();
+        let app = axum::Router::new().fallback(move |uri: axum::http::Uri| {
+            seen.lock().unwrap().push(uri.path().to_owned());
+            async move {
+                match uri.path() {
+                    "/index" => Ok(axum::response::Html(r#"<a href="/list.csv">list</a>"#)),
+                    "/list.csv" => Ok(axum::response::Html("events")),
+                    _ => Err(axum::http::StatusCode::NOT_FOUND),
+                }
+            }
+        });
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let host = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let linked = |path: &str| Files::Linked {
+            index: format!("{host}{path}").leak(),
+            pattern: "/list.csv",
+        };
+        let (there, gone) = (linked("/index"), linked("/gone"));
+        let (http, mut downloaded) = (reqwest::Client::new(), HashMap::new());
+        let web = Web {
+            http: &http,
+            cache: None,
+        };
+
+        for _ in 0..2 {
+            assert_eq!(
+                texts(&web, &there, &mut downloaded).await.unwrap(),
+                ["events"]
+            );
+            texts(&web, &gone, &mut downloaded).await.unwrap_err();
+        }
+
+        assert_eq!(*asked.lock().unwrap(), ["/index", "/list.csv", "/gone"]);
     }
 
     #[tokio::test]

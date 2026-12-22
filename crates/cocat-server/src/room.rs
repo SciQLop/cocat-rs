@@ -47,6 +47,9 @@ pub const OUTBOUND_FRAMES: usize = 1024;
 /// room measured ~566 MB resident under the allocator the server uses.
 pub const MEMORY_PER_FILE_BYTE: u64 = 16;
 
+/// A v1 update that holds nothing.
+const EMPTY_UPDATE: [u8; 2] = [0, 0];
+
 /// Two cold reads at once: each one parses a whole room file into a fresh document, and
 /// SciQLop syncs over the websocket, so these reads are rare and do not need one per core.
 pub const COLD_READ_SLOTS: usize = 2;
@@ -675,6 +678,9 @@ impl RoomManager {
         author: Author,
         update: Vec<u8>,
     ) -> Result<bool, RoomError> {
+        if update == EMPTY_UPDATE {
+            return Ok(false);
+        }
         for _ in 0..WRITE_TRIES {
             let rooms = self.clone();
             let id = room_id.to_owned();
@@ -1869,9 +1875,9 @@ fn handle_update(
     payload: Vec<u8>,
     author: Author,
 ) -> Result<Option<Bytes>, CloseReason> {
-    // Python's wire_file drops this payload: an empty v1 update is two zero bytes, and
-    // clients send one as their SyncStep2 on every connect.
-    if payload == [0, 0] {
+    // Python's wire_file drops this payload: clients send one as their SyncStep2 on every
+    // connect.
+    if payload == EMPTY_UPDATE {
         return Ok(None);
     }
     // The payload's size and one stamp bound what an append adds, and the check runs before

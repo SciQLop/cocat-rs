@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use bytes::Bytes;
 use cocat_core::role::Role;
-use cocat_server::room::{MEMORY_PER_FILE_BYTE, RoomError, RoomManager, outbox};
+use cocat_server::room::{Author, MEMORY_PER_FILE_BYTE, RoomError, RoomManager, outbox};
 use tempfile::TempDir;
 use tokio::time::timeout;
 use uuid::Uuid;
@@ -237,4 +237,18 @@ async fn concurrent_cold_reads_never_exceed_the_budget() {
         1,
         "two cold reads were charged at once"
     );
+}
+
+/// A provider's refresh that finds nothing new writes an empty update into every catalogue.
+#[tokio::test]
+async fn an_update_that_holds_nothing_does_not_load_the_room() {
+    let dir = TempDir::new().unwrap();
+    write_room(&manager(&dir, None), ROOM, "key", "value").await;
+
+    // Loading the room is past this budget.
+    let tight = manager(&dir, Some(1));
+    let empty = Doc::new().transact_mut().encode_update_v1();
+    let written = tight.write_as(ROOM, u64::MAX, Author::Server, empty).await;
+
+    assert!(matches!(written, Ok(false)), "{written:?}");
 }
