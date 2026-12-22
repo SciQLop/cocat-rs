@@ -507,3 +507,42 @@ fn create_user_refuses_a_weak_password_and_says_why() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("Use at least 8 characters."), "{stderr}");
 }
+
+#[tokio::test]
+async fn the_cli_neither_grants_nor_removes_an_owner_by_membership() {
+    let dir = TempDir::new().unwrap();
+    let db_path = dir.path().join("test.db");
+    let pool = db::open(&db_path).await.unwrap();
+    let owner = db::create_user(&pool, "owner@example.org", STRONG_PASSWORD, false, true)
+        .await
+        .unwrap();
+    db::create_user(&pool, "them@example.org", STRONG_PASSWORD, false, true)
+        .await
+        .unwrap();
+    db::create_room(&pool, owner, "cli-room", "Lab", db::ProjectKind::Catalogues)
+        .await
+        .unwrap();
+    let removing = ["--email", "owner@example.org", "--room_id", "cli-room"];
+    let granting = [
+        "--email",
+        "them@example.org",
+        "--room_id",
+        "cli-room",
+        "--role",
+        "owner",
+    ];
+
+    for (command, arguments) in [
+        ("remove-user-from-room", removing.as_slice()),
+        ("add-user-to-room", granting.as_slice()),
+    ] {
+        let refused = run_cli_output(&db_path, &[&[command], arguments].concat());
+        assert!(!refused.status.success(), "{command} went through");
+        let stderr = String::from_utf8_lossy(&refused.stderr);
+        assert!(stderr.contains("set-room-owner"), "{stderr}");
+    }
+    assert_eq!(
+        db::role_in(&pool, "cli-room", owner).await.unwrap(),
+        Some(Role::Owner)
+    );
+}

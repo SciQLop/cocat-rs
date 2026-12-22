@@ -142,6 +142,8 @@ pub enum CliError {
     Io(#[from] io::Error),
     #[error("no user with email {0}")]
     NoSuchUser(String),
+    #[error("a room changes owner with set-room-owner only")]
+    OwnerRole,
     #[error("{variable} must be a positive number of megabytes, got {value:?}")]
     InvalidSize {
         variable: &'static str,
@@ -325,6 +327,9 @@ async fn add_user_to_room(
     let user = db::user_by_email(&pool, email)
         .await?
         .ok_or_else(|| CliError::NoSuchUser(email.to_owned()))?;
+    if role == Role::Owner {
+        return Err(CliError::OwnerRole);
+    }
     let granted = db::add_member(&pool, room_id, user.id, role).await?;
     println!("User {email} is {} in room {room_id}", granted.as_str());
     Ok(())
@@ -335,6 +340,9 @@ async fn remove_user_from_room(db_path: &Path, email: &str, room_id: &str) -> Re
     let user = db::user_by_email(&pool, email)
         .await?
         .ok_or_else(|| CliError::NoSuchUser(email.to_owned()))?;
+    if db::role_in(&pool, room_id, user.id).await? == Some(Role::Owner) {
+        return Err(CliError::OwnerRole);
+    }
     if !db::remove_member(&pool, room_id, user.id).await? {
         return Err(db::DbError::NoSuchMembership {
             room_id: room_id.to_owned(),
@@ -398,6 +406,11 @@ async fn serve(host: &str, port: u16, update_dir: &Path, db_path: &Path) -> Resu
         crate::telemetry::install(bind, token)?;
         let _sampler = crate::telemetry::spawn_sampler(state.clone());
     }
+    let cut_short = crate::submissions::applying(&state.pool).await?;
+    tokio::spawn(crate::submissions_api::finish_accepting(
+        state.clone(),
+        cut_short,
+    ));
     let _role_checks = ws::spawn_role_checks(state.clone());
     let _round_deadlines = crate::rounds::spawn_deadlines(state.clone());
     let _relay_schedule = crate::relay::schedule::spawn_scheduler(state.clone());

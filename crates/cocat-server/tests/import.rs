@@ -839,3 +839,32 @@ async fn a_workspace_document_file_imports_no_project() {
     assert!(!db::room_exists(&fixture.pool, &key).await.unwrap());
     assert!(summary.skipped.iter().any(|line| line.contains("lab/")));
 }
+
+/// The server skips a record it cannot read when it opens a room; the migration does too,
+/// rather than leave the whole room in the layout the server refuses.
+#[tokio::test]
+async fn a_damaged_record_does_not_keep_a_room_in_v1() {
+    let fixture = Fixture::start().await;
+    db::create_user(&fixture.pool, "owner@example.org", "hunter2", false, true)
+        .await
+        .unwrap();
+    std::fs::write(fixture.updates.join("lab.y"), V1_ROOM).unwrap();
+    let (mut store, _) = cocat_core::store::FileRoomStore::open(&fixture.updates, "lab").unwrap();
+    store
+        .append(bytes::Bytes::from_static(b"not an update"))
+        .unwrap();
+    store.flush().unwrap();
+    drop(store);
+
+    let summary = import::run(
+        &fixture.updates,
+        &fixture.db_path(),
+        None,
+        Some("owner@example.org"),
+        false,
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(summary.migrated, 1, "{:?}", summary.lines(false));
+}

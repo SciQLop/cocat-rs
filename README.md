@@ -81,7 +81,7 @@ cocat-server set-room-owner --email them@example.org --room_id my-project
 
 Every command takes `--db_path` (default `./test.db`). `create-user` refuses a weak
 password the same way the sign-up page does (see [Passwords](#passwords)). Project ids match
-`[A-Za-z0-9_-]{1,64}`. `add-user-to-room` takes `--role owner|editor|viewer` and never
+`[A-Za-z0-9_-]{1,64}`. `add-user-to-room` takes `--role editor|viewer` and never
 lowers an existing role; the owner role is not assignable that way, `set-room-owner` is.
 
 ## Serving

@@ -18,8 +18,6 @@ use thiserror::Error;
 use time::format_description::BorrowedFormatItem;
 use time::macros::format_description;
 use time::{OffsetDateTime, PrimitiveDateTime};
-use yrs::updates::decoder::Decode;
-use yrs::{Doc, Transact, Update};
 
 use crate::db;
 
@@ -62,10 +60,6 @@ pub enum ImportError {
 enum MigrateError {
     #[error(transparent)]
     Store(#[from] StoreError),
-    #[error("a record is not an update: {0}")]
-    Decode(#[from] yrs::encoding::read::Error),
-    #[error("a record does not apply: {0}")]
-    Apply(#[from] yrs::error::UpdateError),
     #[error(transparent)]
     Write(#[from] model::WriteError),
 }
@@ -173,13 +167,7 @@ fn migrate_room_file(
     dry_run: bool,
 ) -> Result<Option<Vec<String>>, MigrateError> {
     let updates = cocat_core::store::read_updates(update_dir, room_id)?;
-    let doc = Doc::new();
-    {
-        let mut txn = doc.transact_mut();
-        for update in &updates {
-            txn.apply_update(Update::decode_v1(update)?)?;
-        }
-    }
+    let doc = crate::room::replay(&updates);
     let Some(migration) = model::migrate_v1(&doc)? else {
         return Ok(None);
     };

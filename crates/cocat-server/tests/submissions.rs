@@ -8,7 +8,8 @@ use cocat_core::role::Role;
 use cocat_core::time::Timestamp;
 use cocat_server::room::{Author, RoomManager, StorageLimits};
 use cocat_server::{
-    AppState, accounts, auth, db, lifecycle, links::Links, ratelimit::LoginLimit, submissions, ws,
+    AppState, accounts, auth, db, lifecycle, links::Links, ratelimit::LoginLimit, submissions,
+    submissions_api, ws,
 };
 use serde_json::{Value, json};
 use std::fs;
@@ -1657,4 +1658,40 @@ async fn deleting_an_account_keeps_its_submissions_listed_and_decidable() {
             .event_count,
         2
     );
+}
+
+/// A server stopped between the decision and the write: the curator reads "accepted", so the
+/// next start has to make it true.
+#[tokio::test]
+async fn an_acceptance_cut_short_is_finished_at_the_next_start() {
+    let world = World::start().await;
+    let (public, _, update) = proposed_update(&world).await;
+    world
+        .edit(&world.project, world.author, |txn| {
+            catalogue(txn, "mine", &["a", "b"])
+        })
+        .await;
+    let body = json!({"room": world.project, "catalogue": "mine", "title": "Waves"});
+    let (_, made) = world.submit(body).await;
+    let new = made["id"].as_i64().unwrap();
+    let pool = &world.state.pool;
+    for id in [update, new] {
+        let decision = submissions::Decision {
+            status: submissions::ACCEPTED,
+            by: world.curator,
+            note: None,
+        };
+        assert!(submissions::decide(pool, id, &decision).await.unwrap());
+    }
+
+    let cut_short = submissions::applying(pool).await.unwrap();
+    submissions_api::finish_accepting(world.state.clone(), cut_short).await;
+
+    assert!(model::event(&world.doc(&public).await.transact(), "n1").is_some());
+    let waves = world.doc("public.waves").await;
+    assert!(model::event(&waves.transact(), "a").is_some());
+    assert_eq!(submissions::applying(pool).await.unwrap(), []);
+    let (_, detail) = world.detail(world.author, new).await;
+    assert_eq!(detail["status"], "accepted");
+    assert_eq!(detail["target"], "public.waves");
 }

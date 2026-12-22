@@ -473,12 +473,13 @@ async fn review(
     if !submissions::decide(&state.pool, id, &decision).await? {
         return Err(ApiError::Conflict(DECIDED.to_owned()));
     }
-    if body.accept
-        && submission.kind != REQUEST
-        && let Err(error) = take_in(&state, &submission, user.id, note.as_deref()).await
-    {
-        submissions::reopen(&state.pool, id).await?;
-        return Err(error);
+    if body.accept && submission.kind != REQUEST {
+        // In a task of its own: a curator who hangs up does not stop it half way.
+        let taking = take_in_or_reopen(state.clone(), submission.clone(), user.id, note);
+        tokio::spawn(taking).await.map_err(|error| {
+            tracing::warn!(%error, id, "taking a submission in stopped half way");
+            ApiError::Internal
+        })??;
     }
     if let Some(room) = became {
         submissions::set_target(&state.pool, id, &room).await?;
@@ -487,6 +488,42 @@ async fn review(
         submission_mail::tell_author(&state, id);
     }
     Ok(Json(stored(&state, id, true).await?))
+}
+
+/// Takes an accepted submission in; one that cannot be is pending again.
+async fn take_in_or_reopen(
+    state: AppState,
+    submission: Submission,
+    curator: Uuid,
+    note: Option<String>,
+) -> Result<(), ApiError> {
+    if let Err(error) = take_in(&state, &submission, curator, note.as_deref()).await {
+        submissions::reopen(&state.pool, submission.id).await?;
+        return Err(error);
+    }
+    Ok(submissions::applied(&state.pool, submission.id).await?)
+}
+
+/// Finishes the acceptances `cut_short` when the server last stopped, as
+/// [`submissions::applying`] lists them. Taking a submission in twice changes nothing.
+pub async fn finish_accepting(state: AppState, cut_short: Vec<(i64, Option<String>)>) {
+    for (id, reviewer) in cut_short {
+        if let Err(error) = finish_one(&state, id, reviewer).await {
+            tracing::warn!(?error, id, "an accepted submission is pending again");
+        }
+    }
+}
+
+async fn finish_one(state: &AppState, id: i64, reviewer: Option<String>) -> Result<(), ApiError> {
+    let submission = submissions::one(&state.pool, id).await?;
+    let curator = reviewer.and_then(|reviewer| Uuid::parse_str(&reviewer).ok());
+    match (submission, curator) {
+        (Some(submission), Some(curator)) => {
+            let note = submission.review_note.clone();
+            take_in_or_reopen(state.clone(), submission, curator, note).await
+        }
+        _ => Ok(submissions::reopen(&state.pool, id).await?),
+    }
 }
 
 /// The public catalogue a request marked as added became, when the curator names one: only
@@ -911,7 +948,7 @@ async fn take_in(
             let written = adopt_into(state, target, submission, snapshot, author).await?;
             let base = state
                 .rooms
-                .read_log(target, 0, |records, _| count(records.len()))
+                .read_slots(target, |slots| count(slots.len()))
                 .await?;
             submissions::rebase(&state.pool, submission.id, base).await?;
             (target.clone(), written)
@@ -980,20 +1017,27 @@ async fn new_public(
     author: Author,
 ) -> Result<String, ApiError> {
     let snapshot = without_copiers(snapshot);
-    let room = create_public(state, submission, curator).await?;
-    let allowance = state.rooms.allowance(&state.pool, &room.id).await?;
+    // Recorded before it is filled: an acceptance cut short goes on with the same catalogue.
+    let room = match &submission.target {
+        Some(target) => target.clone(),
+        None => {
+            let room = create_public(state, submission, curator).await?.id;
+            submissions::set_target(&state.pool, submission.id, &room).await?;
+            room
+        }
+    };
+    let allowance = state.rooms.allowance(&state.pool, &room).await?;
     let written = state
         .rooms
-        .write_as(&room.id, allowance, author, snapshot)
+        .write_as(&room, allowance, author, snapshot)
         .await;
     if let Err(error) = written {
-        if let Err(cleanup) = lifecycle::delete_room(state, &room.id, curator).await {
-            tracing::warn!(error = %cleanup, room = %room.id, "cannot remove a failed public catalogue");
+        if let Err(cleanup) = lifecycle::delete_room(state, &room, curator).await {
+            tracing::warn!(error = %cleanup, %room, "cannot remove a failed public catalogue");
         }
         return Err(error.into());
     }
-    submissions::set_target(&state.pool, submission.id, &room.id).await?;
-    Ok(room.id)
+    Ok(room)
 }
 
 /// The snapshot recording that `by` copied it out of project `room_id` at its newest version.
@@ -1009,7 +1053,7 @@ pub(crate) async fn recorded_copy(
     let saved = saved(state, room_id).await?;
     let version = state
         .rooms
-        .read_log(room_id, 0, move |_, slots| newest(slots, &saved))
+        .read_slots(room_id, move |slots| newest(slots, &saved))
         .await?;
     let doc = doc_of(&snapshot);
     let source = Source {

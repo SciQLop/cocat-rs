@@ -236,12 +236,10 @@ pub async fn set_member_role(
     role: Role,
 ) -> Result<(), LifecycleError> {
     require_sharer(state, room_id, actor).await?;
-    let current = member_role(state, room_id, member).await?;
-    if role == Role::Owner || current == Role::Owner {
+    // The write itself spares the owner: a transfer may land after any check made here.
+    if role == Role::Owner || !db::set_role(&state.pool, room_id, member, role).await? {
+        member_role(state, room_id, member).await?;
         return Err(LifecycleError::Conflict(OWNER_KEEPS_OWNER_ROLE));
-    }
-    if !db::set_role(&state.pool, room_id, member, role).await? {
-        return Err(not_a_member(room_id, member));
     }
     state
         .rooms
@@ -259,11 +257,9 @@ pub async fn remove_member(
     member: Uuid,
 ) -> Result<(), LifecycleError> {
     require_removal(state, room_id, actor, member).await?;
-    if member_role(state, room_id, member).await? == Role::Owner {
-        return Err(LifecycleError::Conflict(OWNER_CANNOT_LEAVE));
-    }
     if !db::remove_member(&state.pool, room_id, member).await? {
-        return Err(not_a_member(room_id, member));
+        member_role(state, room_id, member).await?;
+        return Err(LifecycleError::Conflict(OWNER_CANNOT_LEAVE));
     }
     state
         .rooms

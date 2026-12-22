@@ -633,3 +633,29 @@ async fn migration_33_keeps_every_submission_and_lets_it_outlive_its_author() {
     assert_eq!(authors, [None, None, None, None]);
     assert_eq!(foreign_key_errors(&pool).await, 0);
 }
+
+/// The routes check the member's role before they write; a transfer that lands in between
+/// must not leave the project without an owner.
+#[tokio::test]
+async fn an_owner_is_never_demoted_nor_removed() {
+    let dir = TempDir::new().unwrap();
+    let pool = db::open(&dir.path().join("test.db")).await.unwrap();
+    let owner = db::create_user(&pool, "o@example.org", "pw", false, true)
+        .await
+        .unwrap();
+    db::create_room(&pool, owner, "kept", "Kept", db::ProjectKind::Catalogues)
+        .await
+        .unwrap();
+
+    assert!(
+        !db::set_role(&pool, "kept", owner, Role::Viewer)
+            .await
+            .unwrap()
+    );
+    assert!(!db::remove_member(&pool, "kept", owner).await.unwrap());
+
+    assert_eq!(
+        db::role_in(&pool, "kept", owner).await.unwrap(),
+        Some(Role::Owner)
+    );
+}

@@ -180,9 +180,10 @@ pub struct Decision<'a> {
 pub async fn decide(pool: &SqlitePool, id: i64, decision: &Decision<'_>) -> Result<bool, DbError> {
     let reviewer = (decision.status != WITHDRAWN).then(|| decision.by.to_string());
     let updated = sqlx::query(
-        "UPDATE submission SET status = ?, reviewer = ?, review_note = ?,
-             decided_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
-         WHERE id = ? AND status = 'pending'",
+        "UPDATE submission SET status = ?1, reviewer = ?2, review_note = ?3,
+             decided_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
+             applying = kind != 'request' AND ?1 = 'accepted'
+         WHERE id = ?4 AND status = 'pending'",
     )
     .bind(decision.status)
     .bind(reviewer)
@@ -197,13 +198,32 @@ pub async fn decide(pool: &SqlitePool, id: i64, decision: &Decision<'_>) -> Resu
 pub async fn reopen(pool: &SqlitePool, id: i64) -> Result<(), DbError> {
     sqlx::query(
         "UPDATE submission SET status = 'pending', reviewer = NULL, review_note = NULL,
-             decided_at = NULL
+             decided_at = NULL, applying = 0
          WHERE id = ?",
     )
     .bind(id)
     .execute(pool)
     .await?;
     Ok(())
+}
+
+/// The accepted submission is in its public catalogue.
+pub async fn applied(pool: &SqlitePool, id: i64) -> Result<(), DbError> {
+    sqlx::query("UPDATE submission SET applying = 0 WHERE id = ?")
+        .bind(id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+/// The accepted submissions not yet in their public catalogue, each with its reviewer, none
+/// once that account is deleted.
+pub async fn applying(pool: &SqlitePool) -> Result<Vec<(i64, Option<String>)>, DbError> {
+    Ok(
+        sqlx::query_as("SELECT id, reviewer FROM submission WHERE applying ORDER BY id")
+            .fetch_all(pool)
+            .await?,
+    )
 }
 
 /// The public catalogue an accepted new submission became.

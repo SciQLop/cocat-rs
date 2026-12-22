@@ -1688,31 +1688,37 @@ pub async fn raise_membership(
     })
 }
 
+/// Removes a member; false when there is none, or when they own the room: a room always
+/// keeps an owner, whatever a transfer does while the caller decides.
 pub async fn remove_member(
     pool: &SqlitePool,
     room_id: &str,
     user_id: Uuid,
 ) -> Result<bool, DbError> {
-    let removed = sqlx::query("DELETE FROM membership WHERE room_id = ? AND user_id = ?")
-        .bind(room_id)
-        .bind(user_id.to_string())
-        .execute(pool)
-        .await?;
+    let removed =
+        sqlx::query("DELETE FROM membership WHERE room_id = ? AND user_id = ? AND role != 'owner'")
+            .bind(room_id)
+            .bind(user_id.to_string())
+            .execute(pool)
+            .await?;
     Ok(removed.rows_affected() > 0)
 }
 
+/// Changes a member's role; false when there is no such member, or when they own the room.
 pub async fn set_role(
     pool: &SqlitePool,
     room_id: &str,
     user_id: Uuid,
     role: Role,
 ) -> Result<bool, DbError> {
-    let updated = sqlx::query("UPDATE membership SET role = ? WHERE room_id = ? AND user_id = ?")
-        .bind(role.as_str())
-        .bind(room_id)
-        .bind(user_id.to_string())
-        .execute(pool)
-        .await?;
+    let updated = sqlx::query(
+        "UPDATE membership SET role = ? WHERE room_id = ? AND user_id = ? AND role != 'owner'",
+    )
+    .bind(role.as_str())
+    .bind(room_id)
+    .bind(user_id.to_string())
+    .execute(pool)
+    .await?;
     Ok(updated.rows_affected() > 0)
 }
 
