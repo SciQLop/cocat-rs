@@ -13,7 +13,7 @@ use serde::Deserialize;
 
 use crate::AppState;
 use crate::catalogues_api::Range;
-use crate::public_search::{Listed, current_snapshot, snapshot_header};
+use crate::public_search::{Listed, recent_snapshot, snapshot_header};
 
 /// What the snapshots read may weigh, in bytes of JSON; the least recently read go first.
 const PAGES_BYTES: usize = 256 << 20;
@@ -162,7 +162,7 @@ async fn paged(state: &AppState, room_id: &str) -> Option<Arc<Paged>> {
     if !is_public_id(room_id) || state.rooms.is_open(room_id) {
         return None;
     }
-    let path = current_snapshot(state, room_id).await.ok()?;
+    let path = recent_snapshot(state, room_id).await.ok()?;
     let stamp = snapshot_header(&path)?.stamp().to_owned();
     let pages = &state.rooms.public_index().pages;
     if let Some(paged) = pages.get(room_id, &stamp) {

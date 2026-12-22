@@ -44,7 +44,8 @@ use crate::public_api::file_stamp;
 
 const DEFAULT_LIMIT: usize = 1000;
 const MAX_LIMIT: usize = 10_000;
-/// How long a search waits for the snapshots it lacks before it answers without them.
+/// How long a search or a catalogue's page waits for a snapshot out of date before it answers
+/// without it.
 const WAIT: std::time::Duration = std::time::Duration::from_secs(5);
 /// How often the server looks for public catalogues whose snapshot is out of date.
 const INDEX_EVERY: std::time::Duration = std::time::Duration::from_secs(600);
@@ -95,7 +96,7 @@ struct Search {
 }
 
 /// What a search found in one catalogue as its file was at `stamp`: how many, and the first
-/// `MAX_LIMIT` by start time, as the JSON the answer sends.
+/// by start time (`MAX_LIMIT` when kept), as the JSON the answer sends.
 #[derive(Debug)]
 struct Matches {
     stamp: String,
@@ -267,7 +268,7 @@ async fn events(
     if held && !uses_now(&predicate) {
         return Ok((StatusCode::NOT_MODIFIED, [(header::ETAG, tag)]).into_response());
     }
-    let found = found(&state, &predicate, &key, &stamps).await?;
+    let found = found(&state, &predicate, &key, &stamps, limit).await?;
     let json = HeaderValue::from_static("application/json");
     Ok((
         [(header::CONTENT_TYPE, json), (header::ETAG, tag)],
@@ -433,9 +434,12 @@ async fn found(
     predicate: &Predicate,
     key: &str,
     stamps: &[(String, String)],
+    limit: usize,
 ) -> Result<Vec<(String, Arc<Matches>)>, ApiError> {
     let index = state.rooms.public_index();
     let keeps = !uses_now(predicate);
+    // What is kept must also answer a later search that asks for more.
+    let most = if keeps { MAX_LIMIT } else { limit };
     let mut found = Vec::new();
     let mut missing = Vec::new();
     for (room_id, stamp) in stamps {
@@ -445,7 +449,7 @@ async fn found(
         }
     }
     let predicate = predicate.clone();
-    let scanned = tokio::task::spawn_blocking(move || scan_all(&missing, &predicate))
+    let scanned = tokio::task::spawn_blocking(move || scan_all(&missing, &predicate, most))
         .await
         .map_err(|_| ApiError::Internal)??;
     if keeps {
@@ -479,6 +483,21 @@ pub(crate) async fn current_snapshot(
     let _ = done.wait_for(|done| *done).await;
     // The room changed again meanwhile, or the rewrite failed: write it here, and say why not.
     snapshot(state, room_id, &file_stamp(state, room_id)).await
+}
+
+/// Like [`current_snapshot`], but after `WAIT` a catalogue answers as it was, when it can.
+pub(crate) async fn recent_snapshot(
+    state: &AppState,
+    room_id: &str,
+) -> Result<PathBuf, SnapshotError> {
+    if let Ok(current) = tokio::time::timeout(WAIT, current_snapshot(state, room_id)).await {
+        return current;
+    }
+    let path = snapshot_path(state, room_id);
+    match snapshot_stamp(&path) {
+        Some(_) => Ok(path),
+        None => current_snapshot(state, room_id).await,
+    }
 }
 
 /// The snapshot file of `room_id` as its room file is at `stamp`: its first line names the
@@ -608,6 +627,7 @@ fn write_snapshot(folder: &Path, path: &Path, text: &[u8]) -> std::io::Result<()
 fn scan_all(
     snapshots: &[(String, PathBuf)],
     predicate: &Predicate,
+    most: usize,
 ) -> Result<Vec<(String, Arc<Matches>)>, ApiError> {
     let lookups = lookups(predicate)?;
     let next = AtomicUsize::new(0);
@@ -622,7 +642,7 @@ fn scan_all(
                 while let Some((room_id, path)) =
                     snapshots.get(next.fetch_add(1, Ordering::Relaxed))
                 {
-                    match scan(path, &in_room(predicate, room_id), &lookups) {
+                    match scan(path, &in_room(predicate, room_id), &lookups, most) {
                         Ok(matches) => {
                             if let Ok(mut found) = found.lock() {
                                 found.push((room_id.clone(), Arc::new(matches)));
@@ -640,8 +660,13 @@ fn scan_all(
 }
 
 /// One snapshot, its stamp read from its own first line: it may have been rewritten since
-/// the search looked.
-fn scan(path: &Path, predicate: &Predicate, lookups: &Lookups) -> std::io::Result<Matches> {
+/// the search looked, and its first `most` matches.
+fn scan(
+    path: &Path,
+    predicate: &Predicate,
+    lookups: &Lookups,
+    most: usize,
+) -> std::io::Result<Matches> {
     use std::io::BufRead as _;
     let mut lines = std::io::BufReader::new(std::fs::File::open(path)?).lines();
     let stamp = lines
@@ -650,7 +675,7 @@ fn scan(path: &Path, predicate: &Predicate, lookups: &Lookups) -> std::io::Resul
         .and_then(|line| serde_json::from_str::<Header>(&line).ok())
         .map(|header| header.stamp)
         .ok_or_else(|| std::io::Error::other("a snapshot without its stamp"))?;
-    let mut first = Smallest::new(MAX_LIMIT);
+    let mut first = Smallest::new(most);
     let mut total = 0;
     for line in lines {
         let line = line?;
@@ -746,7 +771,27 @@ fn in_room(predicate: &Predicate, room_id: &str) -> Predicate {
 
 #[cfg(test)]
 mod tests {
-    use super::Smallest;
+    use super::*;
+
+    #[test]
+    fn a_scan_counts_every_match_and_holds_only_those_asked_for() {
+        let at = |day: u8| Timestamp::parse(&format!("2020-01-0{day}T00:00:00Z")).unwrap();
+        let mut text = r#"{"stamp":"s"}"#.to_owned();
+        for day in [3, 1, 2] {
+            let event = EventRecord::new(format!("e{day}"), at(day), at(day));
+            text.push('\n');
+            text.push_str(&serde_json::to_string(&event).unwrap());
+        }
+        let file = tempfile::NamedTempFile::new().unwrap();
+        std::fs::write(file.path(), text).unwrap();
+        let everything = Predicate::And(Vec::new());
+
+        let found = scan(file.path(), &everything, &lookups(&everything).unwrap(), 1).unwrap();
+
+        assert_eq!(found.total, 3);
+        assert_eq!(found.first.len(), 1);
+        assert!(found.first[0].json.contains("e1"));
+    }
 
     #[test]
     fn only_the_smallest_are_held_and_they_come_sorted() {

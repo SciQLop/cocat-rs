@@ -16,6 +16,7 @@ use futures_util::StreamExt;
 use serde_json::{Value, json};
 use std::fs;
 use std::path::PathBuf;
+use std::time::Duration;
 use tempfile::TempDir;
 use tokio::net::TcpListener;
 use tokio_tungstenite::connect_async;
@@ -1417,4 +1418,88 @@ async fn the_indexer_counts_a_changed_catalogue_before_anybody_looks() {
 
     let counted = db::public_rooms(pool).await.unwrap();
     assert_eq!(counted[0].public_count, Some(1));
+}
+
+/// Keeps every slot for loading a closed room taken, until the senders are dropped.
+async fn hold_the_cold_reads(world: &World) -> Vec<std::sync::mpsc::Sender<()>> {
+    let mut held = Vec::new();
+    for _ in 0..2 {
+        let (release, released) = std::sync::mpsc::channel::<()>();
+        let (started, running) = tokio::sync::oneshot::channel();
+        let rooms = world.state.rooms.clone();
+        tokio::spawn(async move {
+            rooms
+                .read("elsewhere", move |_| {
+                    let _ = started.send(());
+                    let _ = released.recv();
+                })
+                .await
+        });
+        running.await.unwrap();
+        held.push(release);
+    }
+    held
+}
+
+/// `uuid` with notes of `size` bytes, appended to the closed room's file.
+fn append_event(world: &World, room: &str, uuid: &str, size: usize) {
+    let doc = Doc::new();
+    let at = Timestamp::parse("2021-01-01T00:00:00Z").unwrap();
+    let mut event = EventRecord::new(uuid, at, at);
+    event
+        .attributes
+        .insert("notes".to_owned(), json!(["x".repeat(size)]));
+    let update = {
+        let mut txn = doc.transact_mut();
+        model::create_event(&mut txn, &event).unwrap();
+        txn.encode_update_v1()
+    };
+    let (mut store, _) = FileRoomStore::open(&world.update_dir, room).unwrap();
+    store.append(bytes::Bytes::from(update)).unwrap();
+    store.flush().unwrap();
+}
+
+#[tokio::test]
+async fn the_index_does_not_wait_for_a_big_catalogue_to_be_counted_again() {
+    let world = World::start().await;
+    let id = world.public(json!({"name": "Shocks"})).await;
+    world.seed(&id);
+    let count = || async {
+        let index = world.call(Some(world.reader), Method::GET, "/api/public", None);
+        let (_, index) = tokio::time::timeout(Duration::from_secs(3), index)
+            .await
+            .expect("the index waited for the count");
+        index[0]["count"].clone()
+    };
+    assert_eq!(count().await, json!(1));
+
+    append_event(&world, &id, "big", 11_000_000);
+    let held = hold_the_cold_reads(&world).await;
+    assert_eq!(count().await, json!(1), "the count as it was");
+
+    drop(held);
+    let rooms = db::public_rooms(&world.state.pool).await.unwrap();
+    public_search::index(&world.state, &rooms).await;
+    assert_eq!(count().await, json!(2), "the indexer counted it");
+}
+
+#[tokio::test]
+async fn a_page_slow_to_bring_up_to_date_answers_as_it_was() {
+    let world = World::start().await;
+    let id = world.public(json!({"name": "Shocks"})).await;
+    world.seed(&id);
+    let path = format!("/api/rooms/{id}/catalogues");
+    let (_, before) = world
+        .call(Some(world.reader), Method::GET, &path, None)
+        .await;
+
+    append_event(&world, &id, "late", 1);
+    let held = hold_the_cold_reads(&world).await;
+    let page = world.call(Some(world.reader), Method::GET, &path, None);
+    let answered = tokio::time::timeout(Duration::from_secs(8), page).await;
+    drop(held);
+
+    let (status, page) = answered.expect("the page waited for its snapshot");
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert_eq!(page, before);
 }

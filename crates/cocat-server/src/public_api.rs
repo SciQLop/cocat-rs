@@ -35,6 +35,8 @@ const LONG_FOLDER: &str = "Enter a folder or a source of at most 200 characters"
 const LONG_DESCRIPTION: &str = "Enter a description of at most 2000 characters";
 const MAX_LABEL: usize = 200;
 const MAX_DESCRIPTION: usize = 2000;
+/// The biggest room file counted while a request waits, about 0.2 s; in bytes.
+const COUNTED_AT_ONCE: u64 = 10_000_000;
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -287,6 +289,12 @@ struct Counted {
     summary: Option<Summary>,
 }
 
+impl Counted {
+    fn is_complete(&self) -> bool {
+        self.attributes.is_some() && self.values.is_some() && self.summary.is_some()
+    }
+}
+
 /// The span of a catalogue's events and the tags set on its catalogues, stored as JSON with
 /// its count.
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -315,10 +323,18 @@ impl Summary {
 }
 
 /// The catalogue's events counted: as stored while the room file is the one they were read
-/// from, else read afresh and stored for the next look. A failed read answers what is stored.
-// The indexer counts what changed every few minutes; the index counts the rest as it answers.
+/// from, else read afresh and stored for the next look, unless the file is so big that the
+/// caller would wait: it answers as stored, and the indexer counts it within minutes.
 async fn counted(state: &AppState, room: &PublicRoom) -> Counted {
-    let stored = Counted {
+    let stored = stored_count(room);
+    match stored.is_complete() && state.rooms.room_size(&room.id) > COUNTED_AT_ONCE {
+        true => stored,
+        false => count_again(state, room, stored).await,
+    }
+}
+
+fn stored_count(room: &PublicRoom) -> Counted {
+    Counted {
         count: room.public_count,
         attributes: stored_attributes(room),
         values: room
@@ -329,11 +345,14 @@ async fn counted(state: &AppState, room: &PublicRoom) -> Counted {
             .public_summary
             .as_deref()
             .and_then(|summary| serde_json::from_str(summary).ok()),
-    };
+    }
+}
+
+/// `stored` while the room file is the one it was read from, else the file read afresh. A
+/// failed read answers what is stored.
+async fn count_again(state: &AppState, room: &PublicRoom, stored: Counted) -> Counted {
     let file = file_stamp(state, &room.id);
-    let complete =
-        stored.attributes.is_some() && stored.values.is_some() && stored.summary.is_some();
-    if room.counted_file.as_deref() == Some(file.as_str()) && complete {
+    if room.counted_file.as_deref() == Some(file.as_str()) && stored.is_complete() {
         return stored;
     }
     let read = state
@@ -382,7 +401,7 @@ async fn counted(state: &AppState, room: &PublicRoom) -> Counted {
 
 /// Counts the catalogue again when its file changed since the last count.
 pub(crate) async fn count_if_changed(state: &AppState, room: &PublicRoom) {
-    counted(state, room).await;
+    count_again(state, room, stored_count(room)).await;
 }
 
 /// How many different values a catalogue's text attribute may take for the index to list
