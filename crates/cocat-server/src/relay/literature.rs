@@ -3754,7 +3754,7 @@ static LISTS: [List; 349] = [
     List {
         key: "seeds-cor2-a-cmes",
         folder: SEEDS_FOLDER,
-        name: "CMEs detected automatically in STEREO-A COR2 images, 5 Ma-11 D (SEEDS)",
+        name: "CMEs detected automatically in STEREO-A COR2 images, 2007-2026 (SEEDS)",
         about: "The SECCHI COR2 catalogue of SEEDS (Solar Eruptive Event Detection System, George Mason University) for STEREO-A: 46,269 CMEs found and tracked by the same automatic method as its LASCO catalogue, in STEREO-A COR2 images, from 5 March 2007 to 11 December 2026. Since 2014, when STEREO passed behind the Sun, the catalogue has gaps whenever COR2 data did not come back. Each event is the CME's first detection in COR2. Attributes: the number of frames it was tracked over (`frames`), its central position angle and angular width (deg), its speed from a linear fit to the height-time track (km/s) and its acceleration from a second-order fit (m/s2, absent when the file gives none). SEEDS warns that its SECCHI module has not been tested as rigorously as the LASCO one, that STEREO-B has systematic false detections, likely from saturation at the occulter arm, and advises keeping events tracked over more than 2 frames. Rows that repeat exactly are kept once. Converted once from the monthly text files; later months are not read.",
         credit: SEEDS_CREDIT,
         url: "http://spaceweather.gmu.edu/seeds/secchi.php",
@@ -3765,7 +3765,7 @@ static LISTS: [List; 349] = [
     List {
         key: "seeds-cor2-b-cmes",
         folder: SEEDS_FOLDER,
-        name: "CMEs detected automatically in STEREO-B COR2 images, 5 Ma-26 S (SEEDS)",
+        name: "CMEs detected automatically in STEREO-B COR2 images, 2007-2014 (SEEDS)",
         about: "The SECCHI COR2 catalogue of SEEDS (Solar Eruptive Event Detection System, George Mason University) for STEREO-B: 9,880 CMEs found and tracked by the same automatic method as its LASCO catalogue, in STEREO-B COR2 images, from 5 March 2007 to 26 September 2014. Contact with STEREO-B was lost on 1 October 2014. Each event is the CME's first detection in COR2. Attributes: the number of frames it was tracked over (`frames`), its central position angle and angular width (deg), its speed from a linear fit to the height-time track (km/s) and its acceleration from a second-order fit (m/s2, absent when the file gives none). SEEDS warns that its SECCHI module has not been tested as rigorously as the LASCO one, that STEREO-B has systematic false detections, likely from saturation at the occulter arm, and advises keeping events tracked over more than 2 frames. Rows that repeat exactly are kept once. Converted once from the monthly text files; later months are not read.",
         credit: SEEDS_CREDIT,
         url: "http://spaceweather.gmu.edu/seeds/secchi.php",
@@ -7749,6 +7749,17 @@ mod tests {
             !bow_shock[0].attributes.contains_key("x_rs"),
             "0 0 0 is no position"
         );
+    }
+
+    #[test]
+    fn a_name_gives_years_not_dates_cut_short() {
+        let cut_short = regex::Regex::new(r"\b\d{1,2} [A-Z][a-z]?-\d").unwrap();
+        let broken: Vec<_> = LISTS
+            .iter()
+            .map(|list| list.name)
+            .filter(|name| cut_short.is_match(name))
+            .collect();
+        assert_eq!(broken, Vec::<&str>::new());
     }
 
     #[test]
