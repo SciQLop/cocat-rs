@@ -22,6 +22,9 @@ use uuid::Uuid;
 
 use super::{Fetched, Provider};
 
+/// The first pause before a request the provider was too busy for is sent again.
+const BUSY_PAUSE: std::time::Duration = std::time::Duration::from_secs(30);
+
 pub struct Cdaw;
 
 struct List {
@@ -543,17 +546,9 @@ fn catalogue(list: &List, events: Vec<EventRecord>) -> Fetched {
 }
 
 async fn download(http: &reqwest::Client, list: &List) -> Result<String, String> {
-    let describe = |error: reqwest::Error| format!("{}: {}", list.name, super::fetch_error(error));
-    let body = http
-        .get(list.data_url)
-        .send()
+    let body = super::patient::fetch(http, list.data_url, BUSY_PAUSE)
         .await
-        .map_err(describe)?
-        .error_for_status()
-        .map_err(describe)?
-        .bytes()
-        .await
-        .map_err(describe)?;
+        .map_err(|error| format!("{}: {error}", list.name))?;
     Ok(String::from_utf8_lossy(&body).into_owned())
 }
 

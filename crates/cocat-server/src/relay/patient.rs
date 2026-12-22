@@ -175,11 +175,13 @@ async fn ask(
 ) -> Result<Answer, String> {
     let mut pause = pause;
     let mut last = String::new();
-    for _ in 0..ATTEMPTS {
+    for tried in 1..=ATTEMPTS {
         match attempt(build(), limit).await {
             Try::Done(answer) => return answer,
             Try::Again { error, wait: asked } => {
-                tokio::time::sleep(wait(asked, pause)).await;
+                if tried < ATTEMPTS {
+                    tokio::time::sleep(wait(asked, pause)).await;
+                }
                 pause *= 2;
                 last = error;
             }
@@ -305,6 +307,20 @@ mod tests {
 
         assert!(body.unwrap_err().contains("429"));
         assert_eq!(asked.load(Ordering::SeqCst), ATTEMPTS);
+    }
+
+    /// On a clock that only the pauses move.
+    #[tokio::test(start_paused = true)]
+    async fn the_last_try_is_not_followed_by_a_pause() {
+        let (url, _) = busy_for(u32::MAX).await;
+        let started = tokio::time::Instant::now();
+        let http = reqwest::Client::new();
+
+        fetch(&http, &url, Duration::from_secs(1))
+            .await
+            .unwrap_err();
+
+        assert_eq!(started.elapsed().as_secs(), 1 + 2 + 4 + 8 + 16);
     }
 
     #[tokio::test]

@@ -27,6 +27,10 @@ use uuid::Uuid;
 
 use super::{Fetched, Provider};
 
+/// The first pause before a request AMDA was too busy for is sent again. Short: it is asked
+/// for each list on its own, and one it cannot make must not hold the others for long.
+const BUSY_PAUSE: std::time::Duration = std::time::Duration::from_secs(1);
+
 pub struct Amda;
 
 pub const SOURCE: &str = "AMDA";
@@ -294,12 +298,9 @@ fn python_time(text: &str) -> Option<Timestamp> {
 
 /// AMDA answers a request with the URL of the document it made; this reads the document.
 /// Only a URL on AMDA's own site is followed.
-async fn document(
-    http: &reqwest::Client,
-    request: reqwest::RequestBuilder,
-) -> Result<String, String> {
-    let answer = text(request).await?;
-    text(http.get(link(&answer)?)).await
+async fn document(http: &reqwest::Client, url: &str) -> Result<String, String> {
+    let answer = text(http, url).await?;
+    text(http, link(&answer)?).await
 }
 
 /// The link AMDA answered, when it is one to its own site.
@@ -311,30 +312,22 @@ fn link(answer: &str) -> Result<&str, String> {
     Ok(url)
 }
 
-async fn text(request: reqwest::RequestBuilder) -> Result<String, String> {
-    let describe = super::fetch_error;
-    request
-        .send()
-        .await
-        .map_err(describe)?
-        .error_for_status()
-        .map_err(describe)?
-        .text()
-        .await
-        .map_err(describe)
+async fn text(http: &reqwest::Client, url: &str) -> Result<String, String> {
+    let body = super::patient::fetch(http, url, BUSY_PAUSE).await?;
+    Ok(String::from_utf8_lossy(&body).into_owned())
 }
 
 async fn fetch_tree(http: &reqwest::Client, tree: &Tree) -> Result<Vec<Fetched>, String> {
-    let lists = document(http, http.get(format!("{REST}{}", tree.list)))
+    let lists = document(http, &format!("{REST}{}", tree.list))
         .await
         .and_then(|xml| shared_lists(&xml))
         .map_err(|error| format!("{}: {error}", tree.list))?;
     let mut fetched = Vec::with_capacity(lists.len());
     for list in lists {
-        let request = http
-            .get(format!("{REST}{}", tree.get))
-            .query(&[(tree.id, &list.id)]);
-        fetched.push(match document(http, request).await {
+        let url = format!("{REST}{}", tree.get);
+        let url = reqwest::Url::parse_with_params(&url, [(tree.id, &list.id)])
+            .map_err(|error| format!("{url}: {error}"))?;
+        fetched.push(match document(http, url.as_str()).await {
             Ok(votable) => fetched_list(&list, &votable),
             Err(error) => entry(&list, Err(error)),
         });

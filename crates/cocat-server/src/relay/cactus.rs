@@ -23,6 +23,9 @@ use uuid::Uuid;
 
 use super::{Fetched, Provider};
 
+/// The first pause before a request the provider was too busy for is sent again.
+const BUSY_PAUSE: std::time::Duration = std::time::Duration::from_secs(30);
+
 pub struct Cactus;
 
 struct List {
@@ -133,15 +136,8 @@ fn catalogue(list: &List, events: Vec<EventRecord>) -> Fetched {
 }
 
 async fn download(http: &reqwest::Client, list: &List) -> Result<String, String> {
-    http.get(list.data_url)
-        .send()
-        .await
-        .map_err(super::fetch_error)?
-        .error_for_status()
-        .map_err(super::fetch_error)?
-        .text()
-        .await
-        .map_err(super::fetch_error)
+    let body = super::patient::fetch(http, list.data_url, BUSY_PAUSE).await?;
+    Ok(String::from_utf8_lossy(&body).into_owned())
 }
 
 /// A list that could not be downloaded or read comes back unreadable, so that the other one

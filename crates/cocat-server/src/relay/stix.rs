@@ -23,6 +23,9 @@ use uuid::Uuid;
 
 use super::{Fetched, Provider, rolling};
 
+/// The first pause before a request the provider was too busy for is sent again.
+const BUSY_PAUSE: std::time::Duration = std::time::Duration::from_secs(30);
+
 pub struct Stix;
 
 const NAMESPACE: Uuid = Uuid::from_u128(0x4b8e2d70_a1c9_4e53_9f06_d27c81b5a3e8);
@@ -150,18 +153,11 @@ async fn fetch_window(
     http: &reqwest::Client,
     window: (Date, Date),
 ) -> Result<Vec<EventRecord>, String> {
-    let describe = |error: reqwest::Error| format!("{}: {}", window.0, super::fetch_error(error));
-    let body = http
-        .post(ENDPOINT)
-        .form(&request_form(window))
-        .send()
+    let form = request_form(window);
+    let form = form.each_ref().map(|(name, value)| (*name, value.as_str()));
+    let body = super::patient::post_form(http, ENDPOINT, &form, BUSY_PAUSE)
         .await
-        .map_err(describe)?
-        .error_for_status()
-        .map_err(describe)?
-        .bytes()
-        .await
-        .map_err(describe)?;
+        .map_err(|error| format!("{}: {error}", window.0))?;
     parse(&body).map_err(|error| format!("{}: {error}", window.0))
 }
 
