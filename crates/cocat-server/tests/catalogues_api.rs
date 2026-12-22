@@ -223,7 +223,11 @@ fn paged() -> Doc {
                 15..=24 => "2025-02-01 00:10:00".to_owned(),
                 index => format!("2025-02-01 00:{:02}:00", index),
             };
-            model::create_event(&mut txn, &event(uuid, &start, None, &[], json!({}))).unwrap();
+            let mut event = event(uuid, &start, None, &[], json!({}));
+            // Of the events sharing a start, the first by uuid stops last.
+            let stop = format!("2025-02-01 01:{:02}:00", 59 - index);
+            event.stop = Timestamp::parse(&stop).unwrap();
+            model::create_event(&mut txn, &event).unwrap();
         }
     }
     doc

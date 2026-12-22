@@ -285,7 +285,11 @@ impl Range {
         self.start.is_none_or(|from| stop >= from) && self.stop.is_none_or(|to| start <= to)
     }
 
-    fn page(self, events: Vec<EventRecord>) -> EventsPage {
+    fn page(self, mut events: Vec<EventRecord>) -> EventsPage {
+        // The cursor's order: a catalogue's own puts the stop before the uuid.
+        events.sort_by(|a, b| {
+            (a.start.unix_micros(), &a.uuid).cmp(&(b.start.unix_micros(), &b.uuid))
+        });
         let (events, next) = self.pick(events, |event| {
             (event.start, event.stop, event.uuid.as_str())
         });
@@ -296,7 +300,7 @@ impl Range {
         }
     }
 
-    /// The page of `items`, in start order, with the cursor of the next page when there is
+    /// The page of `items`, sorted by start (µs) then uuid, with the cursor of the next page when there is
     /// one; `key` gives an item's start, stop and uuid.
     // simplify: every page filters the whole catalogue, and a closed project's room is parsed
     // again per page; public catalogues read their pages from a kept snapshot instead.
