@@ -386,11 +386,13 @@ async fn a_batch_begins_after_a_viewer_drops_unshared_changes() {
     room.begin_batch();
     create_catalogue(&room, SECOND, "phantom");
     room.end_batch();
+    let old_document = watched(&room);
 
     room.connect(&server.url(), &token(&server, viewer).await)
         .unwrap();
     room.wait_synced(WAIT).unwrap();
     assert!(names(&room).is_empty(), "the unshared change is dropped");
+    assert!(old_document.upgrade().is_none(), "with its document");
 
     let batch = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         room.begin_batch();

@@ -4,7 +4,7 @@ use cocat_client::Room;
 use cocat_core::store;
 use support::*;
 use tokio::sync::broadcast::error::TryRecvError;
-use yrs::Transact;
+use yrs::{ReadTxn, Transact};
 
 const ROOM: &str = "aaaaaaaa-1111-4111-8111-111111111111";
 const CATALOGUE: &str = "6f9c1a52-0b0d-4f4e-9d5e-1b2c3d4e5f60";
@@ -192,4 +192,37 @@ fn a_first_batch_begins_while_another_thread_reads_the_document() {
         failed, 0,
         "{failed} of 100 first batches panicked or lost their edit"
     );
+}
+
+/// Whether the room's document is still in memory after `end` disposed of the room.
+fn keeps_its_document(end: impl FnOnce(Room)) -> bool {
+    let dir = cache();
+    let room = Room::open(dir.path(), ROOM).unwrap();
+    create_catalogue(&room, CATALOGUE, "alpha");
+    let document = watched(&room);
+    end(room);
+    document.upgrade().is_some()
+}
+
+/// Every project opened and closed kept its whole document: 470 MB for one of 134 000 events.
+#[test]
+fn a_dropped_room_frees_its_document() {
+    assert!(!keeps_its_document(drop));
+    assert!(!keeps_its_document(|room| {
+        room.begin_batch();
+        create_catalogue(&room, "7f9c1a52-0b0d-4f4e-9d5e-1b2c3d4e5f60", "beta");
+        room.end_batch();
+        room.close();
+    }));
+}
+
+#[test]
+fn a_room_is_dropped_while_its_document_is_read() {
+    let dir = cache();
+    let room = Room::open(dir.path(), ROOM).unwrap();
+    create_catalogue(&room, CATALOGUE, "alpha");
+    let doc = room.doc();
+    let reading = doc.transact();
+    drop(room); // neither panics nor waits for this very thread
+    assert!(reading.get_map("catalogues").is_some());
 }

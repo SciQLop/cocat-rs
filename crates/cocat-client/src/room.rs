@@ -190,10 +190,8 @@ pub(crate) struct Inner {
     /// What takes a batch's edits back. It watches the batch as it happens: a deleted value
     /// is gone once its transaction ends, unless an undo manager kept it. Made with the
     /// document, before another thread can hold it: making one registers observers, which
-    /// yrs 0.28 does without waiting for the document, and unwraps. Recording only while
-    /// `batching` is set: dropping an undo manager
-    /// unhooks it from the document without waiting, and panics if another thread reads
-    /// the document at that moment (yrs 0.28, `UndoManager::drop`).
+    /// yrs 0.28 does without waiting for the document, and unwraps. One for all the batches,
+    /// recording only while `batching` is set: see [`retire`] for what dropping one takes.
     undo: Mutex<Option<UndoManager>>,
     pub(crate) status: StatusCell,
     pub(crate) ack: AckCell,
@@ -388,11 +386,8 @@ impl Drop for Room {
 
 impl Drop for Inner {
     fn drop(&mut self) {
-        // simplify: the batches' undo manager is leaked, never dropped: its drop panics when
-        // another thread holds the document (yrs 0.28 unwraps a lock it does not wait for).
-        // It costs a few small maps per room opened; drop it once yrs waits or returns.
         if let Some(undo) = lock(&self.undo).take() {
-            std::mem::forget(undo);
+            retire(undo);
         }
     }
 }
@@ -846,6 +841,25 @@ fn batch_undo(doc: &Doc, batching: Arc<AtomicBool>) -> UndoManager {
     undo
 }
 
+/// Drops an undo manager whose document nobody will edit through the room again. Dropped as it is,
+/// it unhooks itself from the document without waiting, and panics when another thread holds it
+/// (yrs 0.28, `UndoManager::drop`). Destroying the document first waits, unhooks every observer
+/// and takes the document out of the manager, which then has nothing left to unhook; whoever
+/// still holds the document reads it as before.
+fn retire(undo: UndoManager) {
+    let documents: Vec<Doc> = undo.docs().cloned().collect();
+    for doc in documents {
+        // simplify: read at this very moment, maybe by this thread, which would wait for itself:
+        // the manager is leaked, and the whole document with it, until the program ends.
+        if doc.try_transact_mut().is_err() {
+            tracing::warn!("a closed project was being read: its memory is not given back");
+            std::mem::forget(undo);
+            return;
+        }
+        doc.destroy(None);
+    }
+}
+
 /// Adds the roots its document gained since the undo manager was made. Done inside one
 /// transaction, so no other thread's transaction reads the manager's scope meanwhile; the
 /// manager already watches this document, so it registers nothing on it.
@@ -910,20 +924,23 @@ impl Inner {
         let undo = batch_undo(&doc, Arc::clone(&self.batching));
         observe(&doc, self, Arc::clone(cache))?;
         *lock(&self.doc) = doc;
-        if let Some(old) = lock(&self.undo).replace(undo) {
-            std::mem::forget(old);
+        let old = lock(&self.undo).replace(undo);
+        if let Some(old) = old {
+            retire(old);
         }
         Ok(())
     }
 
     /// Returns the batches' undo manager to its slot, unless the room started over meanwhile
-    /// and holds the new document's manager there; the old one is leaked like any other.
+    /// and holds the new document's manager there.
     fn put_back(&self, undo: UndoManager) {
         let mut slot = lock(&self.undo);
-        match *slot {
-            None => *slot = Some(undo),
-            Some(_) => std::mem::forget(undo),
+        if slot.is_none() {
+            *slot = Some(undo);
+            return;
         }
+        drop(slot);
+        retire(undo);
     }
 }
 

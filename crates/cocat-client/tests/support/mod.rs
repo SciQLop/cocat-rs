@@ -32,10 +32,10 @@ use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::http::HeaderValue;
 use uuid::Uuid;
 use yrs::StateVector;
-use yrs::Transact;
 use yrs::sync::{Message, SyncMessage};
 use yrs::updates::decoder::Decode;
 use yrs::updates::encoder::Encode;
+use yrs::{DeepObservable, Transact, WriteTxn};
 
 pub const PASSWORD: &str = "plum orbit lantern cello";
 pub const WAIT: Duration = Duration::from_secs(15);
@@ -271,6 +271,18 @@ pub fn create_catalogue(room: &Room, uuid: &str, name: &str) {
 pub fn create_event(room: &Room, uuid: &str, start: &str, stop: &str) {
     room.write(|txn| model::create_event(txn, &new_event(uuid, start, stop)).unwrap())
         .unwrap();
+}
+
+/// Upgrades for as long as the room's present document is in memory: held by an observer on one of
+/// its maps, which goes with the document.
+pub fn watched(room: &Room) -> std::sync::Weak<()> {
+    let alive = Arc::new(());
+    let watch = Arc::downgrade(&alive);
+    let events = room.doc().transact_mut().get_or_insert_map(model::EVENTS);
+    events.observe_deep("test:alive", move |_, _| {
+        let _ = &alive;
+    });
+    watch
 }
 
 pub fn names(room: &Room) -> Vec<String> {
