@@ -349,3 +349,18 @@ async def test_a_listener_whose_loop_ended_does_not_silence_the_others(project, 
 
     await until(lambda: recorder.batches)
     handle.close()
+
+
+async def test_a_listened_project_nobody_holds_is_given_back(tmp_path):
+    """Its listener thread held it, so only close() ended either: the whole document stayed."""
+    import gc
+    import weakref
+
+    project = cc.Project.open(tmp_path, "r")
+    project.listen(Recorder())
+    thread, gone = project._thread, weakref.ref(project)
+    del project
+    gc.collect()
+
+    await asyncio.to_thread(thread.join, 5)
+    assert not thread.is_alive() and gone() is None

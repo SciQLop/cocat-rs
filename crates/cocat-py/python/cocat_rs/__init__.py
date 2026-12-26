@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import threading
+import weakref
 
 from . import _display, _native, round_review
 from ._native import __version__
@@ -504,7 +505,10 @@ class Project:
         """Starts the thread that calls the listeners, unless it runs; under the lock."""
         if self._thread is None:
             self._thread = threading.Thread(
-                target=self._dispatch, name="cocat_rs-listener", daemon=True
+                target=_dispatch,
+                args=(weakref.ref(self),),
+                name="cocat_rs-listener",
+                daemon=True,
             )
             self._thread.start()
 
@@ -513,24 +517,24 @@ class Project:
             if registration in self._registrations:
                 self._registrations.remove(registration)
 
-    def _dispatch(self):
-        # Only later changes are broadcast from here; listen() sends the current values.
-        # Compared between polls: a reconnect can pass through "connecting" within one poll,
-        # so a role change is announced by its own call, not by the status.
-        last = {name: getattr(self._native, name) for name in _WATCHED}
-        while self._thread is threading.current_thread():
-            batch = self._native.next_batch(_POLL)
-            for name in _WATCHED:
-                current = getattr(self._native, name)
-                if current != last[name]:
-                    last[name] = current
-                    self._broadcast(name, (current,))
-            if not batch:
-                continue
-            for change in batch:
-                kind = change.pop("kind")
-                self._broadcast(kind, tuple(change[name] for name in _ARGUMENTS[kind]))
+    def _watched_values(self):
+        return {name: getattr(self._native, name) for name in _WATCHED}
+
+    def _dispatch_once(self, last):
+        """Tells the listeners what comes within one poll, and what of `last` changed. Compared
+        between polls: a reconnect can pass through "connecting" within one poll, so a role
+        change is announced by its own call, not by the status."""
+        batch = self._native.next_batch(_POLL)
+        now = self._watched_values()
+        for name in _WATCHED:
+            if now[name] != last[name]:
+                self._broadcast(name, (now[name],))
+        for change in batch or ():
+            kind = change.pop("kind")
+            self._broadcast(kind, tuple(change[name] for name in _ARGUMENTS[kind]))
+        if batch:
             self._broadcast("changes_done", ())
+        return now
 
     def _broadcast(self, method, arguments):
         with self._lock:
@@ -555,6 +559,16 @@ class Project:
                 method,
                 registration.listener,
             )
+
+
+def _dispatch(project_ref):
+    """The listener thread of a project. It holds the project one poll at a time, so that a project
+    nobody else holds ends, and its thread with it, without close()."""
+    last = None
+    while (project := project_ref()) is not None and project._thread is threading.current_thread():
+        # Only later changes are broadcast from here; listen() sends the current values.
+        last = project._dispatch_once(last or project._watched_values())
+        del project
 
 
 # The script mode re-exports Python cocat's names, so `import cocat_rs as cocat`

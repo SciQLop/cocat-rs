@@ -1072,7 +1072,8 @@ handle.close()
 change. `role` works the same way with your role in the project (`"viewer"`, `"editor"`,
 `"owner"`, or `None` before the first connection): when an owner changes it, the project
 reconnects by itself and `role` is called with the new one. A method the listener does not have is skipped, and one that raises is logged without
-stopping the batch. Unknown catalogues and events raise `cocat_rs.NotFound`, which subclasses
+stopping the batch. Keep the project, or the handle: a project nothing refers to any more ends, its
+listener with it, as if closed. Unknown catalogues and events raise `cocat_rs.NotFound`, which subclasses
 both `LookupError` (what Python's mappings raise) and `RuntimeError` (what this package raised
 before it named the case), so both `except LookupError` and old `except RuntimeError` code
 still catches it.
