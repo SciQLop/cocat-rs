@@ -128,7 +128,7 @@ impl CatalogueStats {
     pub fn rate_text(&self) -> Option<String> {
         let (first, last) = self.span?;
         let days = (last - first) as f64 / DAY as f64;
-        let per_day = (days > 0.0).then(|| self.count as f64 / days)?;
+        let per_day = (days > 0.0).then_some(self.count as f64 / days)?;
         let (rate, unit) = if per_day >= 1.0 {
             (per_day, "day")
         } else {
