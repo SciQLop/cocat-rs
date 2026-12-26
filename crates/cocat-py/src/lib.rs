@@ -1703,10 +1703,12 @@ fn merge_choices(choices: HashMap<String, String>) -> Result<HashMap<String, mod
 #[pymethods]
 impl Project {
     #[staticmethod]
-    fn open(cache_dir: String, project_id: String) -> Result<Project> {
+    fn open(py: Python<'_>, cache_dir: String, project_id: String) -> Result<Project> {
         std::fs::create_dir_all(Path::new(&cache_dir))
             .map_err(|error| PyValueError::new_err(error.to_string()))?;
-        let room = ClientRoom::open(Path::new(&cache_dir), &project_id)
+        // Without the GIL: the cache of a big project takes a second to read.
+        let room = py
+            .detach(|| ClientRoom::open(Path::new(&cache_dir), &project_id))
             .map_err(|error| PyValueError::new_err(error.to_string()))?;
         Ok(Project::of(room))
     }
@@ -1731,7 +1733,8 @@ impl Project {
                 ))
             })?
             .map_err(http_error)?;
-        let room = ClientRoom::past(&project_id, &state)
+        let room = py
+            .detach(|| ClientRoom::past(&project_id, &state))
             .map_err(|error| PyValueError::new_err(error.to_string()))?;
         Ok(Project::of(room))
     }

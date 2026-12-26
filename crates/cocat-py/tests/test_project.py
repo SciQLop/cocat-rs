@@ -544,3 +544,35 @@ def test_an_event_removed_for_good_still_compares(project):
     assert gone == same
     assert gone not in [kept]
     assert catalogue != other and other != catalogue
+
+
+def test_other_threads_run_while_a_project_opens(tmp_path):
+    """Opening one of 109 000 events held Python for a second: every window of the program froze."""
+    import threading
+    import time
+
+    project = cc.Project.open(tmp_path, "r")
+    for n in range(10_000):
+        at = START + datetime.timedelta(minutes=n)
+        project.create_event(start=at, stop=at, author="a@x.org", attributes={"q": float(n)})
+    project.close()
+    del project
+
+    ticks, done = [], threading.Event()
+
+    def tick():
+        while not done.wait(0.001):
+            ticks.append(time.perf_counter())
+
+    ticking = threading.Thread(target=tick)
+    ticking.start()
+    began = time.perf_counter()
+    again = cc.Project.open(tmp_path, "r")
+    ended = time.perf_counter()
+    done.set()
+    ticking.join()
+    again.close()
+
+    during = [began, *(t for t in ticks if began < t < ended), ended]
+    longest = max(b - a for a, b in zip(during, during[1:]))
+    assert longest < (ended - began) / 2, f"{longest:.3f} s of {ended - began:.3f} s without a turn"
