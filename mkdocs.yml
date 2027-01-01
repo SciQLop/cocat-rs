@@ -49,6 +49,7 @@ nav:
       - Catalogues for a paper: guides/paper.md
       - Review rounds: guides/rounds.md
       - Teaching with cocat: guides/teaching.md
+      - Coming from the old cocat package: guides/from-python-cocat.md
   - Reference:
       - Search: reference/search.md
       - Python cheat sheet: reference/python.md

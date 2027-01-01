@@ -34,6 +34,7 @@ Nothing is lost. Every change is kept in the history, so you can always go back.
 | use DONKI, the CDAW CME list, STIX flares… | [Community catalogues](guides/public-catalogues.md) |
 | freeze the exact list behind a paper | [Catalogues for a paper](guides/paper.md) |
 | have people check what my detection pipeline found | [Review rounds](guides/rounds.md) |
+| move from the old `cocat` Python package | [Coming from the old cocat package](guides/from-python-cocat.md) |
 | run a class or a student project | [Teaching with cocat](guides/teaching.md) |
 | find events by tag, date, confidence… | [Search](reference/search.md) |
 

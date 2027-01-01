@@ -3,8 +3,9 @@
 <img src="docs/banner.png" alt="CoCat, the cosmic collaboration cat" width="500">
 
 The Rust server for cocat: projects over the Yjs sync protocol, the project lifecycle, and the
-seeding CLI. The Python `cocat` keeps running until this server is feature-complete; the
-wire format and the `.y` project files are shared with it.
+seeding CLI. It replaces the Python [`cocat`](https://github.com/SciQLop/cocat), which is no
+longer developed: see how to [move a server](#moving-from-the-python-server) or
+[move your scripts](https://cocat-rs.readthedocs.io/en/latest/guides/from-python-cocat/).
 
 A project holds catalogues and their events. Everyone in a project sees all of it, with the
 role they were given; an event can belong to several catalogues of one project; history
