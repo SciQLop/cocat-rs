@@ -33,6 +33,13 @@ use crate::presence::Presence;
 
 pub type ClientId = u64;
 
+/// The largest state sent as one message. Installed clients refuse a message past 256 MiB,
+/// and one that big takes a slow connection minutes: a bigger state goes in pieces.
+const WHOLE_STATE_BYTES: usize = 128 * 1024 * 1024;
+
+/// What a piece of a big state holds, unless one record of the room's file is bigger.
+const PIECE_BYTES: usize = 16 * 1024 * 1024;
+
 /// The durability policy. Every update is written to the room file before it is broadcast,
 /// so a process crash loses nothing a client has seen; this timer fsyncs what was written,
 /// so a power loss loses at most one second of acknowledged edits. Unload, delete, flush
@@ -1732,8 +1739,16 @@ fn handle_frame(
                 .clients
                 .get(&client)
                 .map(|entry| &entry.out.answering);
-            let reply = state_answer(serving.doc, serving.full_state, answering, &state_vector);
-            deliver(serving.clients, client, reply);
+            let reply = state_answer(
+                serving.doc,
+                serving.store,
+                serving.full_state,
+                answering,
+                &state_vector,
+            );
+            for frame in reply {
+                deliver(serving.clients, client, frame);
+            }
             Ok(None)
         }
         SyncMessage::SyncStep2(update) | SyncMessage::Update(update) => {
@@ -1780,7 +1795,7 @@ struct Serving<'a> {
     store: &'a mut FileRoomStore,
     stamps: &'a mut Option<StampFile>,
     seen: &'a mut StateVector,
-    full_state: &'a mut Option<Bytes>,
+    full_state: &'a mut Option<Vec<Bytes>>,
     clients: &'a mut HashMap<ClientId, Client>,
     presence: &'a mut Presence,
     limit: u64,
@@ -1793,24 +1808,34 @@ struct Serving<'a> {
 /// apply, encoded at most once per change.
 fn state_answer(
     doc: &Doc,
-    full_state: &mut Option<Bytes>,
+    store: &mut FileRoomStore,
+    full_state: &mut Option<Vec<Bytes>>,
     answering: Option<&Arc<Semaphore>>,
     state_vector: &StateVector,
-) -> Bytes {
+) -> Vec<Bytes> {
     let permit = answering.and_then(|answering| answering.clone().try_acquire_owned().ok());
-    match permit {
-        Some(permit) if !state_vector.is_empty() => {
-            let frame = Message::Sync(SyncMessage::SyncStep2(
-                doc.transact().encode_state_as_update_v1(state_vector),
-            ))
-            .encode_v1();
-            Bytes::from_owner(Answer {
+    if let Some(permit) = permit
+        && !state_vector.is_empty()
+    {
+        let frame = state_since(doc, state_vector);
+        if frame.len() <= WHOLE_STATE_BYTES {
+            return vec![Bytes::from_owner(Answer {
                 frame,
                 _permit: permit,
-            })
+            })];
         }
-        _ => full_state_frame(doc, full_state).clone(),
     }
+    full_state
+        .get_or_insert_with(|| full_state_frames(doc, store))
+        .clone()
+}
+
+/// The answer to a state request: what the document holds past the state vector.
+fn state_since(doc: &Doc, state_vector: &StateVector) -> Vec<u8> {
+    Message::Sync(SyncMessage::SyncStep2(
+        doc.transact().encode_state_as_update_v1(state_vector),
+    ))
+    .encode_v1()
 }
 
 /// A frame that gives its client's permit back once the socket wrote it and dropped it.
@@ -1827,17 +1852,57 @@ impl AsRef<[u8]> for Answer {
 
 /// Every cold client asks for the same whole-room state, and a 100k-event room answers in
 /// one ~38 MB frame: fifty joining at once would otherwise hold fifty copies in the room's
-/// outbound queues. Encoded once, shared by cheap `Bytes` clones, dropped by any update.
-fn full_state_frame<'a>(doc: &Doc, cache: &'a mut Option<Bytes>) -> &'a Bytes {
-    cache.get_or_insert_with(|| {
-        Bytes::from(
-            Message::Sync(SyncMessage::SyncStep2(
-                doc.transact()
-                    .encode_state_as_update_v1(&StateVector::default()),
-            ))
-            .encode_v1(),
-        )
-    })
+/// outbound queues. Made once, shared by cheap `Bytes` clones, dropped by any update.
+///
+/// A big room is sent as the records its file already holds, each an update any client
+/// applies as it comes, then the answer itself, nearly empty by then: clients count as synced
+/// once that one arrives.
+fn full_state_frames(doc: &Doc, store: &mut FileRoomStore) -> Vec<Bytes> {
+    if store.total_size() > WHOLE_STATE_BYTES as u64 {
+        match store.saved_updates() {
+            Ok(records) => {
+                let mut frames = in_pieces(records);
+                let everything = doc.transact().state_vector();
+                frames.push(Bytes::from(state_since(doc, &everything)));
+                return frames;
+            }
+            Err(error) => tracing::warn!(
+                path = %store.path().display(),
+                %error,
+                "cannot read a big room back, sending its state as one message"
+            ),
+        }
+    }
+    vec![Bytes::from(state_since(doc, &StateVector::default()))]
+}
+
+/// The records as update frames. Small neighbours are merged, so that a room edited many
+/// times does not overflow its client's queue.
+fn in_pieces(records: Vec<Bytes>) -> Vec<Bytes> {
+    let mut runs: Vec<(usize, Vec<Bytes>)> = Vec::new();
+    for record in records {
+        match runs.last_mut() {
+            Some((size, run)) if *size + record.len() <= PIECE_BYTES => {
+                *size += record.len();
+                run.push(record);
+            }
+            _ => runs.push((record.len(), vec![record])),
+        }
+    }
+    runs.into_iter().flat_map(|(_, run)| merged(run)).collect()
+}
+
+/// One frame for the run, or one for each record when they do not merge: a record the codec
+/// refuses is skipped by whoever reads it, as it is when the room loads.
+fn merged(run: Vec<Bytes>) -> Vec<Bytes> {
+    let frame =
+        |update: Vec<u8>| Bytes::from(Message::Sync(SyncMessage::Update(update)).encode_v1());
+    if run.len() > 1
+        && let Ok(update) = yrs::merge_updates_v1(&run)
+    {
+        return vec![frame(update)];
+    }
+    run.iter().map(|record| frame(record.to_vec())).collect()
 }
 
 /// `handle_update` within the memory budget: the growth is charged before the update is
@@ -2580,6 +2645,40 @@ mod tests {
             Bytes::from(Message::Sync(SyncMessage::SyncStep1(StateVector::default())).encode_v1()),
         );
         timeout(WAIT, inbox.frames.recv()).await.unwrap().unwrap()
+    }
+
+    #[test]
+    fn small_records_are_merged_into_one_piece_and_lose_nothing() {
+        let mut records: Vec<Bytes> = (0..3000)
+            .map(|n| Bytes::from(update_with(&format!("key-{n}"), "value")))
+            .collect();
+        let big = "x".repeat(PIECE_BYTES);
+        records.push(Bytes::from(update_with("big", &big)));
+        records.push(Bytes::from(update_with("after", "value")));
+
+        let pieces = in_pieces(records);
+
+        assert_eq!(pieces.len(), 3);
+        let doc = Doc::new();
+        for piece in pieces {
+            let Ok(Message::Sync(SyncMessage::Update(update))) = Message::decode_v1(&piece) else {
+                panic!("a piece is an update");
+            };
+            assert!(apply(&doc, &update));
+        }
+        assert!((0..3000).all(|n| has_key(&doc, &format!("key-{n}"))));
+        assert!(has_key(&doc, "big") && has_key(&doc, "after"));
+    }
+
+    #[test]
+    fn a_record_the_codec_refuses_does_not_hold_its_neighbours_back() {
+        let pieces = in_pieces(vec![
+            Bytes::from(update_with("before", "value")),
+            Bytes::from_static(POISON_RECORD),
+            Bytes::from(update_with("after", "value")),
+        ]);
+
+        assert_eq!(pieces.len(), 3);
     }
 
     #[tokio::test]

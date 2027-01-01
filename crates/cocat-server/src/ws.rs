@@ -34,6 +34,14 @@ pub const INTERNAL_ERROR: u16 = 1011;
 /// pending write after this long drops the socket, which closes TCP and lets the room unload.
 pub const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// The slowest connection a message is written to without giving up, in bytes per second.
+const SLOWEST_CLIENT: usize = 1024 * 1024;
+
+/// How long one message may take: a big one needs its time on a slow connection.
+fn write_timeout(bytes: usize) -> Duration {
+    WRITE_TIMEOUT + Duration::from_secs((bytes / SLOWEST_CLIENT) as u64)
+}
+
 const ATTACH_TRIES: usize = 3;
 
 /// How often every open socket's role is read again. The API and admin pages close a
@@ -500,9 +508,13 @@ async fn write(
     sink: &mut SplitSink<WebSocket, Message>,
     message: Message,
 ) -> Result<(), WriterError> {
-    match timeout(WRITE_TIMEOUT, sink.send(message)).await {
+    let allowed = match &message {
+        Message::Binary(frame) => write_timeout(frame.len()),
+        _ => WRITE_TIMEOUT,
+    };
+    match timeout(allowed, sink.send(message)).await {
         Ok(sent) => Ok(sent?),
-        Err(_) => Err(WriterError::Timeout(WRITE_TIMEOUT)),
+        Err(_) => Err(WriterError::Timeout(allowed)),
     }
 }
 
@@ -575,6 +587,15 @@ fn next_client() -> ClientId {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_big_message_gets_the_time_a_slow_connection_needs() {
+        assert_eq!(write_timeout(4096), WRITE_TIMEOUT);
+        assert_eq!(
+            write_timeout(30 * SLOWEST_CLIENT),
+            WRITE_TIMEOUT + Duration::from_secs(30)
+        );
+    }
 
     #[test]
     fn an_oversized_message_closes_with_1009() {

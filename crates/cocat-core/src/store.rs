@@ -184,6 +184,13 @@ impl FileRoomStore {
         Ok(())
     }
 
+    /// Every record appended so far, read back from the file, pending ones written first.
+    pub fn saved_updates(&mut self) -> Result<Vec<Bytes>, StoreError> {
+        self.write()?;
+        let bytes = fs::read(&self.path).map_err(|source| io_error(&self.path, source))?;
+        Ok(parse_records(&self.path, &bytes)?.0)
+    }
+
     /// Waits for the records written so far to reach the disk.
     pub fn sync(&mut self) -> Result<(), StoreError> {
         self.file

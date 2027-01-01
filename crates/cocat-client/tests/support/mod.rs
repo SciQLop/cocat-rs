@@ -363,6 +363,8 @@ pub struct Freezer {
     pub addr: SocketAddr,
     /// How many connections it accepted.
     pub accepted: Arc<AtomicUsize>,
+    /// How many bytes the server sent through it.
+    pub received: Arc<AtomicUsize>,
     /// Connections numbered below this one are frozen.
     frozen_below: Arc<AtomicUsize>,
     task: JoinHandle<()>,
@@ -374,7 +376,9 @@ impl Freezer {
         let addr = listener.local_addr().unwrap();
         let accepted = Arc::new(AtomicUsize::new(0));
         let frozen_below = Arc::new(AtomicUsize::new(0));
+        let received = Arc::new(AtomicUsize::new(0));
         let (count, frozen) = (accepted.clone(), frozen_below.clone());
+        let (sent, came) = (Arc::new(AtomicUsize::new(0)), received.clone());
         let task = tokio::spawn(async move {
             while let Ok((client, _)) = listener.accept().await {
                 let id = count.fetch_add(1, Ordering::SeqCst);
@@ -383,13 +387,26 @@ impl Freezer {
                 };
                 let (client_read, client_write) = client.into_split();
                 let (server_read, server_write) = server.into_split();
-                tokio::spawn(pump(client_read, server_write, id, frozen.clone()));
-                tokio::spawn(pump(server_read, client_write, id, frozen.clone()));
+                tokio::spawn(pump(
+                    client_read,
+                    server_write,
+                    id,
+                    frozen.clone(),
+                    sent.clone(),
+                ));
+                tokio::spawn(pump(
+                    server_read,
+                    client_write,
+                    id,
+                    frozen.clone(),
+                    came.clone(),
+                ));
             }
         });
         Self {
             addr,
             accepted,
+            received,
             frozen_below,
             task,
         }
@@ -419,6 +436,7 @@ async fn pump(
     mut to: tokio::net::tcp::OwnedWriteHalf,
     id: usize,
     frozen_below: Arc<AtomicUsize>,
+    copied: Arc<AtomicUsize>,
 ) {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     let mut buffer = vec![0; 64 * 1024];
@@ -430,6 +448,7 @@ async fn pump(
         if id < frozen_below.load(Ordering::SeqCst) {
             std::future::pending::<()>().await;
         }
+        copied.fetch_add(read, Ordering::SeqCst);
         if to.write_all(&buffer[..read]).await.is_err() {
             return;
         }

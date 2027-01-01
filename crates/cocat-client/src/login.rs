@@ -17,7 +17,7 @@ pub(crate) const COOKIE: &str = "fastapiusersauth";
 /// answer. Without them a server switched off behind a network that drops its packets, or
 /// stuck behind its proxy, keeps the call waiting for ever, and the application never gets
 /// to work on its local copy. A long download is not cut: each part restarts the wait.
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// The HTTP client of every call to the server.
@@ -25,7 +25,7 @@ pub(crate) fn http() -> Result<reqwest::Client, LoginError> {
     http_with(CONNECT_TIMEOUT, READ_TIMEOUT)
 }
 
-fn http_with(connect: Duration, read: Duration) -> Result<reqwest::Client, LoginError> {
+pub(crate) fn http_with(connect: Duration, read: Duration) -> Result<reqwest::Client, LoginError> {
     Ok(reqwest::Client::builder()
         .connect_timeout(connect)
         .read_timeout(read)

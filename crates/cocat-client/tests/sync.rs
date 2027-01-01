@@ -443,11 +443,16 @@ async fn a_connection_gone_silent_is_dropped_and_opened_again() {
     room.set_heartbeat(Duration::from_millis(200), Duration::from_millis(800));
     room.connect(&relay.url(), &token).unwrap();
     room.wait_synced(WAIT).unwrap();
+    // The socket, and the download of the first copy; a room that holds something makes the
+    // second one no more.
+    let connections = relay.accepted.load(std::sync::atomic::Ordering::SeqCst);
+    assert_eq!(connections, 2);
+    create_catalogue(&room, CATALOGUE, "alpha");
 
     tokio::time::sleep(Duration::from_secs(2)).await;
     assert_eq!(
         relay.accepted.load(std::sync::atomic::Ordering::SeqCst),
-        1,
+        connections,
         "a server that answers the pings keeps its connection"
     );
     assert_eq!(room.status(), Status::Synced);
@@ -455,7 +460,10 @@ async fn a_connection_gone_silent_is_dropped_and_opened_again() {
     relay.freeze();
     room.wait_for(Status::Connecting, WAIT).unwrap();
     room.wait_synced(WAIT).unwrap();
-    assert_eq!(relay.accepted.load(std::sync::atomic::Ordering::SeqCst), 2);
+    assert_eq!(
+        relay.accepted.load(std::sync::atomic::Ordering::SeqCst),
+        connections + 1
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -587,4 +595,43 @@ async fn a_change_past_the_projects_storage_limit_stops_the_room_and_says_so() {
     assert!(matches!(error, RoomError::StorageFull), "got {error:?}");
     assert_eq!(room.status(), Status::StorageFull);
     assert!(error.to_string().contains("storage limit"), "{error}");
+}
+
+/// A project with an event carrying `bytes` of text, made on the server.
+async fn big_project(server: &Server, bytes: usize) {
+    let doc = yrs::Doc::new();
+    let mut txn = doc.transact_mut();
+    model::create_event(&mut txn, &event_carrying(E1, bytes)).unwrap();
+    let update = txn.encode_update_v1();
+    server
+        .state()
+        .rooms
+        .write_as(ROOM, u64::MAX, cocat_server::room::Author::Server, update)
+        .await
+        .unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_first_copy_of_a_project_comes_compressed() {
+    const BYTES: usize = 20 << 20;
+    let server = Server::start().await;
+    let token = seeded(&server, ROOM, "owner@x.org").await;
+    big_project(&server, BYTES).await;
+    let relay = Freezer::start(server.addr).await;
+    let dir = cache();
+    let room = Room::open(dir.path(), ROOM).unwrap();
+
+    room.connect(&relay.url(), &token).unwrap();
+    room.wait_synced(WAIT).unwrap();
+
+    assert!(model::event(&room.doc().transact(), E1).is_some());
+    let received = relay.received.load(std::sync::atomic::Ordering::SeqCst);
+    assert!(received < BYTES / 10, "{received} bytes came for {BYTES}");
+    room.close();
+    drop(room);
+    let offline = Room::open(dir.path(), ROOM).unwrap();
+    assert!(
+        model::event(&offline.doc().transact(), E1).is_some(),
+        "the copy on the disk lacks what came compressed"
+    );
 }

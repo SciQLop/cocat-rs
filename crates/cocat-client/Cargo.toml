@@ -10,7 +10,7 @@ bytes.workspace = true
 cocat-core = { path = "../cocat-core" }
 cookie = { version = "0.18", features = ["percent-encode"] }
 futures-util = "0.3"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "zstd"] }
 serde.workspace = true
 sha2 = "0.10"
 serde_json.workspace = true

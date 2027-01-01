@@ -8,7 +8,7 @@ use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
 use bytes::Bytes;
 use cocat_core::role::Role;
-use cocat_server::room::{OUTBOUND_FRAMES, RoomManager};
+use cocat_server::room::{Author, OUTBOUND_FRAMES, RoomManager};
 use cocat_server::{
     AppState, BeforeAttach, auth, db, invitations, links::Links, ratelimit::LoginLimit, ws,
 };
@@ -1294,4 +1294,64 @@ async fn a_flood_waits_for_the_room_instead_of_queueing_in_memory() {
         .await
         .expect("the socket moves again once the room does");
     blocked.await.unwrap();
+}
+
+/// What an installed client reads in one message at most is 256 MiB, and a project may grow
+/// past that: a 393 MB one never opened from Python, whose client hung up on it for ever.
+#[tokio::test]
+async fn a_big_project_reaches_a_new_client_in_pieces() {
+    const ROOM: &str = "room-big";
+    const RECORDS: usize = 14;
+    const RECORD_BYTES: usize = 10 << 20;
+    let fixture = Fixture::start().await;
+    let owner = fixture.user("owner@example.org").await;
+    db::create_room(
+        &fixture.pool,
+        owner,
+        ROOM,
+        "Big",
+        db::ProjectKind::Catalogues,
+    )
+    .await
+    .unwrap();
+    for n in 0..RECORDS {
+        let update = update_with(&format!("key-{n}"), &"x".repeat(RECORD_BYTES));
+        fixture
+            .rooms
+            .write_as(ROOM, u64::MAX, Author::Server, update)
+            .await
+            .unwrap();
+    }
+    let token = fixture.token(owner).await;
+    let mut socket = fixture.connect(ROOM, Some(&token)).await;
+    next_message(&mut socket).await;
+
+    socket.send(sync_frame(sync_step1())).await.unwrap();
+
+    let doc = Doc::new();
+    let mut pieces = 0;
+    loop {
+        let (update, last) = match next_message(&mut socket).await {
+            Message::Sync(SyncMessage::Update(update)) => (update, false),
+            Message::Sync(SyncMessage::SyncStep2(update)) => (update, true),
+            other => panic!("the state came as {other:?}"),
+        };
+        assert!(
+            update.len() < 2 * RECORD_BYTES,
+            "a piece of {}",
+            update.len()
+        );
+        doc.transact_mut()
+            .apply_update(yrs::Update::decode_v1(&update).unwrap())
+            .unwrap();
+        pieces += 1;
+        if last {
+            break;
+        }
+    }
+    assert!(pieces > RECORDS, "{pieces} messages");
+    for n in 0..RECORDS {
+        let value = content(&doc, &format!("key-{n}")).expect("a key is missing");
+        assert_eq!(value.len(), RECORD_BYTES);
+    }
 }

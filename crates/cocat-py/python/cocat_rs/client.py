@@ -34,6 +34,8 @@ from ._native import Catalogue, Forbidden, ProjectInfo, Unauthorized
 DEFAULT_SERVER = "https://sciqlop.lpp.polytechnique.fr/cocat"
 KEYRING_SERVICE = "cocat_rs"
 OPEN_TIMEOUT = 30.0
+# Without a local copy there is nothing to work on meanwhile, and a big project takes minutes.
+FIRST_OPEN_TIMEOUT = 300.0
 
 T = TypeVar("T")
 
@@ -180,6 +182,7 @@ class Client:
         project_id = self._project_id(projects, project_id)
         project = Project.open(str(folder), project_id)
         project._opened_with(self, project_id)
+        timeout = OPEN_TIMEOUT if project.catalogues() else FIRST_OPEN_TIMEOUT
         project.connect(self.server, self._require_session(), self._credentials)
         self._name_copies(project, project_id, projects)
         if not reachable:
@@ -190,7 +193,7 @@ class Client:
             )
             return project
         try:
-            project.wait_synced(OPEN_TIMEOUT)
+            project.wait_synced(timeout)
         except RuntimeError as error:
             if project.status in ("too_large", "storage_full"):
                 warnings.warn(str(error), stacklevel=2)

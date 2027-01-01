@@ -23,7 +23,7 @@ use yrs::updates::decoder::Decode;
 use yrs::updates::encoder::Encode;
 use yrs::{ReadTxn, Transact, Update};
 
-use crate::login::Credentials;
+use crate::login::{Credentials, LoginError};
 use crate::room::{Inner, Outgoing, REMOTE_ORIGIN, RoomError, Status};
 
 type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
@@ -49,14 +49,14 @@ pub(crate) const HEARTBEAT: Heartbeat = Heartbeat {
     silence: Duration::from_secs(45),
 };
 
-/// The silence allowed until the room's state has arrived. The server sends that state as
-/// one message, and nothing reaches the client before all of it has: a Pong waits behind it
-/// on the same stream. A big project (100 MB) on a slow link takes minutes.
+/// The silence allowed until the room's state has arrived. The server takes its time to
+/// prepare a big project, then sends it in large messages, and nothing reaches the client
+/// before all of one has: a Pong waits behind it on the same stream.
 const FIRST_STATE_SILENCE: Duration = Duration::from_secs(300);
 
-/// The largest message the client reads. The server sends a room's whole state in one
-/// message, and a relayed catalogue (LASCO's CMEs) is ~20 MiB, past tungstenite's 16 MiB.
-const MAX_MESSAGE_BYTES: usize = 256 * 1024 * 1024;
+/// The largest message the client reads: the largest project a server keeps by default, since
+/// servers up to 0.13.34 send a room's whole state in one message.
+const MAX_MESSAGE_BYTES: usize = 1024 * 1024 * 1024;
 
 /// The largest message a server that does not name its limit takes: uvicorn's default.
 const UNNAMED_SERVER_LIMIT: usize = 16 * 1024 * 1024;
@@ -262,6 +262,14 @@ async fn session(inner: &Arc<Inner>, url: &Url, cookie: &str) -> Ending {
         }
     }
 
+    // After the handshake, which proves the server answers and the account may enter, and
+    // before the hello, which then asks only for what changed meanwhile.
+    if inner.doc().transact().state_vector().is_empty()
+        && let Some(state) = download_state(url, cookie).await
+    {
+        apply(inner, &state);
+    }
+
     let hello = state_vector(inner);
     if let Err(error) = socket.send(Frame::Binary(hello.into())).await {
         tracing::warn!(%error, "the room could not say hello");
@@ -339,6 +347,31 @@ async fn session(inner: &Arc<Inner>, url: &Url, cookie: &str) -> Ending {
             }
         }
     }
+}
+
+/// The project's whole state over HTTP, which compresses it about five times where a
+/// websocket here cannot. `None` leaves it to the socket: an older server has no such route,
+/// nor has a project's document, and a failure is the socket's to report.
+async fn download_state(url: &Url, cookie: &str) -> Option<bytes::Bytes> {
+    let url = state_url(url)?;
+    let client =
+        crate::login::http_with(crate::login::CONNECT_TIMEOUT, FIRST_STATE_SILENCE).ok()?;
+    let request = crate::login::authorized(client.get(url), cookie);
+    let answer = async { Ok::<_, LoginError>(crate::login::send(request).await?.bytes().await?) };
+    answer
+        .await
+        .inspect_err(|error| tracing::debug!(%error, "no compressed copy of the project"))
+        .ok()
+}
+
+/// Where the state of the room behind a websocket url is, `None` for a project's document.
+fn state_url(url: &Url) -> Option<Url> {
+    let room = url.path_segments()?.next_back()?;
+    let base = http_base(url)?;
+    if url.path_segments()?.nth_back(1)? != "room" {
+        return None;
+    }
+    base.join(&format!("api/rooms/{room}/state")).ok()
 }
 
 /// How a close frame ends the session: `1008` is a session the server ended, the access
