@@ -436,6 +436,11 @@ impl Room {
             .map(RoomError::ReadOnly)
     }
 
+    #[cfg(test)]
+    pub(crate) fn inner(&self) -> &Arc<Inner> {
+        &self.inner
+    }
+
     fn new(
         doc: Doc,
         room_id: &str,

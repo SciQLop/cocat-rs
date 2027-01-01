@@ -1795,7 +1795,7 @@ struct Serving<'a> {
     store: &'a mut FileRoomStore,
     stamps: &'a mut Option<StampFile>,
     seen: &'a mut StateVector,
-    full_state: &'a mut Option<Vec<Bytes>>,
+    full_state: &'a mut Option<Vec<Piece>>,
     clients: &'a mut HashMap<ClientId, Client>,
     presence: &'a mut Presence,
     limit: u64,
@@ -1809,7 +1809,7 @@ struct Serving<'a> {
 fn state_answer(
     doc: &Doc,
     store: &mut FileRoomStore,
-    full_state: &mut Option<Vec<Bytes>>,
+    full_state: &mut Option<Vec<Piece>>,
     answering: Option<&Arc<Semaphore>>,
     state_vector: &StateVector,
 ) -> Vec<Bytes> {
@@ -1821,7 +1821,7 @@ fn state_answer(
         let mut frames = if frame.len() <= WHOLE_STATE_BYTES {
             vec![frame]
         } else {
-            shared_state(doc, store, full_state)
+            shared_state(doc, store, full_state, state_vector)
         };
         if let Some(frame) = frames.pop() {
             frames.push(Bytes::from_owner(Answer {
@@ -1831,17 +1831,50 @@ fn state_answer(
         }
         return frames;
     }
-    shared_state(doc, store, full_state)
+    shared_state(doc, store, full_state, state_vector)
 }
 
+/// The shared full state, without the pieces a client that holds `held` has already: one cut
+/// off halfway goes on from there.
 fn shared_state(
     doc: &Doc,
     store: &mut FileRoomStore,
-    full_state: &mut Option<Vec<Bytes>>,
+    full_state: &mut Option<Vec<Piece>>,
+    held: &StateVector,
 ) -> Vec<Bytes> {
     full_state
-        .get_or_insert_with(|| full_state_frames(doc, store))
-        .clone()
+        .get_or_insert_with(|| full_state_pieces(doc, store))
+        .iter()
+        .filter(|piece| piece.is_lacking(held))
+        .map(|piece| piece.frame.clone())
+        .collect()
+}
+
+/// A frame of the shared full state, and what tells whether a client has it already.
+struct Piece {
+    frame: Bytes,
+    /// Past the last block the piece holds of each client.
+    ends: StateVector,
+    /// A state vector does not show deletions, so a piece with one goes to everybody.
+    for_everybody: bool,
+}
+
+impl Piece {
+    fn answer(frame: Vec<u8>) -> Piece {
+        Piece {
+            frame: Bytes::from(frame),
+            ends: StateVector::default(),
+            for_everybody: true,
+        }
+    }
+
+    fn is_lacking(&self, held: &StateVector) -> bool {
+        self.for_everybody
+            || self
+                .ends
+                .iter()
+                .any(|(client, end)| *end > held.get(client))
+    }
 }
 
 /// The answer to a state request: what the document holds past the state vector.
@@ -1871,14 +1904,14 @@ impl AsRef<[u8]> for Answer {
 /// A big room is sent as the records its file already holds, each an update any client
 /// applies as it comes, then the answer itself, nearly empty by then: clients count as synced
 /// once that one arrives.
-fn full_state_frames(doc: &Doc, store: &mut FileRoomStore) -> Vec<Bytes> {
+fn full_state_pieces(doc: &Doc, store: &mut FileRoomStore) -> Vec<Piece> {
     if store.total_size() > WHOLE_STATE_BYTES as u64 {
         match store.saved_updates() {
             Ok(records) => {
-                let mut frames = in_pieces(records);
+                let mut pieces = in_pieces(records);
                 let everything = doc.transact().state_vector();
-                frames.push(Bytes::from(state_since(doc, &everything)));
-                return frames;
+                pieces.push(Piece::answer(state_since(doc, &everything)));
+                return pieces;
             }
             Err(error) => tracing::warn!(
                 path = %store.path().display(),
@@ -1887,41 +1920,78 @@ fn full_state_frames(doc: &Doc, store: &mut FileRoomStore) -> Vec<Bytes> {
             ),
         }
     }
-    vec![Bytes::from(state_since(doc, &StateVector::default()))]
+    vec![Piece::answer(state_since(doc, &StateVector::default()))]
 }
 
 /// The records as update frames. Small neighbours are merged, so that a room edited many
 /// times does not overflow its client's queue.
-fn in_pieces(records: Vec<Bytes>) -> Vec<Bytes> {
-    let mut runs: Vec<(usize, Vec<Bytes>)> = Vec::new();
-    for record in records.into_iter().filter(|record| readable(record)) {
+fn in_pieces(records: Vec<Bytes>) -> Vec<Piece> {
+    let mut runs: Vec<(usize, Vec<Record>)> = Vec::new();
+    for record in records.into_iter().filter_map(Record::read) {
         match runs.last_mut() {
-            Some((size, run)) if *size + record.len() <= PIECE_BYTES => {
-                *size += record.len();
+            Some((size, run)) if *size + record.bytes.len() <= PIECE_BYTES => {
+                *size += record.bytes.len();
                 run.push(record);
             }
-            _ => runs.push((record.len(), vec![record])),
+            _ => runs.push((record.bytes.len(), vec![record])),
         }
     }
     runs.into_iter().flat_map(|(_, run)| merged(run)).collect()
 }
 
-/// Whether the codec takes the record: one it refuses, or panics on, was skipped when the
-/// room loaded, and must not reach a client.
-fn readable(record: &[u8]) -> bool {
-    std::panic::catch_unwind(|| Update::decode_v1(record).is_ok()).unwrap_or(false)
+/// A stored update and what it holds.
+struct Record {
+    bytes: Bytes,
+    ends: StateVector,
+    deletes: bool,
 }
 
-/// One frame for the run, or one for each record when they do not merge.
-fn merged(run: Vec<Bytes>) -> Vec<Bytes> {
-    let frame =
-        |update: Vec<u8>| Bytes::from(Message::Sync(SyncMessage::Update(update)).encode_v1());
-    if run.len() > 1
-        && let Ok(Ok(update)) = std::panic::catch_unwind(|| yrs::merge_updates_v1(&run))
-    {
-        return vec![frame(update)];
+impl Record {
+    /// `None` for a record the codec refuses, or panics on: it was skipped when the room
+    /// loaded, and must not reach a client.
+    fn read(bytes: Bytes) -> Option<Record> {
+        let update = std::panic::catch_unwind(|| Update::decode_v1(&bytes).ok()).ok()??;
+        let mut ends = StateVector::default();
+        for (client, ranges) in update.insertions(true).iter() {
+            for range in ranges.iter() {
+                ends.set_max(*client, range.end);
+            }
+        }
+        let deletes = !update.delete_set().is_empty();
+        Some(Record {
+            bytes,
+            ends,
+            deletes,
+        })
     }
-    run.iter().map(|record| frame(record.to_vec())).collect()
+
+    fn into_piece(self) -> Piece {
+        Piece {
+            frame: Bytes::from(Message::Sync(SyncMessage::Update(self.bytes.to_vec())).encode_v1()),
+            ends: self.ends,
+            for_everybody: self.deletes,
+        }
+    }
+}
+
+/// One piece for the run, or one for each record when they do not merge.
+fn merged(run: Vec<Record>) -> Vec<Piece> {
+    let updates: Vec<&Bytes> = run.iter().map(|record| &record.bytes).collect();
+    if run.len() > 1
+        && let Ok(Ok(update)) = std::panic::catch_unwind(|| yrs::merge_updates_v1(&updates))
+    {
+        let mut ends = StateVector::default();
+        for (client, end) in run.iter().flat_map(|record| record.ends.iter()) {
+            ends.set_max(*client, *end);
+        }
+        let whole = Record {
+            bytes: Bytes::from(update),
+            ends,
+            deletes: run.iter().any(|record| record.deletes),
+        };
+        return vec![whole.into_piece()];
+    }
+    run.into_iter().map(Record::into_piece).collect()
 }
 
 /// `handle_update` within the memory budget: the growth is charged before the update is
@@ -2680,7 +2750,8 @@ mod tests {
         assert_eq!(pieces.len(), 3);
         let doc = Doc::new();
         for piece in pieces {
-            let Ok(Message::Sync(SyncMessage::Update(update))) = Message::decode_v1(&piece) else {
+            let Ok(Message::Sync(SyncMessage::Update(update))) = Message::decode_v1(&piece.frame)
+            else {
                 panic!("a piece is an update");
             };
             assert!(apply(&doc, &update));
@@ -2698,7 +2769,8 @@ mod tests {
         ]);
 
         assert_eq!(pieces.len(), 1, "a damaged record must not reach a client");
-        let Ok(Message::Sync(SyncMessage::Update(update))) = Message::decode_v1(&pieces[0]) else {
+        let Ok(Message::Sync(SyncMessage::Update(update))) = Message::decode_v1(&pieces[0].frame)
+        else {
             panic!("a piece is an update");
         };
         let doc = Doc::new();
@@ -2726,6 +2798,53 @@ mod tests {
         assert_eq!(answering.available_permits(), 0);
         drop(answer);
         assert_eq!(answering.available_permits(), 1);
+    }
+
+    #[test]
+    fn a_client_cut_off_gets_only_the_pieces_it_lacks() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut store, _) = FileRoomStore::open(dir.path(), "room-cut").unwrap();
+        let (doc, client) = (Doc::new(), Doc::new());
+        let records = 2 * WHOLE_STATE_BYTES / PIECE_BYTES;
+        for n in 0..records {
+            let update = update_with(&format!("key-{n}"), &"x".repeat(PIECE_BYTES));
+            assert!(apply(&doc, &update));
+            if n < 3 {
+                assert!(apply(&client, &update));
+            }
+            store.append(Bytes::from(update)).unwrap();
+        }
+        // A deletion adds no block, so the client's state vector cannot tell it lacks it.
+        let before = doc.transact().state_vector();
+        let content = doc.get_or_insert_map("content");
+        content.remove(&mut doc.transact_mut(), "key-0");
+        let deletion = doc.transact().encode_state_as_update_v1(&before);
+        store.append(Bytes::from(deletion)).unwrap();
+        let held = client.transact().state_vector();
+
+        let answer = state_answer(
+            &doc,
+            &mut store,
+            &mut None,
+            Some(&Arc::new(Semaphore::new(1))),
+            &held,
+        );
+
+        assert_eq!(
+            answer.len(),
+            records - 3 + 2,
+            "the deletion and the answer come last"
+        );
+        for frame in answer {
+            let (Message::Sync(SyncMessage::Update(update))
+            | Message::Sync(SyncMessage::SyncStep2(update))) = Message::decode_v1(&frame).unwrap()
+            else {
+                panic!("the state comes as updates");
+            };
+            apply(&client, &update);
+        }
+        assert!(!has_key(&client, "key-0"));
+        assert!((1..records).all(|n| has_key(&client, &format!("key-{n}"))));
     }
 
     #[tokio::test]

@@ -35,7 +35,7 @@ pub const INTERNAL_ERROR: u16 = 1011;
 pub const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The slowest connection a message is written to without giving up, in bytes per second.
-const SLOWEST_CLIENT: usize = 1024 * 1024;
+const SLOWEST_CLIENT: usize = 256 * 1024;
 
 /// How long one message may take: a big one needs its time on a slow connection.
 fn write_timeout(bytes: usize) -> Duration {
@@ -591,6 +591,10 @@ mod tests {
     #[test]
     fn a_big_message_gets_the_time_a_slow_connection_needs() {
         assert_eq!(write_timeout(4096), WRITE_TIMEOUT);
+        assert!(
+            write_timeout(16 * 1024 * 1024) > Duration::from_secs(60),
+            "a piece of a big project at 300 KiB/s"
+        );
         assert_eq!(
             write_timeout(30 * SLOWEST_CLIENT),
             WRITE_TIMEOUT + Duration::from_secs(30)

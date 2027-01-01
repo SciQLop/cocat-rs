@@ -179,8 +179,7 @@ fn http_base(url: &Url) -> Option<Url> {
     base.set_scheme(scheme).ok()?;
     {
         let mut segments = base.path_segments_mut().ok()?;
-        segments.pop();
-        segments.pop();
+        segments.pop().pop().push("");
     }
     Some(base)
 }
@@ -522,7 +521,9 @@ fn receive(
         }
         SyncMessage::SyncStep2(update) => {
             apply(inner, &update);
-            if *awaiting_ack {
+            // The session's first answer is the hello's, which the server may have made before
+            // it read the changes to confirm.
+            if *awaiting_ack && *synced {
                 *awaiting_ack = false;
                 inner.ack.acknowledge();
             }
@@ -568,9 +569,47 @@ fn apply(inner: &Inner, bytes: &[u8]) {
 
 #[cfg(test)]
 mod tests {
-    use super::limited_body;
+    use super::{limited_body, receive, state_url};
+    use crate::Room;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
+    use yrs::sync::{Message, SyncMessage};
+    use yrs::updates::encoder::Encode;
+
+    #[test]
+    fn the_state_is_under_the_servers_prefix() {
+        let of = |url: &str| state_url(&url.parse().unwrap()).map(String::from);
+
+        assert_eq!(
+            of("wss://host/cocat/room/Bepi%20MSA").unwrap(),
+            "https://host/cocat/api/rooms/Bepi%20MSA/state"
+        );
+        assert_eq!(
+            of("ws://host:6570/room/abc").unwrap(),
+            "http://host:6570/api/rooms/abc/state"
+        );
+        assert_eq!(of("wss://host/cocat/room/abc/a-document"), None);
+    }
+
+    /// The first answer of a session is the hello's: it left the server before the changes
+    /// that `save` waits for reached it.
+    #[test]
+    fn the_answer_to_the_hello_does_not_confirm_a_save() {
+        let dir = tempfile::tempdir().unwrap();
+        let room = Room::open(dir.path(), "room").unwrap();
+        let inner = room.inner();
+        let answer = Message::Sync(SyncMessage::SyncStep2(vec![0, 0])).encode_v1();
+        let (mut synced, mut awaiting_ack) = (false, true);
+
+        receive(inner, &answer, &mut synced, &mut awaiting_ack);
+        assert!(
+            synced && awaiting_ack,
+            "the hello's answer confirmed the save"
+        );
+
+        receive(inner, &answer, &mut synced, &mut awaiting_ack);
+        assert!(!awaiting_ack);
+    }
 
     #[tokio::test]
     async fn a_body_past_the_limit_is_given_up() {
