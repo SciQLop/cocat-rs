@@ -4,6 +4,10 @@
 <h1>Choose a new password</h1>
 <form method="post" action="{{ action }}">
   <input type="hidden" name="token" value="">
+  <div id="account" hidden>
+    <label for="username">Account</label>
+    <input id="username" name="username" type="email" autocomplete="username" readonly>
+  </div>
   <label for="link">Reset link</label>
   <input id="link" name="link" type="text" autocomplete="off">
   <label for="password">New password</label>

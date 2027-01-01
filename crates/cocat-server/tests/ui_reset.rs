@@ -3,6 +3,8 @@ mod ui_support;
 use std::time::{Duration, Instant, SystemTime};
 
 use axum::http::StatusCode;
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use cocat_server::{accounts, db};
 use ui_support::{
     Fixture, PASSWORD, PUBLIC_URL, body_text, form, link_token, location, set_cookie,
@@ -101,6 +103,30 @@ async fn reset_token_travels_in_the_body() {
     assert!(page.contains(r#"name="link""#), "{page}");
     assert!(page.contains("Reset link"), "{page}");
     assert!(!page.contains("reset-password?token"), "{page}");
+}
+
+/// What lets a password manager save the new password under the right account.
+#[tokio::test]
+async fn the_reset_page_and_link_say_which_account() {
+    let fixture = Fixture::start_with_mail().await;
+    fixture.verified(MEMBER).await;
+    fixture.forgot(MEMBER).await;
+    let mail = fixture.wait_for_mail(MEMBER).await;
+    let token = link_token(&mail, "/ui/reset-password");
+
+    let page = body_text(fixture.get("/ui/reset-password", None).await).await;
+
+    assert!(
+        page.contains(r#"autocomplete="username" readonly"#),
+        "{page}"
+    );
+    assert_eq!(claims(&token)["email"], MEMBER);
+}
+
+/// A link's claims as the page's script reads them: unchecked.
+fn claims(token: &str) -> serde_json::Value {
+    let payload = token.split('.').nth(1).expect("a payload");
+    serde_json::from_slice(&URL_SAFE_NO_PAD.decode(payload).unwrap()).unwrap()
 }
 
 #[tokio::test]
@@ -212,6 +238,7 @@ async fn a_mismatched_repeat_is_refused() {
         .expect("the account exists");
     let token = accounts::reset_token(
         user.id,
+        &user.email,
         &user.hashed_password,
         &fixture.state.secret,
         SystemTime::now(),
@@ -248,6 +275,7 @@ async fn a_weak_password_is_refused_with_a_hint() {
         .expect("the account exists");
     let token = accounts::reset_token(
         user.id,
+        &user.email,
         &user.hashed_password,
         &fixture.state.secret,
         SystemTime::now(),

@@ -748,8 +748,14 @@ async fn an_expired_token_is_bad() {
         .await
         .unwrap()
         .unwrap();
-    let reset =
-        accounts::reset_token(known, &user.hashed_password, &fixture.state.secret, past).unwrap();
+    let reset = accounts::reset_token(
+        known,
+        &user.email,
+        &user.hashed_password,
+        &fixture.state.secret,
+        past,
+    )
+    .unwrap();
 
     let response = fixture.reset(&reset, NEW_PASSWORD).await;
 
@@ -769,8 +775,14 @@ async fn tokens_are_not_interchangeable() {
     let verify =
         accounts::verification_token(pending, "new@example.org", &fixture.state.secret, now)
             .unwrap();
-    let reset =
-        accounts::reset_token(pending, &user.hashed_password, &fixture.state.secret, now).unwrap();
+    let reset = accounts::reset_token(
+        pending,
+        &user.email,
+        &user.hashed_password,
+        &fixture.state.secret,
+        now,
+    )
+    .unwrap();
 
     let as_reset = fixture.reset(&verify, NEW_PASSWORD).await;
     assert_eq!(as_reset.status(), StatusCode::BAD_REQUEST);

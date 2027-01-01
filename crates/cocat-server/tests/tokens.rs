@@ -273,6 +273,7 @@ async fn a_password_reset_ends_every_sign_in_and_its_sockets() {
         .unwrap();
     let link = cocat_server::accounts::reset_token(
         user,
+        &account.email,
         &account.hashed_password,
         &fixture.state.secret,
         std::time::SystemTime::now(),

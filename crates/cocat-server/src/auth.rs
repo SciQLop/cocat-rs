@@ -288,19 +288,28 @@ pub async fn login(
     requires_verification: bool,
 ) -> Result<String, AuthError> {
     let Some(user) = db::user_by_email(pool, email).await? else {
+        let refusal = refused_sign_in("unknown address", AuthError::BadCredentials);
         // fastapi-users hashes on a miss too, at the same cost as a real hash.
         if let Some(dummy) = dummy_hash() {
             verify_password(password, dummy).await?;
         }
-        return Err(AuthError::BadCredentials);
+        return Err(refusal);
     };
     let needs_rehash = is_bcrypt(&user.hashed_password);
-    verify_password(password, &user.hashed_password).await?;
+    verify_password(password, &user.hashed_password)
+        .await
+        .map_err(|error| match error {
+            AuthError::BadCredentials => refused_sign_in("wrong password", error),
+            other => other,
+        })?;
     if !user.is_active {
-        return Err(AuthError::InactiveUser);
+        return Err(refused_sign_in("inactive account", AuthError::InactiveUser));
     }
     if requires_verification && !user.is_verified {
-        return Err(AuthError::NotVerified);
+        return Err(refused_sign_in(
+            "address not verified",
+            AuthError::NotVerified,
+        ));
     }
     if needs_rehash {
         // A failed rewrite leaves a hash that still works, so it never blocks the sign-in.
@@ -311,6 +320,13 @@ pub async fn login(
         }
     }
     start_session(pool, user.id).await
+}
+
+/// The visitor is told the same for an unknown address and a wrong password; the log says
+/// which, without the address: enough to help someone who cannot sign in.
+fn refused_sign_in(reason: &'static str, error: AuthError) -> AuthError {
+    tracing::info!(reason, "sign-in refused");
+    error
 }
 
 /// Check a password on the blocking pool, so the CPU argon2 wants never stops an async

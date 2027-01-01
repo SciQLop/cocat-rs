@@ -332,6 +332,7 @@ async fn send_verification(state: &AppState, mailer: &Mailer, id: Uuid, email: &
 async fn send_reset(state: &AppState, mailer: &Mailer, user: &User) {
     let token = match reset_token(
         user.id,
+        &user.email,
         &user.hashed_password,
         &state.secret,
         SystemTime::now(),
@@ -365,6 +366,10 @@ struct VerifyClaims {
 #[derive(Debug, Deserialize, Serialize)]
 struct ResetClaims {
     sub: String,
+    /// For the page's script to show, so a password manager knows the account. The server
+    /// goes by `sub`; a link mailed before this claim existed has none.
+    #[serde(default)]
+    email: String,
     password_fgpt: String,
     aud: String,
     exp: i64,
@@ -393,12 +398,14 @@ pub fn verification_token(
 /// password is what spends the link, so a second copy of it stops matching as well.
 pub fn reset_token(
     id: Uuid,
+    email: &str,
     hashed_password: &str,
     secret: &str,
     now: SystemTime,
 ) -> Result<String, AccountError> {
     let claims = ResetClaims {
         sub: id.to_string(),
+        email: email.to_owned(),
         password_fgpt: password_fingerprint(hashed_password),
         aud: RESET_AUDIENCE.to_owned(),
         exp: expiry(now)?,

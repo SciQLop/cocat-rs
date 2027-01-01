@@ -183,6 +183,7 @@ async fn password_reset_ends_every_session() {
         .unwrap();
     let token = accounts::reset_token(
         user.id,
+        &user.email,
         &user.hashed_password,
         &fixture.state.secret,
         SystemTime::now(),
