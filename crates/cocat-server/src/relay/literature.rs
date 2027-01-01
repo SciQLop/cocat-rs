@@ -374,7 +374,7 @@ macro_rules! storm_emic_about {
     };
 }
 
-static LISTS: [List; 349] = [
+static LISTS: [List; 350] = [
     List {
         key: "juno-magnetopause",
         folder: "Literature/Jupiter",
@@ -3173,6 +3173,17 @@ static LISTS: [List; 349] = [
         credit: "Min (2026), Banded chorus event list used for a statistical study \"Observational signature of nonlinear Landau damping associated with power gap generation\", Zenodo, https://doi.org/10.5281/zenodo.20352400, licence CC-BY-4.0.",
         url: "https://doi.org/10.5281/zenodo.20352400",
         files: Files::Kept(include_str!("data/min_2026_banded_chorus.csv")),
+        read: kept_table,
+        part: "",
+    },
+    List {
+        key: "cassini-enceladus-saturn-interaction-hadid",
+        folder: "Literature/Saturn",
+        name: "Enceladus-Saturn electrodynamic interaction away from flybys, Cassini, 2005-2017 (Hadid et al. 2026)",
+        about: "The 17 non-flyby events in which Cassini saw a signature of the electrodynamic interaction between Enceladus and Saturn, 14 July 2005 to 2 September 2017: Alfvén waves, electron beams or V-shaped auroral hiss on magnetic field lines connected to the moon's orbit, up to 133° of longitude downstream of it. Hadid et al. (2026) use them as evidence of an extended Alfvén wing system. `encounter` is the table's name for the event, when it has one (the table prints 115 for the event of 14 January 2016, taken here as T115), `rev` Cassini's orbit number. `longitude_separation_deg` is the longitude between Cassini and Enceladus, `latitude_deg` Cassini's latitude, `distance_re` the corresponding arc distance from Enceladus in Enceladus radii. `mean_psd_nt2_hz` is the mean power spectral density of the magnetic fluctuations from 0.1 to 2 Hz; `poynting_flux_w_m2` and `power_gw` (10⁹ W) are those of the Alfvénic perturbations below 0.1 Hz. `alfven_waves`, `pickup_icw` (pick-up ion cyclotron waves), `electron_beam`, `energetic_electron_dropout` and `v_shaped_auroral_hiss` say whether each was seen: yes, no, maybe or no data. The two events of 30 June 2008 have no wave values because the magnetometer data are noisy; the event of 27 November 2016, slightly upstream of the moon and at high latitude, shows no Alfvén waves. The electron spectrometer (CAPS) was off in the events marked no data for `electron_beam`. The flybys of Enceladus are not in this list: the paper refers to Saur et al. (2024) for them. Converted once from Table 1 of the paper.",
+        credit: "Hadid, L. Z., Chust, T., Wahlund, J.-E. et al. (2026), Evidence of an Extended Alfvén Wing System at Enceladus: Cassini's Multi-Instrument Observations, JGR Space Physics 131, e2025JA034657, https://doi.org/10.1029/2025JA034657, licence CC-BY-4.0 (Table 1). The electron beams of 2005, 2008 (30 June) and 2010 are also in Rabia et al. (2025), the auroral hiss in Sulaiman et al. (2018).",
+        url: "https://doi.org/10.1029/2025JA034657",
+        files: Files::Kept(include_str!("data/hadid_2026_enceladus_interaction.csv")),
         read: kept_table,
         part: "",
     },
@@ -10366,6 +10377,24 @@ event_ID,start_s,end_s,peak_s,peak_nPa,background_nPa,ratio,background_good_frac
         let third = starting_at(&fuv, "2016-05-08T06:10:00Z");
         assert_eq!(third.attributes["ae_nt"], json!(1300.0));
         assert_eq!(third.attributes["dmsp"], json!("F17"));
+    }
+
+    #[test]
+    fn the_enceladus_events_away_from_flybys_are_table_1() {
+        let events = kept_events("cassini-enceladus-saturn-interaction-hadid");
+        assert_eq!(events.len(), 17);
+        let farthest = starting_at(&events, "2008-10-02T10:18:58Z");
+        assert_eq!(farthest.stop, at("2008-10-02T10:19:34Z"));
+        assert_eq!(farthest.attributes["distance_re"], json!(2186.0));
+        assert_eq!(farthest.attributes["poynting_flux_w_m2"], json!(7.4e-7));
+        let noisy = starting_at(&events, "2008-06-30T07:26:00Z");
+        assert!(!noisy.attributes.contains_key("alfven_waves"));
+        assert_eq!(noisy.attributes["electron_beam"], json!("yes"));
+        let with_alfven_waves = events
+            .iter()
+            .filter(|event| event.attributes.get("alfven_waves") == Some(&json!("yes")))
+            .count();
+        assert_eq!(with_alfven_waves, 14);
     }
 
     #[test]
