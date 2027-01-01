@@ -50,7 +50,7 @@ async fn the_created_message_reaches_the_login_page() {
     let page = body_text(fixture.get("/ui/login?created=1", None).await).await;
 
     assert!(
-        page.contains("Account created. Check your inbox to verify it."),
+        page.contains("Check your inbox to finish. If you already had an account, your password has not changed."),
         "{page}"
     );
 }
@@ -84,6 +84,7 @@ async fn taken_address_with_mail_looks_like_success() {
         mail.contains("Subject: A sign-up used your cocat address"),
         "{mail}"
     );
+    assert!(mail.contains("/ui/forgot-password"), "{mail}");
 }
 
 #[tokio::test]

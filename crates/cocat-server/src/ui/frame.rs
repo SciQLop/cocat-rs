@@ -86,7 +86,7 @@ const MESSAGES: [(&str, &str); 11] = [
     (
         "created",
         concat!(
-            "Account created. Check your inbox to verify it.",
+            "Check your inbox to finish. If you already had an account, your password has not changed.",
             first_mail_delay!()
         ),
     ),
@@ -566,7 +566,7 @@ mod tests {
             (
                 "created",
                 concat!(
-                    "Account created. Check your inbox to verify it.",
+                    "Check your inbox to finish. If you already had an account, your password has not changed.",
                     first_mail_delay!()
                 ),
             ),
@@ -597,7 +597,7 @@ mod tests {
         assert_eq!(
             message(&query(&[("created", "1"), ("error", "credentials")])),
             concat!(
-                "Account created. Check your inbox to verify it.",
+                "Check your inbox to finish. If you already had an account, your password has not changed.",
                 first_mail_delay!()
             )
         );

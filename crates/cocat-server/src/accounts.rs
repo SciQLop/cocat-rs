@@ -96,7 +96,10 @@ pub async fn notify_signup_attempt(state: &AppState, email: &str) {
     let Some(mailer) = &state.mailer else {
         return;
     };
-    let text = mail::signup_attempt_mail(&state.links.ui("/login"));
+    let text = mail::signup_attempt_mail(
+        &state.links.ui("/login"),
+        &state.links.ui("/forgot-password"),
+    );
     deliver(mailer, email, text).await;
 }
 

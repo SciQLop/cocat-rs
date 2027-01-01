@@ -261,12 +261,14 @@ pub fn reset_mail(link: &str) -> (&'static str, String) {
 }
 
 /// The notice an account owner gets when someone tries to sign up with their address.
-pub fn signup_attempt_mail(login: &str) -> (&'static str, String) {
+pub fn signup_attempt_mail(login: &str, forgot: &str) -> (&'static str, String) {
     (
         "A sign-up used your cocat address",
         format!(
             "Someone tried to create a cocat account with this address, which already has one.\n\n\
-             If that was you, sign in instead:\n\n{login}\n\n\
+             If that was you, sign in with the password you already had: this sign-up did not \
+             change it.\n\n{login}\n\n\
+             If you forgot it, choose a new one:\n\n{forgot}\n\n\
              If it was not you, ignore this message.\n"
         ),
     )
