@@ -917,10 +917,12 @@ impl RoomHandle {
         self.commands
             .send(RoomCommand::Attach {
                 client,
-                user,
-                email,
-                role,
-                out,
+                waiting: Waiting(Some(Client {
+                    user,
+                    email,
+                    role,
+                    out,
+                })),
             })
             .map_err(|_| RoomGone)
     }
@@ -1020,10 +1022,7 @@ impl RoomHandle {
 enum RoomCommand {
     Attach {
         client: ClientId,
-        user: Uuid,
-        email: String,
-        role: Role,
-        out: Outbox,
+        waiting: Waiting,
     },
     Frame {
         client: ClientId,
@@ -1074,6 +1073,24 @@ struct Client {
     out: Outbox,
 }
 
+/// A client whose attach the room has not handled yet. Dropping it tells the client the room
+/// failed, so an attach lost with its queue, however late it came, still gets an answer.
+struct Waiting(Option<Client>);
+
+impl Waiting {
+    fn let_in(mut self) -> Option<Client> {
+        self.0.take()
+    }
+}
+
+impl Drop for Waiting {
+    fn drop(&mut self) {
+        if let Some(client) = self.0.take() {
+            let _ = client.out.close.send(CloseReason::Failed);
+        }
+    }
+}
+
 /// Runs on the room's own thread: loads the file, then serves it. Commands that arrive
 /// while the file loads wait in the channel, so a delete queued during a two-second load
 /// still removes the file once the load finishes.
@@ -1108,26 +1125,18 @@ fn load_room(
 /// Removes a room whose file never loaded. The registry entry goes first, so a retry opens
 /// a fresh room, then the receiver is dropped, so later attaches fail. Queued commands are
 /// dropped rather than acked: their callers must fall back (`read` reads the file itself,
-/// `delete` unlinks it) instead of believing the room did anything.
+/// `delete` unlinks it) instead of believing the room did anything. Queued attaches answer
+/// for themselves (see `Waiting`).
 fn abandon_room(room_id: &str, registry: &Rooms, commands: Receiver<RoomCommand>) {
     match registry.lock() {
         Ok(mut rooms) => {
             rooms.remove(room_id);
             crate::telemetry::rooms_open(rooms.len());
-            refuse(commands);
+            drop(commands);
         }
         Err(_) => {
             tracing::error!(room = %room_id, "the room registry is poisoned");
-            refuse(commands);
-        }
-    }
-}
-
-/// Tells the queued attaches that the room never loaded, and drops everything else.
-fn refuse(commands: Receiver<RoomCommand>) {
-    while let Ok(command) = commands.try_recv() {
-        if let RoomCommand::Attach { out, .. } = command {
-            let _ = out.close.send(CloseReason::Failed);
+            drop(commands);
         }
     }
 }
@@ -1168,20 +1177,10 @@ fn room_loop(
                 let mut broadcast = None;
                 let mut answer = None;
                 let step = match command {
-                    RoomCommand::Attach {
-                        client,
-                        user,
-                        email,
-                        role,
-                        out,
-                    } => {
-                        let entry = Client {
-                            user,
-                            email,
-                            role,
-                            out,
-                        };
-                        attach(&doc, &mut clients, client, entry);
+                    RoomCommand::Attach { client, waiting } => {
+                        if let Some(entry) = waiting.let_in() {
+                            attach(&doc, &mut clients, client, entry);
+                        }
                         if let Some(snapshot) = presence.snapshot() {
                             deliver(&mut clients, client, snapshot);
                         }
@@ -1366,8 +1365,8 @@ enum Step {
     Delete(oneshot::Sender<()>),
 }
 
-/// After a panic nobody will serve what is queued, so waiting attachments are told the
-/// room failed and a queued delete still removes the file.
+/// After a panic nobody will serve what is queued: dropping the waiting attachments tells
+/// them the room failed, and a queued delete still removes the file.
 fn drop_queued(
     commands: &mut Option<Receiver<RoomCommand>>,
     backlog: &mut VecDeque<RoomCommand>,
@@ -1379,15 +1378,9 @@ fn drop_queued(
         waiting.extend(receiver.try_iter());
     }
     for command in waiting {
-        match command {
-            RoomCommand::Attach { out, .. } => {
-                let _ = out.close.send(CloseReason::Failed);
-            }
-            RoomCommand::Delete { done } => {
-                delete_file(update_dir, room_id);
-                let _ = done.send(());
-            }
-            _ => {}
+        if let RoomCommand::Delete { done } = command {
+            delete_file(update_dir, room_id);
+            let _ = done.send(());
         }
     }
 }
@@ -2149,6 +2142,28 @@ mod tests {
         let reopened = manager.get_or_open("lab").unwrap();
         let doc = full_state(&reopened, 3).await;
         assert!(has_key(&doc, "a"), "the pre-panic state came back");
+    }
+
+    /// The queue can close between its last look and its end: whatever is still in it then
+    /// has nobody left to answer it.
+    #[tokio::test]
+    async fn a_client_still_queued_when_the_room_goes_is_told() {
+        let room = dying_room();
+        let (out, inbox) = outbox();
+        room.handle
+            .attach(
+                1,
+                Uuid::new_v4(),
+                "test@example.org".to_owned(),
+                Role::Editor,
+                out,
+            )
+            .unwrap();
+
+        drop(room.commands);
+
+        let closed = timeout(WAIT, inbox.close).await.expect("an answer");
+        assert_eq!(closed.ok(), Some(CloseReason::Failed));
     }
 
     #[tokio::test]
