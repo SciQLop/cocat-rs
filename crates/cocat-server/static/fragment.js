@@ -26,6 +26,14 @@
     account.hidden = false;
   }
 
+  // The box for pasting a link by hand: of no use once the token came with the address.
+  function hidePasteBox() {
+    var box = document.getElementById("pasted-link");
+    if (box) {
+      box.hidden = true;
+    }
+  }
+
   var field = document.querySelector('input[name="token"]');
   if (!field || !field.form) {
     return;
@@ -36,6 +44,7 @@
   }
   field.value = token;
   showAccount(token);
+  hidePasteBox();
   history.replaceState(null, "", window.location.pathname + window.location.search);
   if (field.form.hasAttribute("data-submit-fragment")) {
     field.form.requestSubmit();

@@ -8,8 +8,10 @@
     <label for="username">Account</label>
     <input id="username" name="username" type="email" autocomplete="username" readonly>
   </div>
-  <label for="link">Reset link</label>
-  <input id="link" name="link" type="text" autocomplete="off">
+  <div id="pasted-link">
+    <label for="link">Reset link</label>
+    <input id="link" name="link" type="text" autocomplete="off">
+  </div>
   <label for="password">New password</label>
   <input id="password" name="password" type="password" autocomplete="new-password">
   {% include "password_rule.html" %}
