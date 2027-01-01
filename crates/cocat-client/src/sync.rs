@@ -352,16 +352,32 @@ async fn session(inner: &Arc<Inner>, url: &Url, cookie: &str) -> Ending {
 /// The project's whole state over HTTP, which compresses it about five times where a
 /// websocket here cannot. `None` leaves it to the socket: an older server has no such route,
 /// nor has a project's document, and a failure is the socket's to report.
-async fn download_state(url: &Url, cookie: &str) -> Option<bytes::Bytes> {
+async fn download_state(url: &Url, cookie: &str) -> Option<Vec<u8>> {
     let url = state_url(url)?;
     let client =
         crate::login::http_with(crate::login::CONNECT_TIMEOUT, FIRST_STATE_SILENCE).ok()?;
     let request = crate::login::authorized(client.get(url), cookie);
-    let answer = async { Ok::<_, LoginError>(crate::login::send(request).await?.bytes().await?) };
-    answer
+    limited_body(request, MAX_MESSAGE_BYTES)
         .await
         .inspect_err(|error| tracing::debug!(%error, "no compressed copy of the project"))
-        .ok()
+        .ok()?
+}
+
+/// The answer's body, `None` once it is past `limit` bytes, counted after decompression.
+async fn limited_body(
+    request: reqwest::RequestBuilder,
+    limit: usize,
+) -> Result<Option<Vec<u8>>, LoginError> {
+    let mut response = crate::login::send(request).await?;
+    let mut body = Vec::new();
+    while let Some(part) = response.chunk().await? {
+        if body.len() + part.len() > limit {
+            tracing::warn!(limit, "the project is larger than this client reads");
+            return Ok(None);
+        }
+        body.extend_from_slice(&part);
+    }
+    Ok(Some(body))
 }
 
 /// Where the state of the room behind a websocket url is, `None` for a project's document.
@@ -547,5 +563,33 @@ fn apply(inner: &Inner, bytes: &[u8]) {
         .apply_update(update);
     if let Err(error) = applied {
         tracing::warn!(%error, "the document refused the server's update");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::limited_body;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+
+    #[tokio::test]
+    async fn a_body_past_the_limit_is_given_up() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let _ = socket.read(&mut [0; 1024]).await;
+                let answer =
+                    b"HTTP/1.1 200 OK\r\ncontent-length: 10\r\nconnection: close\r\n\r\n0123456789";
+                let _ = socket.write_all(answer).await;
+            }
+        });
+        let get = || reqwest::Client::new().get(&url);
+
+        assert_eq!(limited_body(get(), 9).await.unwrap(), None);
+        assert_eq!(
+            limited_body(get(), 10).await.unwrap().as_deref(),
+            Some(&b"0123456789"[..])
+        );
     }
 }

@@ -1817,14 +1817,28 @@ fn state_answer(
     if let Some(permit) = permit
         && !state_vector.is_empty()
     {
-        let frame = state_since(doc, state_vector);
-        if frame.len() <= WHOLE_STATE_BYTES {
-            return vec![Bytes::from_owner(Answer {
+        let frame = Bytes::from(state_since(doc, state_vector));
+        let mut frames = if frame.len() <= WHOLE_STATE_BYTES {
+            vec![frame]
+        } else {
+            shared_state(doc, store, full_state)
+        };
+        if let Some(frame) = frames.pop() {
+            frames.push(Bytes::from_owner(Answer {
                 frame,
                 _permit: permit,
-            })];
+            }));
         }
+        return frames;
     }
+    shared_state(doc, store, full_state)
+}
+
+fn shared_state(
+    doc: &Doc,
+    store: &mut FileRoomStore,
+    full_state: &mut Option<Vec<Bytes>>,
+) -> Vec<Bytes> {
     full_state
         .get_or_insert_with(|| full_state_frames(doc, store))
         .clone()
@@ -1840,7 +1854,7 @@ fn state_since(doc: &Doc, state_vector: &StateVector) -> Vec<u8> {
 
 /// A frame that gives its client's permit back once the socket wrote it and dropped it.
 struct Answer {
-    frame: Vec<u8>,
+    frame: Bytes,
     _permit: tokio::sync::OwnedSemaphorePermit,
 }
 
@@ -1880,7 +1894,7 @@ fn full_state_frames(doc: &Doc, store: &mut FileRoomStore) -> Vec<Bytes> {
 /// times does not overflow its client's queue.
 fn in_pieces(records: Vec<Bytes>) -> Vec<Bytes> {
     let mut runs: Vec<(usize, Vec<Bytes>)> = Vec::new();
-    for record in records {
+    for record in records.into_iter().filter(|record| readable(record)) {
         match runs.last_mut() {
             Some((size, run)) if *size + record.len() <= PIECE_BYTES => {
                 *size += record.len();
@@ -1892,13 +1906,18 @@ fn in_pieces(records: Vec<Bytes>) -> Vec<Bytes> {
     runs.into_iter().flat_map(|(_, run)| merged(run)).collect()
 }
 
-/// One frame for the run, or one for each record when they do not merge: a record the codec
-/// refuses is skipped by whoever reads it, as it is when the room loads.
+/// Whether the codec takes the record: one it refuses, or panics on, was skipped when the
+/// room loaded, and must not reach a client.
+fn readable(record: &[u8]) -> bool {
+    std::panic::catch_unwind(|| Update::decode_v1(record).is_ok()).unwrap_or(false)
+}
+
+/// One frame for the run, or one for each record when they do not merge.
 fn merged(run: Vec<Bytes>) -> Vec<Bytes> {
     let frame =
         |update: Vec<u8>| Bytes::from(Message::Sync(SyncMessage::Update(update)).encode_v1());
     if run.len() > 1
-        && let Ok(update) = yrs::merge_updates_v1(&run)
+        && let Ok(Ok(update)) = std::panic::catch_unwind(|| yrs::merge_updates_v1(&run))
     {
         return vec![frame(update)];
     }
@@ -2678,7 +2697,35 @@ mod tests {
             Bytes::from(update_with("after", "value")),
         ]);
 
-        assert_eq!(pieces.len(), 3);
+        assert_eq!(pieces.len(), 1, "a damaged record must not reach a client");
+        let Ok(Message::Sync(SyncMessage::Update(update))) = Message::decode_v1(&pieces[0]) else {
+            panic!("a piece is an update");
+        };
+        let doc = Doc::new();
+        assert!(apply(&doc, &update));
+        assert!(has_key(&doc, "before") && has_key(&doc, "after"));
+    }
+
+    #[test]
+    fn a_big_answer_is_made_once_until_its_client_read_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut store, _) = FileRoomStore::open(dir.path(), "room-big").unwrap();
+        let doc = Doc::new();
+        for n in 0..=WHOLE_STATE_BYTES / PIECE_BYTES {
+            let update = update_with(&format!("key-{n}"), &"x".repeat(PIECE_BYTES));
+            assert!(apply(&doc, &update));
+            store.append(Bytes::from(update)).unwrap();
+        }
+        let mut unknown = StateVector::default();
+        unknown.set_max(yrs::block::ClientID::new(999), 1);
+        let answering = Arc::new(Semaphore::new(1));
+
+        let answer = state_answer(&doc, &mut store, &mut None, Some(&answering), &unknown);
+
+        assert!(answer.len() > 2);
+        assert_eq!(answering.available_permits(), 0);
+        drop(answer);
+        assert_eq!(answering.available_permits(), 1);
     }
 
     #[tokio::test]
